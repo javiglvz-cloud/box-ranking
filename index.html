@@ -256,40 +256,39 @@
         html:not(.dark) select {
             color-scheme: light;
         }
-        /* El reloj gigante a pantalla completa permanece siempre en negro alto contraste tipo SmartWOD TV */
-        #fullscreen-timer-overlay {
+        /* Reloj a pantalla completa adaptativo a Modo Oscuro y Modo Claro del sistema */
+        html.dark #fullscreen-timer-overlay {
             background-color: #000000 !important;
             color: #ffffff !important;
         }
-        #fullscreen-timer-overlay .text-white {
-            color: #ffffff !important;
+        html:not(.dark) #fullscreen-timer-overlay {
+            background-color: #f4f4f6 !important;
+            color: #18181b !important;
         }
-        #fullscreen-timer-overlay .text-yellow-400 {
-            color: #facc15 !important;
+        html:not(.dark) #fullscreen-timer-overlay #fs-ring-bg-circle {
+            stroke: #d4d4d8 !important;
         }
-        #fullscreen-timer-overlay .text-amber-400 {
-            color: #fbbf24 !important;
+        html:not(.dark) #fullscreen-timer-overlay #fs-slide-track {
+            background-color: #e4e4e7 !important;
+            border-color: #d4d4d8 !important;
         }
-        #fullscreen-timer-overlay .text-emerald-400 {
-            color: #34d399 !important;
+        html:not(.dark) #fullscreen-timer-overlay #fs-slide-fill {
+            background-color: rgba(245, 158, 11, 0.28) !important;
         }
-        #fullscreen-timer-overlay .text-sky-400 {
-            color: #38bdf8 !important;
+        html:not(.dark) #fullscreen-timer-overlay #fs-slide-label {
+            color: #3f3f46 !important;
         }
-        #fullscreen-timer-overlay .text-rose-400 {
-            color: #fb7185 !important;
+        html:not(.dark) #fullscreen-timer-overlay #fs-slide-thumb,
+        html:not(.dark) #fullscreen-timer-overlay #fs-play-circle-icon {
+            background-color: #facc15 !important;
+            color: #09090b !important;
         }
-        #fullscreen-timer-overlay .text-zinc-300 {
-            color: #d4d4d8 !important;
-        }
-        #fullscreen-timer-overlay .text-zinc-400 {
-            color: #a1a1aa !important;
-        }
-        #fullscreen-timer-overlay .bg-zinc-900,
-        #fullscreen-timer-overlay .bg-zinc-900\/90,
-        #fullscreen-timer-overlay .bg-zinc-900\/95 {
-            background-color: #18181b !important;
-            border-color: #27272a !important;
+        html:not(.dark) #fullscreen-timer-overlay .bg-zinc-900,
+        html:not(.dark) #fullscreen-timer-overlay .bg-zinc-900\/90,
+        html:not(.dark) #fullscreen-timer-overlay .bg-zinc-900\/95 {
+            background-color: #ffffff !important;
+            border-color: #e4e4e7 !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
 
         /* Pantalla completa real (100vh / 100dvh) cubriendo toda la pantalla incluida zona cámara (notch) */
@@ -1353,7 +1352,7 @@
 
                 <div class="relative flex items-center justify-center w-full">
                     <svg id="fs-ring-svg" class="w-72 h-72 sm:w-80 sm:h-80 -rotate-90 mx-auto" viewBox="0 0 260 260">
-                        <circle cx="130" cy="130" r="116" fill="none" stroke="#27272a" stroke-width="6" stroke-dasharray="3 6" />
+                        <circle id="fs-ring-bg-circle" cx="130" cy="130" r="116" fill="none" stroke="#27272a" stroke-width="6" stroke-dasharray="3 6" />
                         <circle id="fs-progress-ring" cx="130" cy="130" r="116" fill="none" stroke="#eab308" stroke-width="7" stroke-linecap="round"
                             stroke-dasharray="728.85" stroke-dashoffset="0" class="transition-all duration-300" />
                     </svg>
@@ -5390,7 +5389,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 phaseEl.className = 'text-xs sm:text-sm font-bold uppercase tracking-widest text-yellow-400 mb-2';
             }
             if (ringEl) {
-                ringEl.style.stroke = '#eab308';
+                ringEl.style.stroke = document.documentElement.classList.contains('dark') ? '#eab308' : '#d97706';
                 ringEl.style.strokeDashoffset = '0';
             }
 
@@ -5659,7 +5658,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 clockEl.textContent = formatSecondsToMMSS(timerState.prepRemaining);
                 clockEl.className = 'font-display text-7xl sm:text-8xl font-bold tracking-tight text-amber-400 leading-none';
                 const offset = circumference * (1 - (timerState.prepRemaining / 10));
-                ringEl.style.stroke = '#f59e0b';
+                ringEl.style.stroke = document.documentElement.classList.contains('dark') ? '#f59e0b' : '#d97706';
                 ringEl.style.strokeDashoffset = String(offset);
                 return;
             }
@@ -5686,7 +5685,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 phaseEl.className = 'text-xs sm:text-sm font-bold uppercase tracking-widest text-yellow-400 mb-1';
                 displaySecs = timerState.elapsedSeconds;
                 ratio = Math.min(1, timerState.elapsedSeconds / timerState.capSeconds);
-                ringEl.style.stroke = '#eab308';
+                ringEl.style.stroke = document.documentElement.classList.contains('dark') ? '#eab308' : '#d97706';
                 clockEl.className = 'font-display text-7xl sm:text-8xl font-bold tracking-tight text-yellow-400 leading-none';
             } else if (mode === 'amrap') {
                 const rem = Math.max(0, timerState.capSeconds - timerState.elapsedSeconds);
