@@ -292,16 +292,18 @@
             border-color: #27272a !important;
         }
 
-        /* Pantalla completa real (100vh / 100dvh) sin aviso de sistema y Modo Horizontal fiel a SmartWOD */
+        /* Pantalla completa real (100vh / 100dvh) cubriendo toda la pantalla incluida zona cámara (notch) */
         #fullscreen-timer-overlay {
+            position: fixed;
+            inset: 0;
             width: 100vw;
             height: 100vh;
             height: 100dvh;
             max-height: 100dvh;
-            padding-top: max(0.75rem, env(safe-area-inset-top));
-            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-            padding-left: max(1rem, env(safe-area-inset-left));
-            padding-right: max(1rem, env(safe-area-inset-right));
+            padding-top: max(0.65rem, env(safe-area-inset-top));
+            padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+            padding-left: 0.85rem;
+            padding-right: 0.85rem;
         }
         #fs-slide-track {
             touch-action: none;
@@ -310,7 +312,7 @@
         }
         @media (orientation: landscape) and (max-height: 600px) {
             #fullscreen-timer-overlay {
-                padding: 0.45rem 1.25rem 0.55rem 1.25rem !important;
+                padding: 0.35rem 0.85rem 0.45rem 0.85rem !important;
             }
             #fs-ring-svg {
                 display: none !important;
@@ -319,12 +321,12 @@
                 flex-direction: row !important;
                 align-items: center !important;
                 justify-content: center !important;
-                gap: 1.5rem !important;
+                gap: 1.25rem !important;
             }
             #fs-workout-drawer:not(.hidden) {
-                width: 44% !important;
+                width: 42% !important;
                 max-width: 24rem !important;
-                max-height: 72dvh !important;
+                max-height: 74dvh !important;
                 margin-bottom: 0 !important;
                 flex-shrink: 0 !important;
             }
@@ -337,21 +339,24 @@
                 width: 100% !important;
             }
             #fs-main-clock {
-                font-size: clamp(6rem, 48dvh, 14rem) !important;
-                line-height: 0.86 !important;
+                font-size: clamp(7.2rem, 56dvh, 17.5rem) !important;
+                line-height: 0.84 !important;
+                letter-spacing: -0.01em !important;
                 text-align: center !important;
+                width: 100% !important;
             }
             #fs-workout-drawer:not(.hidden) ~ #fs-clock-wrapper #fs-main-clock {
-                font-size: clamp(4.2rem, 36dvh, 9rem) !important;
+                font-size: clamp(4.8rem, 40dvh, 10.5rem) !important;
             }
             #fs-ready-play-state > div {
                 width: 5.5rem !important;
                 height: 5.5rem !important;
             }
             #fs-rounds-badge {
-                margin-top: 0.25rem !important;
+                margin-top: 0.15rem !important;
             }
             #fs-bottom-bar {
+                max-width: 100% !important;
                 padding-top: 0.1rem !important;
             }
             #fs-workout-btn {
@@ -4373,7 +4378,8 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 short_name: 'Box Ranking',
                 description: 'Clasificación en vivo, WODs y Récords Personales del Box',
                 start_url: window.location.href,
-                display: 'standalone',
+                display: 'fullscreen',
+                display_override: ['fullscreen', 'standalone'],
                 background_color: '#09090b',
                 theme_color: '#09090b',
                 icons: [
@@ -5161,8 +5167,39 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             showFsPlayButton('Toca Play para iniciar');
             const overlayEl = document.getElementById('fullscreen-timer-overlay');
             overlayEl.classList.remove('hidden');
+            syncLandscapeImmersiveMode();
             requestScreenWakeLock();
             lucide.createIcons();
+        }
+
+        function syncLandscapeImmersiveMode() {
+            try {
+                const overlayEl = document.getElementById('fullscreen-timer-overlay');
+                if (!overlayEl || overlayEl.classList.contains('hidden')) return;
+                const isLandscape = window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
+                if (isLandscape) {
+                    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                        if (overlayEl.requestFullscreen) {
+                            overlayEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+                        } else if (overlayEl.webkitRequestFullscreen) {
+                            overlayEl.webkitRequestFullscreen();
+                        }
+                    }
+                } else {
+                    if (document.fullscreenElement && document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => {});
+                    } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        window.addEventListener('orientationchange', () => setTimeout(syncLandscapeImmersiveMode, 120));
+        if (window.matchMedia) {
+            const lmq = window.matchMedia('(orientation: landscape)');
+            if (lmq.addEventListener) lmq.addEventListener('change', syncLandscapeImmersiveMode);
+            else if (lmq.addListener) lmq.addListener(syncLandscapeImmersiveMode);
         }
 
         function renderFsRoundSplitsList() {
@@ -5487,6 +5524,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             if (timerState.intervalId) clearInterval(timerState.intervalId);
             releaseScreenWakeLock();
             resetFsSlideToFinish();
+            try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {}
             document.getElementById('fullscreen-timer-overlay').classList.add('hidden');
 
             renderTimerSplitsHistory();
