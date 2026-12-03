@@ -2,9 +2,25 @@
 <html lang="es" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>BOX RANKING | Gestión de Clasificación CrossFit</title>
-    <meta name="theme-color" content="#0e0e11">
+    <meta id="meta-theme-color" name="theme-color" content="#0e0e11">
+    <script>
+        (function() {
+            function syncSystemTheme(e) {
+                const isDark = e ? e.matches : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', isDark);
+                const meta = document.getElementById('meta-theme-color');
+                if (meta) meta.setAttribute('content', isDark ? '#0e0e11' : '#f4f4f6');
+            }
+            syncSystemTheme();
+            if (window.matchMedia) {
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                if (mq.addEventListener) mq.addEventListener('change', syncSystemTheme);
+                else if (mq.addListener) mq.addListener(syncSystemTheme);
+            }
+        })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Box Ranking">
@@ -100,38 +116,256 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #eab308;
         }
-        /* Pantalla completa real (dvh) y Modo Horizontal (Landscape) estilo SmartWOD TV */
+        /* =========================================================
+           TEMA CLARO AUTOMÁTICO (cuando el móvil está en Modo Claro)
+           ========================================================= */
+        html:not(.dark) body {
+            background-color: #f4f4f6 !important;
+            color: #18181b !important;
+        }
+        html:not(.dark) header {
+            background-color: rgba(244, 244, 246, 0.92) !important;
+            border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        html:not(.dark) .m3-bottom-nav {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-top-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        html:not(.dark) .m3-card,
+        html:not(.dark) .bg-\[\#16161b\],
+        html:not(.dark) .bg-zinc-900,
+        html:not(.dark) .bg-zinc-900\/60,
+        html:not(.dark) .bg-zinc-900\/70,
+        html:not(.dark) .bg-zinc-900\/90,
+        html:not(.dark) .bg-zinc-900\/95 {
+            background-color: #ffffff !important;
+            border-color: #e4e4e7 !important;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        }
+        html:not(.dark) .bg-\[\#0e0e11\],
+        html:not(.dark) .bg-\[\#0e0e11\]\/90,
+        html:not(.dark) .bg-zinc-950,
+        html:not(.dark) .bg-zinc-950\/30,
+        html:not(.dark) .bg-zinc-950\/40,
+        html:not(.dark) .bg-zinc-950\/50,
+        html:not(.dark) .bg-zinc-950\/60,
+        html:not(.dark) .bg-zinc-950\/90 {
+            background-color: #f4f4f6 !important;
+            border-color: #e4e4e7 !important;
+        }
+        html:not(.dark) .bg-\[\#1f1f26\],
+        html:not(.dark) .bg-zinc-800,
+        html:not(.dark) .bg-zinc-800\/80,
+        html:not(.dark) .bg-zinc-800\/90 {
+            background-color: #e4e4e7 !important;
+            border-color: #d4d4d8 !important;
+        }
+        html:not(.dark) .bg-\[\#292932\],
+        html:not(.dark) .hover\:bg-\[\#292932\]:hover,
+        html:not(.dark) .hover\:bg-zinc-800:hover,
+        html:not(.dark) .hover\:bg-zinc-800\/80:hover,
+        html:not(.dark) .hover\:bg-zinc-700:hover {
+            background-color: #d4d4d8 !important;
+        }
+        html:not(.dark) .hover\:bg-zinc-800\/20:hover,
+        html:not(.dark) .hover\:bg-zinc-800\/30:hover,
+        html:not(.dark) .hover\:bg-zinc-800\/40:hover {
+            background-color: #f4f4f6 !important;
+        }
+        /* Textos en modo claro */
+        html:not(.dark) .text-white,
+        html:not(.dark) .text-zinc-100,
+        html:not(.dark) .text-zinc-200 {
+            color: #18181b !important;
+        }
+        html:not(.dark) .text-zinc-300 {
+            color: #3f3f46 !important;
+        }
+        html:not(.dark) .text-zinc-400 {
+            color: #52525b !important;
+        }
+        html:not(.dark) .text-zinc-500,
+        html:not(.dark) .text-zinc-600 {
+            color: #71717a !important;
+        }
+        /* Tonos amarillos / dorados con contraste alto sobre fondo claro */
+        html:not(.dark) .text-yellow-300,
+        html:not(.dark) .text-yellow-400,
+        html:not(.dark) .text-yellow-400\/90 {
+            color: #b45309 !important;
+        }
+        html:not(.dark) .text-amber-300,
+        html:not(.dark) .text-amber-400,
+        html:not(.dark) .text-amber-400\/90 {
+            color: #b45309 !important;
+        }
+        html:not(.dark) .text-emerald-300,
+        html:not(.dark) .text-emerald-400 {
+            color: #047857 !important;
+        }
+        html:not(.dark) .text-sky-400 {
+            color: #0369a1 !important;
+        }
+        html:not(.dark) .text-purple-400 {
+            color: #6d28d9 !important;
+        }
+        html:not(.dark) .text-red-300,
+        html:not(.dark) .text-red-400 {
+            color: #b91c1c !important;
+        }
+        /* Badges y fondos amarillos suaves en modo claro */
+        html:not(.dark) .bg-yellow-400\/15,
+        html:not(.dark) .bg-yellow-400\/20,
+        html:not(.dark) .bg-yellow-500\/15,
+        html:not(.dark) .bg-yellow-500\/20 {
+            background-color: #fef3c7 !important;
+            border-color: #f59e0b !important;
+        }
+        /* Botones primarios amarillos mantienen texto oscuro */
+        html:not(.dark) .bg-yellow-400,
+        html:not(.dark) .bg-yellow-500,
+        html:not(.dark) .text-zinc-950 {
+            color: #09090b !important;
+        }
+        html:not(.dark) .bg-red-600 {
+            color: #ffffff !important;
+        }
+        /* Tarjeta Líder del Mes en modo claro */
+        html:not(.dark) .from-yellow-400\/20 {
+            background-image: linear-gradient(to bottom right, #fef3c7, #fffbeb, #ffffff) !important;
+            border-color: #f59e0b !important;
+        }
+        /* Bordes y divisores en modo claro */
+        html:not(.dark) .border-zinc-800,
+        html:not(.dark) .border-zinc-800\/40,
+        html:not(.dark) .border-zinc-800\/70,
+        html:not(.dark) .border-zinc-800\/80,
+        html:not(.dark) .border-zinc-800\/90,
+        html:not(.dark) .border-zinc-700,
+        html:not(.dark) .border-zinc-700\/80,
+        html:not(.dark) .border-white\/\[0\.06\],
+        html:not(.dark) .border-white\/\[0\.07\],
+        html:not(.dark) .border-white\/\[0\.08\],
+        html:not(.dark) .border-white\/\[0\.1\] {
+            border-color: #e4e4e7 !important;
+        }
+        html:not(.dark) .divide-zinc-800\/70 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #e4e4e7 !important;
+        }
+        html:not(.dark) input,
+        html:not(.dark) select {
+            color-scheme: light;
+        }
+        /* El reloj gigante a pantalla completa permanece siempre en negro alto contraste tipo SmartWOD TV */
         #fullscreen-timer-overlay {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+        }
+        #fullscreen-timer-overlay .text-white {
+            color: #ffffff !important;
+        }
+        #fullscreen-timer-overlay .text-yellow-400 {
+            color: #facc15 !important;
+        }
+        #fullscreen-timer-overlay .text-amber-400 {
+            color: #fbbf24 !important;
+        }
+        #fullscreen-timer-overlay .text-emerald-400 {
+            color: #34d399 !important;
+        }
+        #fullscreen-timer-overlay .text-sky-400 {
+            color: #38bdf8 !important;
+        }
+        #fullscreen-timer-overlay .text-rose-400 {
+            color: #fb7185 !important;
+        }
+        #fullscreen-timer-overlay .text-zinc-300 {
+            color: #d4d4d8 !important;
+        }
+        #fullscreen-timer-overlay .text-zinc-400 {
+            color: #a1a1aa !important;
+        }
+        #fullscreen-timer-overlay .bg-zinc-900,
+        #fullscreen-timer-overlay .bg-zinc-900\/90,
+        #fullscreen-timer-overlay .bg-zinc-900\/95 {
+            background-color: #18181b !important;
+            border-color: #27272a !important;
+        }
+
+        /* Pantalla completa real (100vh / 100dvh) sin aviso de sistema y Modo Horizontal fiel a SmartWOD */
+        #fullscreen-timer-overlay {
+            width: 100vw;
+            height: 100vh;
             height: 100dvh;
             max-height: 100dvh;
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+            padding-left: max(1rem, env(safe-area-inset-left));
+            padding-right: max(1rem, env(safe-area-inset-right));
+        }
+        #fs-slide-track {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
         }
         @media (orientation: landscape) and (max-height: 600px) {
             #fullscreen-timer-overlay {
-                padding: 0.5rem 1.25rem !important;
+                padding: 0.45rem 1.25rem 0.55rem 1.25rem !important;
             }
             #fs-ring-svg {
                 display: none !important;
             }
+            #fs-center-stage {
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 1.5rem !important;
+            }
+            #fs-workout-drawer:not(.hidden) {
+                width: 44% !important;
+                max-width: 24rem !important;
+                max-height: 72dvh !important;
+                margin-bottom: 0 !important;
+                flex-shrink: 0 !important;
+            }
+            #fs-clock-wrapper {
+                flex: 1 1 auto !important;
+                width: 100% !important;
+            }
             #fs-clock-inner {
                 position: static !important;
+                width: 100% !important;
             }
             #fs-main-clock {
-                font-size: clamp(6rem, 42dvh, 14rem) !important;
-                line-height: 0.9 !important;
+                font-size: clamp(6rem, 48dvh, 14rem) !important;
+                line-height: 0.86 !important;
+                text-align: center !important;
             }
-            #fs-paused-big-icon {
-                width: clamp(5.5rem, 36dvh, 11rem) !important;
-                height: clamp(5.5rem, 36dvh, 11rem) !important;
+            #fs-workout-drawer:not(.hidden) ~ #fs-clock-wrapper #fs-main-clock {
+                font-size: clamp(4.2rem, 36dvh, 9rem) !important;
+            }
+            #fs-ready-play-state > div {
+                width: 5.5rem !important;
+                height: 5.5rem !important;
             }
             #fs-rounds-badge {
-                margin-top: 0.3rem !important;
+                margin-top: 0.25rem !important;
             }
             #fs-bottom-bar {
-                padding-top: 0.2rem !important;
+                padding-top: 0.1rem !important;
             }
-            #fs-split-btn {
-                padding-top: 0.65rem !important;
-                padding-bottom: 0.65rem !important;
+            #fs-workout-btn {
+                display: none !important;
+            }
+            #fs-bottom-controls-row {
+                justify-content: center !important;
+                position: relative !important;
+            }
+            #fs-add-round-btn {
+                position: absolute !important;
+                right: 0 !important;
+                width: 3.4rem !important;
+                height: 3.4rem !important;
             }
         }
     </style>
@@ -691,8 +925,8 @@
     </main>
 
     <!-- MODAL LOGIN COACH -->
-    <div id="modal-coach-login" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-w-sm w-full p-6 space-y-4 shadow-2xl">
+    <div id="modal-coach-login" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-h-[92dvh] overflow-y-auto my-auto max-w-sm w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
                     <i data-lucide="lock" class="w-5 h-5 text-yellow-400"></i>
@@ -714,8 +948,8 @@
     </div>
 
     <!-- MODAL NUEVO WOD -->
-    <div id="modal-new-wod" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-w-md w-full p-6 space-y-4 shadow-2xl">
+    <div id="modal-new-wod" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-h-[92dvh] overflow-y-auto my-auto max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white">Nuevo WOD</h3>
                 <button onclick="closeNewWodModal()" class="text-zinc-400 hover:text-white p-1">
@@ -815,8 +1049,8 @@
     </div>
 
     <!-- MODAL EDITAR ATLETA -->
-    <div id="modal-edit-athlete" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-w-sm w-full p-6 space-y-4 shadow-2xl">
+    <div id="modal-edit-athlete" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-h-[92dvh] overflow-y-auto my-auto max-w-sm w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white">Editar Atleta</h3>
                 <button onclick="closeEditAthleteModal()" class="text-zinc-400 hover:text-white p-1">
@@ -845,8 +1079,8 @@
     </div>
 
     <!-- MODAL CONFIRMACIÓN -->
-    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-w-sm w-full p-6 space-y-4 shadow-2xl">
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-h-[92dvh] overflow-y-auto my-auto max-w-sm w-full p-6 space-y-4 shadow-2xl">
             <h3 id="confirm-title" class="font-display text-xl font-bold uppercase tracking-wide text-white">Confirmar</h3>
             <p id="confirm-message" class="text-xs text-zinc-400 leading-relaxed"></p>
             <div class="flex items-center justify-end gap-2 pt-2">
@@ -862,8 +1096,8 @@
 
 
     <!-- MODAL REGISTRAR RÉCORD PERSONAL (PR) - Público para atletas -->
-    <div id="modal-add-pr" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-w-md w-full p-6 space-y-4 shadow-2xl">
+    <div id="modal-add-pr" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-h-[92dvh] overflow-y-auto my-auto max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
                     <i data-lucide="medal" class="w-5 h-5 text-yellow-400"></i>
@@ -992,8 +1226,8 @@
     </div>
 
     <!-- MODAL INSTALAR APP (PWA) -->
-    <div id="modal-pwa-guide" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-w-sm w-full p-6 space-y-4 shadow-2xl">
+    <div id="modal-pwa-guide" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-h-[92dvh] overflow-y-auto my-auto max-w-sm w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
                     <i data-lucide="smartphone" class="w-5 h-5 text-yellow-400"></i>
@@ -1016,97 +1250,129 @@
 
 
     <!-- PANTALLA COMPLETA DEL TEMPORIZADOR SMARTWOD (Vertical y Horizontal TV) -->
-    <div id="fullscreen-timer-overlay" class="hidden fixed inset-0 z-50 bg-black text-white flex flex-col justify-between p-4 sm:p-6 overflow-hidden select-none">
+    <div id="fullscreen-timer-overlay" class="hidden fixed inset-0 z-50 bg-black text-white flex flex-col justify-between overflow-hidden select-none">
         <!-- Barra superior reloj -->
-        <div class="flex items-center justify-between gap-2 shrink-0">
-            <button type="button" onclick="exitFullScreenTimer()" class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:text-white flex items-center gap-1 text-xs font-bold">
-                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                <span>Salir</span>
-            </button>
+        <div class="grid grid-cols-3 items-center gap-2 shrink-0 w-full">
+            <div class="flex justify-start">
+                <button type="button" onclick="exitFullScreenTimer()" class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:text-white flex items-center gap-1 text-xs font-bold">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    <span>Salir</span>
+                </button>
+            </div>
 
-            <div class="text-center min-w-0">
+            <div class="text-center min-w-0 flex flex-col items-center">
                 <div id="fs-timer-mode-badge" class="font-display text-sm sm:text-lg font-bold uppercase tracking-widest text-yellow-400 leading-tight">FOR TIME</div>
-                <div id="fs-timer-subtitle" class="text-[11px] sm:text-xs text-zinc-400 font-semibold truncate">Límite de tiempo: 10 minutos</div>
+                <button type="button" onclick="toggleFsWorkoutDrawer()" id="fs-top-rounds-toggle" class="mt-0.5 inline-flex items-center gap-1 text-[11px] sm:text-xs text-zinc-300 hover:text-yellow-400 font-semibold truncate">
+                    <span id="fs-top-rounds-toggle-label">Ver tiempos de ronda</span>
+                    <i id="fs-top-rounds-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
+                </button>
             </div>
 
-            <button type="button" onclick="toggleTimerVoice()" class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-yellow-400" title="Silenciar / Activar voz">
-                <i id="fs-voice-icon" data-lucide="volume-2" class="w-5 h-5"></i>
-            </button>
+            <div class="flex justify-end">
+                <button type="button" onclick="toggleTimerVoice()" class="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-yellow-400" title="Silenciar / Activar voz">
+                    <i id="fs-voice-icon" data-lucide="volume-2" class="w-5 h-5"></i>
+                </button>
+            </div>
         </div>
 
-        <!-- Centro: Reloj gigante + Botón Pause junto al tiempo + Anillo de progreso -->
-        <div class="flex-1 min-h-0 flex flex-col items-center justify-center relative my-1">
-            <!-- Panel desplegable del entrenamiento (si se pulsa "Entrenamiento") -->
-            <div id="fs-workout-drawer" class="hidden w-full max-w-xl mb-3 bg-zinc-900/95 border border-zinc-800 rounded-2xl p-3.5 text-left max-h-36 sm:max-h-44 overflow-y-auto z-10">
-                <div class="flex items-center justify-between mb-1">
-                    <span id="fs-workout-title" class="font-display text-sm font-bold uppercase text-yellow-400">Entrenamiento</span>
-                    <button type="button" onclick="toggleFsWorkoutDrawer()" class="text-xs text-zinc-400 hover:text-white">Cerrar</button>
+        <!-- Centro: Reloj gigante perfectamente centrado + Desplegable de tiempos de ronda (lado izquierdo en horizontal al abrirlo) -->
+        <div id="fs-center-stage" class="flex-1 min-h-0 w-full flex flex-col items-center justify-center relative my-1">
+            <!-- Panel desplegable de tiempos de cada ronda estilo SmartWOD -->
+            <div id="fs-workout-drawer" class="hidden w-full max-w-md mb-2 bg-zinc-900/95 border border-zinc-800 rounded-2xl p-3.5 text-left max-h-44 sm:max-h-52 overflow-y-auto z-20 shadow-2xl">
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-zinc-800">
+                    <div>
+                        <span id="fs-workout-title" class="font-display text-xs sm:text-sm font-bold uppercase text-yellow-400 block">FOR TIME</span>
+                        <span id="fs-timer-subtitle" class="text-[11px] text-zinc-400 font-medium">Límite de tiempo: 10 min</span>
+                    </div>
+                    <button type="button" onclick="toggleFsWorkoutDrawer()" class="text-xs text-zinc-400 hover:text-white px-2 py-1 rounded-lg bg-zinc-800">Ocultar</button>
                 </div>
-                <div id="fs-workout-body" class="text-xs text-zinc-300 whitespace-pre-line leading-relaxed"></div>
+                <div id="fs-round-splits-list" class="space-y-1.5 text-xs font-mono">
+                    <p class="text-zinc-500 font-sans italic text-center py-2">Pulsa "+ Ronda" o "Parcial" durante el WOD para ver el tiempo de cada ronda y la media.</p>
+                </div>
             </div>
 
-            <!-- Contenedor Reloj + Anillo SVG -->
-            <div class="relative flex items-center justify-center">
-                <svg id="fs-ring-svg" class="w-72 h-72 sm:w-80 sm:h-80 -rotate-90" viewBox="0 0 260 260">
-                    <circle cx="130" cy="130" r="116" fill="none" stroke="#27272a" stroke-width="6" stroke-dasharray="3 6" />
-                    <circle id="fs-progress-ring" cx="130" cy="130" r="116" fill="none" stroke="#eab308" stroke-width="7" stroke-linecap="round"
-                        stroke-dasharray="728.85" stroke-dashoffset="0" class="transition-all duration-300" />
-                </svg>
+            <!-- Contenedor Reloj + Anillo SVG centrado -->
+            <div id="fs-clock-wrapper" class="relative flex flex-col items-center justify-center w-full">
+                <div id="fs-last-round-hint" class="hidden text-[11px] sm:text-xs font-semibold text-zinc-400 mb-0.5">Última ronda: 00:00</div>
 
-                <div id="fs-clock-inner" class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <div id="fs-phase-label" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-400 mb-1">PREPÁRATE</div>
+                <div class="relative flex items-center justify-center w-full">
+                    <svg id="fs-ring-svg" class="w-72 h-72 sm:w-80 sm:h-80 -rotate-90 mx-auto" viewBox="0 0 260 260">
+                        <circle cx="130" cy="130" r="116" fill="none" stroke="#27272a" stroke-width="6" stroke-dasharray="3 6" />
+                        <circle id="fs-progress-ring" cx="130" cy="130" r="116" fill="none" stroke="#eab308" stroke-width="7" stroke-linecap="round"
+                            stroke-dasharray="728.85" stroke-dashoffset="0" class="transition-all duration-300" />
+                    </svg>
 
-                    <!-- Área táctil del reloj: Play grande en el centro antes de arrancar y al pausar -->
-                    <div id="fs-clock-touch-area" onclick="handleFsClockTouch()" role="button" tabindex="0" title="Toca para iniciar / pausar" class="cursor-pointer active:scale-95 transition-transform flex flex-col items-center justify-center">
-                        <div id="fs-main-clock" class="font-display text-7xl sm:text-8xl font-bold tracking-tight text-yellow-400 leading-none">
-                            00:10
-                        </div>
-                        <!-- Botón Play grande en el centro (listo para empezar o en pausa) -->
-                        <div id="fs-ready-play-state" class="hidden flex flex-col items-center justify-center py-1">
-                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-yellow-400 text-zinc-950 flex items-center justify-center shadow-2xl shadow-yellow-500/30">
-                                <svg class="w-12 h-12 sm:w-14 sm:h-14 ml-1.5" viewBox="0 0 24 24" fill="currentColor">
-                                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
-                                </svg>
+                    <div id="fs-clock-inner" class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <div id="fs-phase-label" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-400 mb-1">PREPÁRATE</div>
+
+                        <!-- Área táctil del reloj: Play grande antes de arrancar y símbolo de Pausa en el centro al pausar -->
+                        <div id="fs-clock-touch-area" onclick="handleFsClockTouch()" role="button" tabindex="0" title="Toca para iniciar / pausar" class="cursor-pointer active:scale-95 transition-transform flex flex-col items-center justify-center mx-auto">
+                            <div id="fs-main-clock" class="font-display text-7xl sm:text-8xl font-bold tracking-tight text-yellow-400 leading-none text-center">
+                                00:10
                             </div>
-                            <span id="fs-ready-play-hint" class="text-[11px] font-bold uppercase tracking-widest text-zinc-300 mt-2">Toca Play para iniciar</span>
+                            <!-- Estado listo (Play) o pausado (Barras de pausa estilo SmartWOD) -->
+                            <div id="fs-ready-play-state" class="hidden flex flex-col items-center justify-center py-1">
+                                <div id="fs-play-circle-icon" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-yellow-400 text-zinc-950 flex items-center justify-center shadow-2xl shadow-yellow-500/30">
+                                    <svg id="fs-center-play-svg" class="w-12 h-12 sm:w-14 sm:h-14 ml-1.5" viewBox="0 0 24 24" fill="currentColor">
+                                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                                    </svg>
+                                    <svg id="fs-center-pause-svg" class="hidden w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 24 24" fill="currentColor">
+                                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                                    </svg>
+                                </div>
+                                <span id="fs-ready-play-hint" class="text-[11px] font-bold uppercase tracking-widest text-zinc-300 mt-2">Toca para empezar</span>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2">
-                        <div id="fs-series-badge" class="hidden px-3 py-1 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-xs font-bold text-yellow-300">
-                            Serie <span id="fs-series-current" class="font-mono">1</span>/<span id="fs-series-total" class="font-mono">1</span>
-                        </div>
-                        <div id="fs-rounds-badge" class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300">
-                            Rondas: <span id="fs-rounds-count" class="text-yellow-400 font-mono">0</span>
+                        <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
+                            <div id="fs-series-badge" class="hidden px-3 py-1 rounded-full bg-yellow-500/15 border border-yellow-500/40 text-xs font-bold text-yellow-300">
+                                Serie <span id="fs-series-current" class="font-mono">1</span>/<span id="fs-series-total" class="font-mono">1</span>
+                            </div>
+                            <div id="fs-rounds-badge" onclick="toggleFsWorkoutDrawer()" class="cursor-pointer px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300">
+                                Rondas: <span id="fs-rounds-count" class="text-yellow-400 font-mono">0</span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Último parcial capturado (visible al darle a Parcial / Terminar) -->
-            <div id="fs-last-split-banner" class="hidden mt-2 px-3.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/50 text-xs text-emerald-300 font-semibold flex items-center gap-2">
-                <i data-lucide="flag" class="w-3.5 h-3.5 text-emerald-400"></i>
-                <span id="fs-last-split-text">Parcial: 00:00</span>
-            </div>
+
         </div>
 
-        <!-- Barra inferior siempre visible (vertical y horizontal): Entrenamiento | PARCIAL / TERMINAR | + Ronda -->
+        <!-- Barra inferior: Tiempos Ronda | Parcial + Deslizar para TERMINAR | + Ronda -->
         <div id="fs-bottom-bar" class="max-w-3xl w-full mx-auto shrink-0 pt-1">
-            <div class="flex items-center justify-between gap-2.5 sm:gap-4">
-                <!-- Botón Muestra el entrenamiento -->
-                <button type="button" onclick="toggleFsWorkoutDrawer()" class="px-3.5 py-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 hover:text-white flex items-center gap-1.5 shrink-0">
-                    <i data-lucide="file-text" class="w-4 h-4 text-yellow-400"></i>
-                    <span>Entrenamiento</span>
+            <div id="fs-bottom-controls-row" class="flex items-center justify-between gap-2 sm:gap-3">
+                <!-- Botón Tiempos Ronda (oculto en horizontal para centrar controles) -->
+                <button id="fs-workout-btn" type="button" onclick="toggleFsWorkoutDrawer()" class="px-3 py-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 hover:text-white flex items-center gap-1.5 shrink-0">
+                    <i data-lucide="list-ordered" class="w-4 h-4 text-yellow-400"></i>
+                    <span>Rondas</span>
                 </button>
 
-                <!-- Botón Central PARCIAL / TERMINAR -->
-                <button id="fs-split-btn" type="button" onclick="recordTimerSplitAndSpeak()" class="flex-1 bg-yellow-500 hover:bg-yellow-400 active:scale-[0.98] text-zinc-950 font-display text-base sm:text-xl font-bold uppercase tracking-wider py-3.5 sm:py-4 px-4 rounded-full shadow-xl shadow-yellow-500/20 flex items-center justify-center gap-2 transition-all">
-                    <i data-lucide="flag" class="w-5 h-5 stroke-[2.5] shrink-0"></i>
-                    <span>PARCIAL / TERMINAR</span>
-                </button>
+                <!-- Controles centrales: Botón Parcial + Deslizador TERMINAR estilo SmartWOD -->
+                <div class="flex-1 flex items-center justify-center gap-2 max-w-md mx-auto">
+                    <button id="fs-split-btn" type="button" onclick="recordTimerSplitAndSpeak()" title="Registrar parcial de un atleta sin parar el reloj" class="px-3.5 sm:px-4 h-12 sm:h-14 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-yellow-500/50 text-yellow-400 font-display text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shrink-0 transition-all">
+                        <i data-lucide="flag" class="w-4 h-4"></i>
+                        <span>PARCIAL</span>
+                    </button>
+
+                    <!-- Barra deslizante TERMINAR (funciona tanto en marcha como en Pause) -->
+                    <div id="fs-slide-track" class="relative flex-1 h-12 sm:h-14 rounded-full bg-zinc-800/95 border border-zinc-700 overflow-hidden flex items-center justify-center shadow-inner">
+                        <div id="fs-slide-fill" class="absolute inset-y-0 left-0 w-12 sm:w-14 bg-yellow-400/25 rounded-full pointer-events-none"></div>
+                        <span id="fs-slide-label" class="font-display text-xs sm:text-sm font-bold uppercase tracking-widest text-zinc-300 pl-8 pr-3 pointer-events-none select-none">
+                            TERMINAR
+                        </span>
+                        <div id="fs-slide-thumb" role="button" tabindex="0" aria-label="Desliza para terminar" class="absolute left-1 top-1 bottom-1 w-10 sm:w-12 rounded-full bg-yellow-400 text-zinc-950 flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing">
+                            <svg class="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Botón + Contador de rondas estilo SmartWOD -->
-                <button type="button" onclick="incrementFsRounds()" class="w-14 h-14 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border-2 border-zinc-700 flex flex-col items-center justify-center text-white shrink-0" title="Sumar ronda (+1)">
+                <button id="fs-add-round-btn" type="button" onclick="incrementFsRounds()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border-2 border-zinc-700 flex flex-col items-center justify-center text-white shrink-0" title="Sumar ronda (+1)">
                     <i data-lucide="plus" class="w-5 h-5 text-yellow-400"></i>
                     <span class="text-[9px] font-bold uppercase text-zinc-400 -mt-0.5">Ronda</span>
                 </button>
@@ -1115,10 +1381,10 @@
     </div>
 
     <!-- MODAL GUARDAR PARCIAL EN EL WOD DEL DÍA -->
-    <div id="modal-save-split" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-w-md w-full p-6 space-y-4 shadow-2xl">
+    <div id="modal-save-split" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-w-md w-full max-h-[92dvh] overflow-y-auto p-4 sm:p-6 space-y-3 sm:space-y-4 shadow-2xl my-auto">
             <div class="flex items-center justify-between">
-                <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+                <h3 class="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
                     <i data-lucide="flag" class="w-5 h-5 text-yellow-400"></i>
                     <span>Tiempo Registrado</span>
                 </h3>
@@ -1127,13 +1393,20 @@
                 </button>
             </div>
 
-            <div class="bg-zinc-950 border border-yellow-500/40 rounded-2xl p-4 text-center">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Marca capturada</div>
-                <div id="split-modal-time-display" class="font-display text-4xl font-bold text-yellow-400 mt-0.5">08:42</div>
-                <div id="split-modal-rounds-display" class="text-xs text-zinc-400 mt-1">Rondas contadas: 0</div>
+            <div class="bg-zinc-950 border border-yellow-500/40 rounded-2xl p-2.5 sm:p-4 text-center space-y-2">
+                <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-zinc-400">Marca capturada (ajuste rápido hasta -10 s)</div>
+                <div id="split-modal-time-display" class="font-display text-3xl sm:text-4xl font-bold text-yellow-400 mt-0.5">08:42</div>
+                <div class="flex items-center justify-center gap-1.5 pt-0.5">
+                    <button type="button" onclick="adjustCapturedSplitSeconds(-1)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200">-1s</button>
+                    <button type="button" onclick="adjustCapturedSplitSeconds(-3)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200">-3s</button>
+                    <button type="button" onclick="adjustCapturedSplitSeconds(-5)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-yellow-500/40 text-xs font-mono font-bold text-yellow-400">-5s</button>
+                    <button type="button" onclick="adjustCapturedSplitSeconds(-10)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-yellow-500/40 text-xs font-mono font-bold text-yellow-400">-10s</button>
+                    <button type="button" onclick="resetCapturedSplitSeconds()" title="Restaurar tiempo original" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-[11px] font-semibold text-zinc-400 hover:text-white">Reset</button>
+                </div>
+                <div id="split-modal-rounds-display" class="text-[11px] sm:text-xs text-zinc-400">Rondas contadas: 0</div>
             </div>
 
-            <form onsubmit="submitSplitToWod(event)" class="space-y-3.5">
+            <form onsubmit="submitSplitToWod(event)" class="space-y-2.5 sm:space-y-3.5">
                 <div>
                     <label class="block text-xs font-semibold text-zinc-400 mb-1">1. Selecciona el WOD del día</label>
                     <select id="split-wod-select" required onchange="onSplitWodSelectChange()" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none">
@@ -4531,6 +4804,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             workDuration: 60,
             restDuration: 0,
             phaseRemaining: 60,
+            roundSplits: [],
             splits: [],
             activeSplitToSave: null
         };
@@ -4772,11 +5046,15 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             }
         });
 
-        function showFsPlayButton(hintText = 'Toca Play para iniciar') {
+        function showFsPlayButton(hintText = 'Toca para empezar', isPauseSymbol = false) {
             const clockEl = document.getElementById('fs-main-clock');
             const playEl = document.getElementById('fs-ready-play-state');
             const hintEl = document.getElementById('fs-ready-play-hint');
+            const playSvg = document.getElementById('fs-center-play-svg');
+            const pauseSvg = document.getElementById('fs-center-pause-svg');
             if (hintEl) hintEl.textContent = hintText;
+            if (playSvg) playSvg.classList.toggle('hidden', isPauseSymbol);
+            if (pauseSvg) pauseSvg.classList.toggle('hidden', !isPauseSymbol);
             if (clockEl) clockEl.classList.add('hidden');
             if (playEl) playEl.classList.remove('hidden');
         }
@@ -4816,6 +5094,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             timerState.totalWorkoutSeconds = 0;
             timerState.capSeconds = capMins * 60;
             timerState.roundsCount = 0;
+            timerState.roundSplits = [];
 
             timerState.totalSeries = (mode === 'fortime' || mode === 'emom') ? Math.max(1, rawSeries) : 1;
             timerState.currentSeries = 1;
@@ -4831,14 +5110,16 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             }
 
             const modeNames = { fortime: 'FOR TIME', amrap: 'AMRAP', emom: 'EMOM', tabata: 'TABATA' };
-            document.getElementById('fs-timer-mode-badge').textContent = modeNames[mode] || 'FOR TIME';
+            const modeLabel = modeNames[mode] || 'FOR TIME';
+            document.getElementById('fs-timer-mode-badge').textContent = modeLabel;
+            document.getElementById('fs-workout-title').textContent = modeLabel;
 
             const seriesInfoSuffix = timerState.totalSeries > 1
                 ? ` • ${timerState.totalSeries} series${timerState.seriesRestDuration > 0 ? ' (desc. ' + formatSecondsToMMSS(timerState.seriesRestDuration) + ')' : ' (sin descanso)'}`
                 : '';
 
             if (mode === 'fortime' || mode === 'amrap') {
-                document.getElementById('fs-timer-subtitle').textContent = `Límite: ${capMins} min${seriesInfoSuffix}`;
+                document.getElementById('fs-timer-subtitle').textContent = `Límite de tiempo: ${capMins} min${seriesInfoSuffix}`;
             } else {
                 document.getElementById('fs-timer-subtitle').textContent = `${timerState.totalRounds} rondas • ${timerState.workDuration}s trabajo${timerState.restDuration > 0 ? ' / ' + timerState.restDuration + 's desc.' : ''}${seriesInfoSuffix}`;
             }
@@ -4855,22 +5136,15 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 }
             }
 
-            // Cargar texto del entrenamiento del día (si hay plani o WOD vinculado)
-            const linkedWodId = document.getElementById('timer-linked-wod')?.value;
-            const linkedWod = appState.wods.find(w => w.id === linkedWodId);
-            const activePlanDay = (appState.weeklyPlan?.days || []).find(d => d.id === uiState.activePlaniDayId) || (appState.weeklyPlan?.days || [])[0];
-            if (linkedWod) {
-                document.getElementById('fs-workout-title').textContent = `${linkedWod.name} (${formatDateES(linkedWod.date)})`;
-                document.getElementById('fs-workout-body').textContent = activePlanDay
-                    ? activePlanDay.blocks.map(b => `${b.code}. ${b.title}\n${b.text}`).join('\n\n')
-                    : 'WOD registrado en el Ranking del Box.';
-            } else if (activePlanDay) {
-                document.getElementById('fs-workout-title').textContent = activePlanDay.dateLabel || activePlanDay.dayLabel;
-                document.getElementById('fs-workout-body').textContent = activePlanDay.blocks.map(b => `${b.code}. ${b.title}\n${b.text}`).join('\n\n');
-            }
+            renderFsRoundSplitsList();
+            document.getElementById('fs-workout-drawer')?.classList.add('hidden');
+            const topLbl = document.getElementById('fs-top-rounds-toggle-label');
+            const topChev = document.getElementById('fs-top-rounds-chevron');
+            if (topLbl) topLbl.textContent = 'Ver tiempos de ronda';
+            if (topChev) topChev.classList.remove('rotate-180');
 
             document.getElementById('fs-rounds-count').textContent = '0';
-            document.getElementById('fs-last-split-banner').classList.add('hidden');
+            document.getElementById('fs-last-round-hint')?.classList.add('hidden');
 
             const phaseEl = document.getElementById('fs-phase-label');
             const ringEl = document.getElementById('fs-progress-ring');
@@ -4883,11 +5157,50 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 ringEl.style.strokeDashoffset = '0';
             }
 
+            resetFsSlideToFinish();
             showFsPlayButton('Toca Play para iniciar');
             const overlayEl = document.getElementById('fullscreen-timer-overlay');
             overlayEl.classList.remove('hidden');
             requestScreenWakeLock();
             lucide.createIcons();
+        }
+
+        function renderFsRoundSplitsList() {
+            const listEl = document.getElementById('fs-round-splits-list');
+            if (!listEl) return;
+            const splits = timerState.roundSplits || [];
+            if (splits.length === 0) {
+                listEl.innerHTML = '<p class="text-zinc-500 font-sans italic text-center py-2">Pulsa "+ Ronda" o "Parcial" durante el WOD para registrar el tiempo de cada ronda.</p>';
+                return;
+            }
+            const totalDuration = splits.reduce((acc, s) => acc + s.duration, 0);
+            const avgDuration = totalDuration / splits.length;
+            const avgMins = Math.floor(avgDuration / 60);
+            const avgSecs = (avgDuration % 60).toFixed(2).padStart(5, '0');
+
+            const rowsHtml = splits.map((sp, idx) => {
+                let diffHtml = '<span class="w-14 text-right"></span>';
+                if (idx > 0) {
+                    const diff = sp.duration - splits[idx - 1].duration;
+                    const sign = diff > 0 ? '+' : '';
+                    const colorClass = diff <= 0 ? 'text-emerald-400' : 'text-rose-400';
+                    diffHtml = `<span class="w-14 text-right ${colorClass} font-bold">${sign}${diff} s</span>`;
+                }
+                return `
+                    <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-zinc-950/70 border border-zinc-800/70">
+                        <span class="text-zinc-300 font-sans font-semibold">Ronda ${sp.round}</span>
+                        <span class="text-white font-bold">${formatSecondsToMMSS(sp.duration)}</span>
+                        ${diffHtml}
+                    </div>
+                `;
+            }).join('');
+
+            listEl.innerHTML = `
+                ${rowsHtml}
+                <div class="pt-1.5 mt-1 border-t border-zinc-800 text-center text-zinc-300 font-bold">
+                    Ø ${String(avgMins).padStart(2, '0')}:${avgSecs}
+                </div>
+            `;
         }
 
         function handleFsClockTouch() {
@@ -5118,10 +5431,14 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         function toggleTimerPause() {
             if (!timerState.isRunning) return;
             timerState.isPaused = !timerState.isPaused;
+            const phaseEl = document.getElementById('fs-phase-label');
             if (timerState.isPaused) {
-                showFsPlayButton('Pausado • Toca Play');
+                const pausedTimeStr = formatSecondsToMMSS(timerState.phase === 'prep' ? timerState.prepRemaining : timerState.elapsedSeconds);
+                if (phaseEl) phaseEl.textContent = `PAUSADO • ${pausedTimeStr}`;
+                showFsPlayButton('Toca para reanudar', true);
             } else {
                 showFsClockNumbers();
+                updateFullScreenTimerDisplay();
                 requestScreenWakeLock();
             }
             playTimerBeep(timerState.isPaused ? 520 : 780, 110);
@@ -5129,14 +5446,39 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         }
 
         function incrementFsRounds() {
+            const currentTotalSecs = timerState.phase === 'prep' ? 0 : timerState.elapsedSeconds;
+            const prevCumulative = timerState.roundSplits.length > 0
+                ? timerState.roundSplits[timerState.roundSplits.length - 1].cumulative
+                : 0;
+            const roundDuration = Math.max(0, currentTotalSecs - prevCumulative);
+
             timerState.roundsCount += 1;
+            timerState.roundSplits.push({
+                round: timerState.roundsCount,
+                duration: roundDuration,
+                cumulative: currentTotalSecs
+            });
+
             document.getElementById('fs-rounds-count').textContent = String(timerState.roundsCount);
+            const lastRoundHint = document.getElementById('fs-last-round-hint');
+            if (lastRoundHint) {
+                lastRoundHint.classList.remove('hidden');
+                lastRoundHint.textContent = `Última ronda: ${formatSecondsToMMSS(roundDuration)}`;
+            }
+            renderFsRoundSplitsList();
             playTimerBeep(740, 90);
         }
 
         function toggleFsWorkoutDrawer() {
             const drawer = document.getElementById('fs-workout-drawer');
-            if (drawer) drawer.classList.toggle('hidden');
+            const topLbl = document.getElementById('fs-top-rounds-toggle-label');
+            const topChev = document.getElementById('fs-top-rounds-chevron');
+            if (!drawer) return;
+            const willOpen = drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden');
+            if (topLbl) topLbl.textContent = willOpen ? 'Ocultar tiempos' : 'Ver tiempos de ronda';
+            if (topChev) topChev.classList.toggle('rotate-180', willOpen);
+            if (willOpen) renderFsRoundSplitsList();
         }
 
         function exitFullScreenTimer() {
@@ -5144,31 +5486,23 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             timerState.isPaused = false;
             if (timerState.intervalId) clearInterval(timerState.intervalId);
             releaseScreenWakeLock();
+            resetFsSlideToFinish();
             document.getElementById('fullscreen-timer-overlay').classList.add('hidden');
 
             renderTimerSplitsHistory();
         }
 
-        // Al pulsar PARCIAL / TERMINAR:
-        // 1. Captura el tiempo exacto sin detener el reloj (para que otros atletas puedan seguir corriendo)
-        // 2. Dice el tiempo en voz alta ("8 minutos y 42 segundos")
-        // 3. Abre el modal rápido para elegir WOD del día y atleta y subirlo directo al ranking
-        function recordTimerSplitAndSpeak() {
-            if (timerState.phase === 'ready') {
-                handleFsClockTouch();
-                return;
-            }
-            const secs = timerState.phase === 'prep' ? 0 : (timerState.totalSeries > 1 && timerState.mode === 'fortime' ? timerState.elapsedSeconds : timerState.elapsedSeconds);
+        function buildCurrentSplitObject() {
+            const secs = (timerState.phase === 'ready' || timerState.phase === 'prep')
+                ? 0
+                : timerState.elapsedSeconds;
             const timeFormatted = formatSecondsToMMSS(secs);
-
-            playTimerBeep(980, 220);
             const minsPart = Math.floor(secs / 60);
             const secsPart = Math.round(secs % 60);
             const humanDuration = `${minsPart} min ${String(secsPart).padStart(2, '0')} seg`;
             const seriesTag = timerState.totalSeries > 1 ? ` (Serie ${timerState.currentSeries}/${timerState.totalSeries})` : '';
-            speakSpanish(`${timerState.totalSeries > 1 ? 'Serie ' + timerState.currentSeries + ', ' : ''}${formatTimeForSpeech(secs)}`);
 
-            const splitObj = {
+            return {
                 id: 'split_' + Date.now(),
                 seconds: secs,
                 timeStr: timeFormatted,
@@ -5179,40 +5513,179 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 assignedAthleteName: '',
                 assignedWodName: ''
             };
+        }
+
+        // Al pulsar PARCIAL: captura el tiempo sin detener el reloj (ideal cuando varios atletas acaban en distintos momentos)
+        function recordTimerSplitAndSpeak() {
+            if (timerState.phase === 'ready') {
+                handleFsClockTouch();
+                return;
+            }
+
+            // Registrar también la ronda en el desglose de rondas
+            incrementFsRounds();
+
+            const splitObj = buildCurrentSplitObject();
+            playTimerBeep(980, 220);
+            speakSpanish(`${timerState.totalSeries > 1 ? 'Serie ' + timerState.currentSeries + ', ' : ''}${formatTimeForSpeech(splitObj.seconds)}`);
 
             timerState.splits.unshift(splitObj);
             timerState.activeSplitToSave = splitObj;
 
-            const banner = document.getElementById('fs-last-split-banner');
-            const bannerText = document.getElementById('fs-last-split-text');
-            if (banner && bannerText) {
-                banner.classList.remove('hidden');
-                bannerText.textContent = `Último parcial${seriesTag}: ${humanDuration} (${timeFormatted})${timerState.roundsCount > 0 ? ' • ' + timerState.roundsCount + ' rondas' : ''}`;
-            }
-
-            // Si estamos en FOR TIME con varias series y el usuario termina la serie antes del cap, avanzar al descanso o siguiente serie
-            if (timerState.mode === 'fortime' && timerState.totalSeries > 1 && timerState.phase === 'work' && timerState.currentSeries < timerState.totalSeries) {
-                if (timerState.seriesRestDuration > 0) {
-                    timerState.phase = 'series_rest';
-                    timerState.seriesRestRemaining = timerState.seriesRestDuration;
-                } else {
-                    timerState.currentSeries += 1;
-                    document.getElementById('fs-series-current').textContent = String(timerState.currentSeries);
-                    timerState.elapsedSeconds = 0;
-                }
-                updateFullScreenTimerDisplay();
-                return;
-            }
-
             openSaveSplitModal(splitObj);
         }
 
+        // Al deslizar la barra TERMINAR (funciona tanto en marcha como en Pause):
+        // Detiene el cronómetro, canta el tiempo final y abre el modal para asignarlo al atleta y WOD
+        function finishTimerAndOpenSaveModal() {
+            if (timerState.phase === 'ready') {
+                resetFsSlideToFinish();
+                handleFsClockTouch();
+                return;
+            }
+
+            // Detener reloj en el tiempo actual
+            timerState.isRunning = false;
+            timerState.isPaused = false;
+            timerState.phase = 'done';
+            if (timerState.intervalId) {
+                clearInterval(timerState.intervalId);
+                timerState.intervalId = null;
+            }
+
+            const splitObj = buildCurrentSplitObject();
+            playTimerBeep(1046, 320);
+            speakSpanish(`Tiempo final: ${formatTimeForSpeech(splitObj.seconds)}`);
+
+            timerState.splits.unshift(splitObj);
+            timerState.activeSplitToSave = splitObj;
+
+            showFsClockNumbers();
+            updateFullScreenTimerDisplay();
+            openSaveSplitModal(splitObj);
+            setTimeout(resetFsSlideToFinish, 350);
+        }
+
+        function resetFsSlideToFinish() {
+            const thumb = document.getElementById('fs-slide-thumb');
+            const fill = document.getElementById('fs-slide-fill');
+            if (thumb) {
+                thumb.style.transition = 'transform 0.2s ease';
+                thumb.style.transform = 'translateX(0px)';
+            }
+            if (fill) {
+                fill.style.transition = 'width 0.2s ease';
+                fill.style.width = '';
+            }
+        }
+
+        function initFsSlideToFinish() {
+            const track = document.getElementById('fs-slide-track');
+            const thumb = document.getElementById('fs-slide-thumb');
+            const fill = document.getElementById('fs-slide-fill');
+            if (!track || !thumb || track.dataset.bound === '1') return;
+            track.dataset.bound = '1';
+
+            let dragging = false;
+            let startX = 0;
+            let maxOffset = 0;
+            let currentOffset = 0;
+
+            const onPointerDown = (e) => {
+                dragging = true;
+                startX = e.clientX !== undefined ? e.clientX : (e.touches?.[0]?.clientX || 0);
+                maxOffset = Math.max(40, track.clientWidth - thumb.clientWidth - 8);
+                thumb.style.transition = 'none';
+                if (fill) fill.style.transition = 'none';
+                if (thumb.setPointerCapture && e.pointerId !== undefined) {
+                    try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+            };
+
+            const onPointerMove = (e) => {
+                if (!dragging) return;
+                const clientX = e.clientX !== undefined ? e.clientX : (e.touches?.[0]?.clientX || 0);
+                currentOffset = Math.max(0, Math.min(maxOffset, clientX - startX));
+                thumb.style.transform = `translateX(${currentOffset}px)`;
+                if (fill) fill.style.width = `${thumb.clientWidth + currentOffset + 4}px`;
+            };
+
+            const onPointerUp = () => {
+                if (!dragging) return;
+                dragging = false;
+                if (currentOffset >= maxOffset * 0.72) {
+                    thumb.style.transform = `translateX(${maxOffset}px)`;
+                    if (fill) fill.style.width = '100%';
+                    currentOffset = 0;
+                    finishTimerAndOpenSaveModal();
+                } else {
+                    currentOffset = 0;
+                    resetFsSlideToFinish();
+                }
+            };
+
+            thumb.addEventListener('pointerdown', onPointerDown);
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('pointercancel', onPointerUp);
+        }
+
+        function updateSplitModalTimeUI(newSecs) {
+            const splitObj = timerState.activeSplitToSave;
+            const clampedSecs = Math.max(0, Math.round(newSecs));
+            const newTimeStr = formatSecondsToMMSS(clampedSecs);
+            const mPart = Math.floor(clampedSecs / 60);
+            const sPart = clampedSecs % 60;
+            const humanStr = `${mPart} min ${String(sPart).padStart(2, '0')} seg`;
+
+            if (splitObj) {
+                splitObj.seconds = clampedSecs;
+                splitObj.timeStr = newTimeStr;
+                splitObj.humanDuration = humanStr;
+            }
+
+            const dispEl = document.getElementById('split-modal-time-display');
+            const roundsEl = document.getElementById('split-modal-rounds-display');
+            const editInp = document.getElementById('split-edit-time');
+            const wodId = document.getElementById('split-wod-select')?.value;
+            const wod = appState.wods.find(w => w.id === wodId);
+
+            if (dispEl) dispEl.textContent = humanStr;
+            if (roundsEl && splitObj) {
+                const origSecs = splitObj.originalSeconds !== undefined ? splitObj.originalSeconds : clampedSecs;
+                const diff = clampedSecs - origSecs;
+                const diffTag = diff < 0 ? ` (${diff}s aplicados)` : '';
+                roundsEl.textContent = `Formato reloj: ${newTimeStr}${diffTag} • Rondas: ${splitObj.rounds}`;
+            }
+            if (editInp && (!wod || wod.type === 'time')) {
+                editInp.value = newTimeStr;
+            }
+        }
+
+        function adjustCapturedSplitSeconds(deltaSecs) {
+            const splitObj = timerState.activeSplitToSave;
+            if (!splitObj) return;
+            if (splitObj.originalSeconds === undefined) {
+                splitObj.originalSeconds = splitObj.seconds || 0;
+            }
+            const minAllowed = Math.max(0, splitObj.originalSeconds - 10);
+            const currentSecs = splitObj.seconds || 0;
+            const targetSecs = Math.max(minAllowed, Math.min(splitObj.originalSeconds, currentSecs + deltaSecs));
+            updateSplitModalTimeUI(targetSecs);
+        }
+
+        function resetCapturedSplitSeconds() {
+            const splitObj = timerState.activeSplitToSave;
+            if (!splitObj) return;
+            const orig = splitObj.originalSeconds !== undefined ? splitObj.originalSeconds : (splitObj.seconds || 0);
+            updateSplitModalTimeUI(orig);
+        }
+
         function openSaveSplitModal(splitObj) {
-            const mPart = Math.floor((splitObj.seconds || 0) / 60);
-            const sPart = Math.round((splitObj.seconds || 0) % 60);
-            document.getElementById('split-modal-time-display').textContent = `${mPart} min ${String(sPart).padStart(2, '0')} seg`;
-            document.getElementById('split-modal-rounds-display').textContent = `Formato reloj: ${splitObj.timeStr} • Rondas contadas: ${splitObj.rounds}`;
-            document.getElementById('split-edit-time').value = splitObj.timeStr;
+            if (splitObj.originalSeconds === undefined) {
+                splitObj.originalSeconds = splitObj.seconds || 0;
+            }
+            updateSplitModalTimeUI(splitObj.seconds || 0);
             document.getElementById('split-missing-reps').value = '';
 
             // Rellenar WODs (preseleccionar el vinculado o el más reciente)
@@ -5436,10 +5909,14 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.submitSplitToWod = submitSplitToWod;
         window.clearTimerSplits = clearTimerSplits;
         window.reopenSplitSave = reopenSplitSave;
+        window.adjustCapturedSplitSeconds = adjustCapturedSplitSeconds;
+        window.resetCapturedSplitSeconds = resetCapturedSplitSeconds;
 
         // Arrancar la app al cargar el DOM
+        window.finishTimerAndOpenSaveModal = finishTimerAndOpenSaveModal;
         window.addEventListener('DOMContentLoaded', () => {
             initPwaSupport();
+            initFsSlideToFinish();
             updateCoachUIState();
             initCloudSync();
         });
