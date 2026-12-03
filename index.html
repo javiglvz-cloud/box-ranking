@@ -4378,8 +4378,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 short_name: 'Box Ranking',
                 description: 'Clasificación en vivo, WODs y Récords Personales del Box',
                 start_url: window.location.href,
-                display: 'fullscreen',
-                display_override: ['fullscreen', 'standalone'],
+                display: 'standalone',
                 background_color: '#09090b',
                 theme_color: '#09090b',
                 icons: [
@@ -5167,8 +5166,56 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             showFsPlayButton('Toca Play para iniciar');
             const overlayEl = document.getElementById('fullscreen-timer-overlay');
             overlayEl.classList.remove('hidden');
+            syncLandscapeImmersiveMode();
             requestScreenWakeLock();
             lucide.createIcons();
+        }
+
+        function enterImmersiveFullscreenSafe() {
+            try {
+                const overlayEl = document.getElementById('fullscreen-timer-overlay');
+                if (!overlayEl || overlayEl.classList.contains('hidden')) return;
+                const saveModalOpen = !document.getElementById('modal-save-split')?.classList.contains('hidden');
+                if (saveModalOpen) return;
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    if (overlayEl.requestFullscreen) {
+                        overlayEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+                    } else if (overlayEl.webkitRequestFullscreen) {
+                        overlayEl.webkitRequestFullscreen();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function exitImmersiveFullscreenSafe() {
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            } catch (e) {}
+        }
+
+        function syncLandscapeImmersiveMode() {
+            const overlayEl = document.getElementById('fullscreen-timer-overlay');
+            if (!overlayEl || overlayEl.classList.contains('hidden')) {
+                exitImmersiveFullscreenSafe();
+                return;
+            }
+            const isLandscape = window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
+            if (isLandscape) {
+                enterImmersiveFullscreenSafe();
+            } else {
+                exitImmersiveFullscreenSafe();
+            }
+        }
+
+        window.addEventListener('orientationchange', () => setTimeout(syncLandscapeImmersiveMode, 120));
+        if (window.matchMedia) {
+            const lmq = window.matchMedia('(orientation: landscape)');
+            if (lmq.addEventListener) lmq.addEventListener('change', syncLandscapeImmersiveMode);
+            else if (lmq.addListener) lmq.addListener(syncLandscapeImmersiveMode);
         }
 
         function renderFsRoundSplitsList() {
@@ -5705,6 +5752,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             }
 
             onSplitWodSelectChange();
+            exitImmersiveFullscreenSafe();
             document.getElementById('modal-save-split').classList.remove('hidden');
         }
 
@@ -5731,6 +5779,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         function closeSaveSplitModal() {
             document.getElementById('modal-save-split').classList.add('hidden');
             renderTimerSplitsHistory();
+            syncLandscapeImmersiveMode();
         }
 
         async function submitSplitToWod(event) {
