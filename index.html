@@ -1230,6 +1230,57 @@
         </div>
     </div>
 
+
+    <!-- MODAL DETALLE DE BLOQUE / WOD DE LA PLANIFICACIÓN (ESCALADOS Y CONSEJOS DEL COACH) -->
+    <div id="modal-plani-block-detail" onclick="closePlaniBlockDetailModal()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div onclick="event.stopPropagation()" class="bg-[#16161b] border border-white/[0.08] rounded-[26px] max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="plani-modal-code" class="px-2.5 py-0.5 rounded-md bg-yellow-500/20 border border-yellow-500/40 text-yellow-400 font-display font-bold text-xs uppercase">WOD</span>
+                        <span id="plani-modal-day" class="text-xs font-semibold text-zinc-400">Lunes</span>
+                    </div>
+                    <h3 id="plani-modal-title" class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white mt-1">Título del Bloque</h3>
+                    <p id="plani-modal-subtitle" class="text-xs font-semibold text-amber-400/90 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closePlaniBlockDetailModal()" class="p-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Prescripción RX / Principal -->
+            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-1.5">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400">Prescripción Principal (RX)</div>
+                <div id="plani-modal-text" class="text-xs sm:text-sm text-zinc-200 leading-relaxed"></div>
+            </div>
+
+            <!-- Pesos personalizados si el bloque tiene % de 1RM -->
+            <div id="plani-modal-lifts-container" class="hidden space-y-2.5"></div>
+
+            <!-- Niveles de Escalado -->
+            <div id="plani-modal-scaling-section" class="space-y-2">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                    <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                    <span>Opciones de Escalado por Nivel</span>
+                </div>
+                <div id="plani-modal-scaling-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Consejos del Coach / Cómo afrontar el WOD -->
+            <div id="plani-modal-tips-section" class="bg-emerald-950/25 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                    <span>Consejos para afrontar el WOD</span>
+                </div>
+                <p id="plani-modal-tips-text" class="text-xs sm:text-sm text-zinc-200 leading-relaxed"></p>
+            </div>
+
+            <button type="button" onclick="closePlaniBlockDetailModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
     <!-- MODAL INSTALAR APP (PWA) -->
     <div id="modal-pwa-guide" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-h-[92dvh] overflow-y-auto my-auto max-w-sm w-full p-6 space-y-4 shadow-2xl">
@@ -1462,340 +1513,15 @@
             title: "Semana Competitor Method (1 – 5 Dic)",
             days: [
                 {
-                    id: "day_tue",
-                    dayLabel: "Martes",
-                    dateLabel: "Martes, 1 Dic",
-                    blocks: [
-                        {
-                            code: "A",
-                            title: "Warm Up",
-                            subtitle: "For Quality • 5' Mobility (ankles, hips, thoracic)",
-                            text: "2 Rounds:\n• 10 Single Leg Glute Bridges (5 por lado)\n• 10 Banded Lateral Walks (5 pasos por lado)\n• 10 Calf Raises lentos (2\" arriba)\n\nDrills en una recta de 15 m (ida haciendo el ejercicio, vuelta trotando), x2 cada uno:\n- A-Skip | Carioca | Talones al culo | Ankle Hops\n\nSolo Opción B:\n1' Ski Erg + 1' Bike Erg progresivos",
-                            lifts: []
-                        },
-                        {
-                            code: "B",
-                            title: "Option A - Run Road to 10K",
-                            subtitle: "For Time • Pre-Season Week 6/8",
-                            text: "WARM UP: 2' Easy Run + 2' Progressive Run • Rest 2'\nMAIN SET: 5 km Run (Time lower is better)\n\nEstrategia del test:\n• KM 1: RPE 7-8 salida controlada\n• KM 2: RPE 8 asentamos ritmo y respiración\n• KM 3: RPE 8.5 mantenemos sin cambios bruscos\n• KM 4: RPE 8.5-9 si hay buenas sensaciones\n• KM 5: RPE 9-10 último esfuerzo",
-                            lifts: []
-                        },
-                        {
-                            code: "C",
-                            title: "Option B - Conditioning",
-                            subtitle: "Every 3 minutes for 18 minutes (6 rounds)",
-                            text: "Minutos 1-3: 20/16 cal SkiErg + 100m Run + 15/12 cal BikeErg + 100m Run\nMinutos 4-6: 15/12 cal SkiErg + 100m Run + 20/16 cal BikeErg + 100m Run\nRX+: 22/18 cal y 18/15 cal\nNivel 1: 18/15 y 14/11 cal • Nivel 2: 16/13 y 12/9 cal • Nivel 3: 14/11 y 10/8 cal",
-                            lifts: []
-                        },
-                        {
-                            code: "D",
-                            title: "Gymnastic Grip Capacity",
-                            subtitle: "For Time • Time Cap: 10 minutes",
-                            text: "• 6 Rope Climbs 4.5 meters\n• 30 Toes to Bars\n• 4 Rope Climbs 4.5 meters\n• 30 Toes to Bars\n• 2 Rope Climbs 4.5 meters\nRX+: 35 T2B\nNivel 1: 5-3-2 Rope Climb / 25 T2B • Nivel 2: 4-2-1 Rope Climb / 20 T2B",
-                            lifts: []
-                        },
-                        {
-                            code: "E",
-                            title: "Halterofilia Ladder",
-                            subtitle: "Every 3 minutes for 15 minutes (4 rounds)",
-                            text: "• 2 Squat Snatches @ 70% of 1RM\n• 2 Squat Snatches @ 75% of 1RM\n• 1 Squat Snatch @ 80% of 1RM\n\nProgresión por rondas:\nRound 1: 70% / 75% / 80%\nRound 2: 72.5% / 77.5% / 85%\nRound 3: 75% / 80% / 90%\nRound 4: 77.5% / 85% / 95-100%",
-                            lifts: [
-                                {
-                                    movement: "Squat Snatch",
-                                    aliases: ["Snatch", "Squat Snatch", "Snatch (1RM)"],
-                                    sets: [
-                                        { group: "ROUND 1", label: "2 reps", pct: 70 },
-                                        { group: "ROUND 1", label: "2 reps", pct: 75 },
-                                        { group: "ROUND 1", label: "1 rep", pct: 80 },
-                                        { group: "ROUND 2", label: "2 reps", pct: 72.5 },
-                                        { group: "ROUND 2", label: "2 reps", pct: 77.5 },
-                                        { group: "ROUND 2", label: "1 rep", pct: 85 },
-                                        { group: "ROUND 3", label: "2 reps", pct: 75 },
-                                        { group: "ROUND 3", label: "2 reps", pct: 80 },
-                                        { group: "ROUND 3", label: "1 rep", pct: 90 },
-                                        { group: "ROUND 4", label: "2 reps", pct: 77.5 },
-                                        { group: "ROUND 4", label: "2 reps", pct: 85 },
-                                        { group: "ROUND 4", label: "1 rep", pct: 95, pctMax: 100 }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            code: "F",
-                            title: "Metcon",
-                            subtitle: "10 Rounds For Time • Time Cap: 14 minutes",
-                            text: "• 3 Snatches @ 60/40 kg (RX+: 70/45 kg)\n• 6 Burpees over the Barbell\n• 30 Double-Unders\nNivel 1: 50/35 kg • Nivel 2: 45/30 kg, 20 DU • Nivel 3: 35/25 kg, 60 SU",
-                            lifts: []
-                        }
-                    ]
-                },
-                {
-                    id: "day_wed",
-                    dayLabel: "Miércoles",
-                    dateLabel: "Miércoles, 2 Dic",
-                    blocks: [
-                        {
-                            code: "A",
-                            title: "Warm Up",
-                            subtitle: "For Quality • 5' Mobility (hips, hamstrings, thoracic)",
-                            text: "2 Rounds: 10 Banded Pull Throughs + 8 Push Ups (2\" pausa abajo) + 10 Dead Bugs\n4 Rounds: 4 Deadlifts @ 40% + 4 Bench Press @ 40% (subimos peso y bajamos 1 rep cada ronda hasta 70%)",
-                            lifts: [
-                                {
-                                    movement: "Deadlift",
-                                    aliases: ["Deadlift", "Deadlift (1RM)", "Peso Muerto"],
-                                    sets: [
-                                        { label: "Calentamiento", pct: 40 },
-                                        { label: "Aproximación", pct: 70 }
-                                    ]
-                                },
-                                {
-                                    movement: "Bench Press",
-                                    aliases: ["Bench Press", "Bench Press (1RM)", "Barbell Bench Press", "Press Banca"],
-                                    sets: [
-                                        { label: "Calentamiento", pct: 40 },
-                                        { label: "Aproximación", pct: 70 }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            code: "B1",
-                            title: "Strength • Deadlift",
-                            subtitle: "5 alternating sets • Rest 30s • Test de RM",
-                            text: "• Set 1 – 3 reps @ 75% of 1RM\n• Set 2 – 2 reps @ 82.5% of 1RM\n• Set 3 – 1 rep @ 87.5% of 1RM\n• Set 4 – 1 rep @ 92.5% of 1RM\n• Set 5 – 1 rep @ 95-100% of 1RM",
-                            lifts: [
-                                {
-                                    movement: "Deadlift",
-                                    aliases: ["Deadlift", "Deadlift (1RM)", "Peso Muerto"],
-                                    sets: [
-                                        { group: "SERIES", label: "Set 1 • 3 reps", pct: 75 },
-                                        { group: "SERIES", label: "Set 2 • 2 reps", pct: 82.5 },
-                                        { group: "SERIES", label: "Set 3 • 1 rep", pct: 87.5 },
-                                        { group: "SERIES", label: "Set 4 • 1 rep", pct: 92.5 },
-                                        { group: "SERIES", label: "Set 5 • 1 rep", pct: 95, pctMax: 100 }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            code: "B2",
-                            title: "Strength • Barbell Bench Press",
-                            subtitle: "5 alternating sets • Rest 90s • Test de RM",
-                            text: "• Set 1 – 3 reps @ 75% of 1RM\n• Set 2 – 2 reps @ 82.5% of 1RM\n• Set 3 – 1 rep @ 87.5% of 1RM\n• Set 4 – 1 rep @ 92.5% of 1RM\n• Set 5 – 1 rep @ 95-100% of 1RM",
-                            lifts: [
-                                {
-                                    movement: "Bench Press",
-                                    aliases: ["Bench Press", "Bench Press (1RM)", "Barbell Bench Press", "Press Banca"],
-                                    sets: [
-                                        { group: "SERIES", label: "Set 1 • 3 reps", pct: 75 },
-                                        { group: "SERIES", label: "Set 2 • 2 reps", pct: 82.5 },
-                                        { group: "SERIES", label: "Set 3 • 1 rep", pct: 87.5 },
-                                        { group: "SERIES", label: "Set 4 • 1 rep", pct: 92.5 },
-                                        { group: "SERIES", label: "Set 5 • 1 rep", pct: 95, pctMax: 100 }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            code: "C",
-                            title: "Gymnastic Pull Capacity",
-                            subtitle: "For Time • Time Cap: 9 minutes",
-                            text: "• 30 Chest-to-Bar Pull-Ups\n• 10 Bar Muscle-Ups\n• Rest 1 minute\n• 10 Bar Muscle-Ups\n• 30 Chest-to-Bar Pull-Ups\nRX+: 15 BMU en cada bloque",
-                            lifts: []
-                        },
-                        {
-                            code: "D",
-                            title: "Strongman Conditioning",
-                            subtitle: "5 Rounds For Time • Time Cap: 20 minutes",
-                            text: "• 20/16 cal ECHO\n• 10m HSW with pirouette\n• 2-4-6-8-10 Sandbag Clean @ 70/45 kg\n• 20m Sandbag Carry @ 70/45 kg",
-                            lifts: []
-                        },
-                        {
-                            code: "E",
-                            title: "ACC Work (Optional)",
-                            subtitle: "EMOM 9' (3 rounds)",
-                            text: "Min 1: 10 DB Incline Bench Press + Max Ring Dips\nMin 2: Sandbag Bearhug Hold 35s @ 90/65 kg\nMin 3: 2-5 Bar Pull Overs + Freestanding Handstand Hold",
-                            lifts: []
-                        }
-                    ]
-                },
-                {
-                    id: "day_thu",
-                    dayLabel: "Jueves",
-                    dateLabel: "Jueves, 3 Dic",
-                    blocks: [
-                        {
-                            code: "A",
-                            title: "Active Recovery • Conditioning",
-                            subtitle: "6 Rounds For Time • Time Cap: 25 minutes",
-                            text: "• 24-20-16-12-8-4 cal SKI / BIKE ERG\n• 10 Line Facing Burpee\n• 15 Sit Ups\n• 10 Shuttle Run 10m\nIntensidad moderada RPE 5-6 (recuperación activa antes del test de Front Squat).",
-                            lifts: []
-                        },
-                        {
-                            code: "B",
-                            title: "ACC Work - Lower Body",
-                            subtitle: "Every 3 minutes for 9 minutes (3 rounds)",
-                            text: "• 10 Air Squat Bands\n• Air Squat Band Hold 20s\n• 5+5 Dumbbell Bulgarian Split Squats",
-                            lifts: []
-                        },
-                        {
-                            code: "C",
-                            title: "ACC Work - Upper Body",
-                            subtitle: "Every 3 minutes for 9 minutes (3 rounds)",
-                            text: "• 15 Barbell Bicep Curls\n• Front Plank 30s\n• 10 Band Tricep Extensions",
-                            lifts: []
-                        }
-                    ]
-                },
-                {
-                    id: "day_fri",
-                    dayLabel: "Viernes",
-                    dateLabel: "Viernes, 4 Dic",
-                    blocks: [
-                        {
-                            code: "A",
-                            title: "Warm Up",
-                            subtitle: "For Quality • 5' Mobility (ankles, hips, lats, wrists)",
-                            text: "2 Rounds: 6 Goblet Squats + 5 Scapular Pull Ups + 5 Strict Pull Ups + 20\" Hollow Hold\n4 Rounds: 4 Front Squats @ 40% + 4 Weighted Pull Ups @ 40% (subir hasta 70%)",
-                            lifts: []
-                        },
-                        {
-                            code: "B1",
-                            title: "Strength • Front Squat",
-                            subtitle: "5 alternating sets • Rest 30s • Test de RM",
-                            text: "• Set 1 – 3 reps @ 75% of 1RM\n• Set 2 – 2 reps @ 82.5% of 1RM\n• Set 3 – 1 rep @ 87.5% of 1RM\n• Set 4 – 1 rep @ 92.5% of 1RM\n• Set 5 – 1 rep @ 95-100% of 1RM",
-                            lifts: [
-                                {
-                                    movement: "Front Squat",
-                                    aliases: ["Front Squat", "Front Squat (1RM)"],
-                                    sets: [
-                                        { group: "SERIES", label: "Set 1 • 3 reps", pct: 75 },
-                                        { group: "SERIES", label: "Set 2 • 2 reps", pct: 82.5 },
-                                        { group: "SERIES", label: "Set 3 • 1 rep", pct: 87.5 },
-                                        { group: "SERIES", label: "Set 4 • 1 rep", pct: 92.5 },
-                                        { group: "SERIES", label: "Set 5 • 1 rep", pct: 95, pctMax: 100 }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            code: "B2",
-                            title: "Strength • Weighted Pull-Up",
-                            subtitle: "5 alternating sets • Rest 90s • Test de RM",
-                            text: "• Set 1 – 3 reps @ 75% of 1RM\n• Set 2 – 2 reps @ 82.5% of 1RM\n• Set 3 – 1 rep @ 87.5% of 1RM\n• Set 4 – 1 rep @ 92.5% of 1RM\n• Set 5 – 1 rep @ 95-100% of 1RM",
-                            lifts: [
-                                {
-                                    movement: "Weighted Pull-Up",
-                                    aliases: ["Weighted Pull-Up", "Weighted Pull Up", "Dominada Lastrada", "Pull-Up"],
-                                    sets: [
-                                        { group: "SERIES", label: "Set 1 • 3 reps", pct: 75 },
-                                        { group: "SERIES", label: "Set 2 • 2 reps", pct: 82.5 },
-                                        { group: "SERIES", label: "Set 3 • 1 rep", pct: 87.5 },
-                                        { group: "SERIES", label: "Set 4 • 1 rep", pct: 92.5 },
-                                        { group: "SERIES", label: "Set 5 • 1 rep", pct: 95, pctMax: 100 }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            code: "C-D-E",
-                            title: "Halterofilia • Jerk Test (Parts A, B & C)",
-                            subtitle: "3 bloques EMOM 5' cada uno (Rest 1' entre partes)",
-                            text: "Part A (5 sets): Push Jerk + Split Jerk @ 55%, 55%, 60%, 65%, 65%\nPart B (5 sets): Jerk 2-2-2-1-1 @ 70%, 70%, 75%, 80%, 80%\nPart C (5 sets): 1 Jerk @ 85%, 85%, 90%, 95%, X (máxima del día)",
-                            lifts: [
-                                {
-                                    movement: "Clean & Jerk",
-                                    aliases: ["Clean & Jerk", "Clean & Jerk (1RM)", "Jerk", "Split Jerk", "Push Jerk"],
-                                    sets: [
-                                        { group: "PART A • COMPLEJO", label: "Sets 1–2", pct: 55 },
-                                        { group: "PART A • COMPLEJO", label: "Set 3", pct: 60 },
-                                        { group: "PART A • COMPLEJO", label: "Sets 4–5", pct: 65 },
-                                        { group: "PART B • DOBLES / SINGLES", label: "Sets 1–2 • 2 reps", pct: 70 },
-                                        { group: "PART B • DOBLES / SINGLES", label: "Set 3 • 2 reps", pct: 75 },
-                                        { group: "PART B • DOBLES / SINGLES", label: "Sets 4–5 • 1 rep", pct: 80 },
-                                        { group: "PART C • 1 REP MÁX", label: "Sets 1–2 • 1 rep", pct: 85 },
-                                        { group: "PART C • 1 REP MÁX", label: "Set 3 • 1 rep", pct: 90 },
-                                        { group: "PART C • 1 REP MÁX", label: "Set 4 • 1 rep", pct: 95 }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            code: "F",
-                            title: "Conditioning",
-                            subtitle: "Every 2 minutes for 16 minutes (4 rounds)",
-                            text: "Min 1-2: Row 15/12 cal + 5 Ring MU + Max Clean & Jerks @ 100/65 kg (Rest 1')\nMin 3-4: Row 15/12 cal + 5 Wall Walks + Max Shoulder to Overheads @ 100/65 kg (Rest 1')\nRX+: 110/75 kg • Nivel 1: 90/60 kg • Nivel 2: 75/50 kg • Nivel 3: 60/40 kg",
-                            lifts: []
-                        }
-                    ]
-                },
-                {
-                    id: "day_sat",
-                    dayLabel: "Sábado",
-                    dateLabel: "Sábado, 5 Dic",
-                    blocks: [
-                        {
-                            code: "A",
-                            title: "Warm Up",
-                            subtitle: "For Quality • 5' Mobility + 2 Rounds Empty Bar",
-                            text: "Mobility (5'): Ankle Rocks, Deep Squat Hold, Banded Lat Stretch, Wrist Mobility, PVC Pass Throughs\n2 Rounds: 5 Snatch High Pull + 5 Hang Muscle Snatch + 5 Overhead Squat",
-                            lifts: []
-                        },
-                        {
-                            code: "B-C-D",
-                            title: "Halterofilia • Power Snatch Test",
-                            subtitle: "Parts A (E30s 4 sets), B (E40s 4 sets) & C (E50s 8 sets)",
-                            text: "Part A (2 Power Snatches): 40%, 50%, 55%, 60%\nPart B (2 Power Snatches): 70%, 72.5%, 75%, 77.5%\nPart C (1 Power Snatch): 80%, 82.5%, 85%, 87.5%, 90%, 92.5%, 95%, X",
-                            lifts: [
-                                {
-                                    movement: "Power Snatch",
-                                    aliases: ["Power Snatch", "Snatch", "Snatch (1RM)"],
-                                    sets: [
-                                        { group: "PART A • 2 REPS", label: "Set 1", pct: 40 },
-                                        { group: "PART A • 2 REPS", label: "Set 2", pct: 50 },
-                                        { group: "PART A • 2 REPS", label: "Set 3", pct: 55 },
-                                        { group: "PART A • 2 REPS", label: "Set 4", pct: 60 },
-                                        { group: "PART B • 2 REPS", label: "Set 1", pct: 70 },
-                                        { group: "PART B • 2 REPS", label: "Set 2", pct: 72.5 },
-                                        { group: "PART B • 2 REPS", label: "Set 3", pct: 75 },
-                                        { group: "PART B • 2 REPS", label: "Set 4", pct: 77.5 },
-                                        { group: "PART C • 1 REP", label: "Set 1", pct: 80 },
-                                        { group: "PART C • 1 REP", label: "Set 2", pct: 82.5 },
-                                        { group: "PART C • 1 REP", label: "Set 3", pct: 85 },
-                                        { group: "PART C • 1 REP", label: "Set 4", pct: 87.5 },
-                                        { group: "PART C • 1 REP", label: "Set 5", pct: 90 },
-                                        { group: "PART C • 1 REP", label: "Set 6", pct: 92.5 },
-                                        { group: "PART C • 1 REP", label: "Set 7", pct: 95 }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            code: "E",
-                            title: "Metcon in Pairs",
-                            subtitle: "For Time • Time Cap: 30 minutes",
-                            text: "15-12-9-6-3: Hang Power Snatch SYN 43/30 kg + T2B SYN (*Each round 30/24 cal ECHO a repartir)\nTHEN 3-6-9-12-15: Power Snatch SYN 43/30 kg + Burpees Over the Bar SYN (*Each round 20m HSW a repartir)\nRX+: 50/35 kg",
-                            lifts: []
-                        },
-                        {
-                            code: "F",
-                            title: "ACC Work (Opcional)",
-                            subtitle: "EMOM 9' (3 rounds)",
-                            text: "Min 1: 10 Barbell Bicep Curls + Max Ring Rows\nMin 2: Hollow Body Hold 20s + Max V-Ups\nMin 3: 10 Band Tricep Extensions + Max Diamond Push-Ups",
-                            lifts: []
-                        }
-                    ]
-                },
-                {
-                    id: "day_sun",
-                    dayLabel: "Domingo / Lunes",
-                    dateLabel: "Próximo Ciclo • Back Squat & Clean",
+                    id: "day_mon",
+                    dayLabel: "Lunes",
+                    dateLabel: "Lunes • Back Squat & Clean",
                     blocks: [
                         {
                             code: "A",
                             title: "Warm Up",
                             subtitle: "5' Mobility + 4 Rounds @ 40% -> 70%",
-                            text: "2 Rounds: 6 Tempo Air Squats + 10 Banded Pull Aparts + 8 PVC Behind-the-Neck Press + 20\" Hollow Hold\n4 Rounds: 4 Back Squats @ 40% + 4 Shoulder Press @ 40% (subimos hasta 70%)",
+                            text: "2 Rounds:\n6 Tempo Air Squats\n10 Banded Pull Aparts\n8 PVC Behind-the-Neck Press\n20\" Hollow Hold\n\n4 Rounds:\n4 Back Squats @ 40%\n4 Shoulder Press @ 40%\n(subimos hasta 70%)",
                             lifts: []
                         },
                         {
@@ -1863,7 +1589,385 @@
                             code: "F",
                             title: "Metcon",
                             subtitle: "For Time • Time Cap: 18 minutes",
-                            text: "21-15-9: Strict HSPU + Box Jump Over 60/50 cm (*after each round: 5 Dual DB Devil Press @ 22.5/15 kg)\nTHEN 9-15-21: HSPU + Box Jump Over 60/50 cm (*after each round: 10 Dual DB Thruster @ 22.5/15 kg)",
+                            text: "21-15-9:\nStrict HSPU\nBox Jump Over 60/50 cm\n(*after each round: 5 Dual DB Devil Press @ 22.5/15 kg)\n\nTHEN\n9-15-21:\nHSPU\nBox Jump Over 60/50 cm\n(*after each round: 10 Dual DB Thruster @ 22.5/15 kg)",
+                            scaling: {
+                                rxPlus: "Strict HSPU con déficit\nBox Jump Over 75/60 cm\nDual DB 25/17.5 kg",
+                                level1: "15-12-9 Strict HSPU (o Kipping)\nBox Jump Over 60/50 cm\nDual DB 20/12.5 kg",
+                                level2: "15-12-9 Kipping HSPU (1 abmat)\nBox Jump Over 60/50 cm\nDual DB 15/10 kg",
+                                level3: "15-12-9 Pike Push-Ups / DB Press\nBox Step-Overs 50/40 cm\nDual DB 12.5/7.5 kg"
+                            },
+                            coachTips: "Los Strict HSPU se bloquean de golpe si llegas al fallo: divídelos desde el primer set de 21 en bloques cómodos (ej. 7-5-5-4) y usa los Box Jump Overs para regular pulsaciones antes de coger las mancuernas.",
+                            lifts: []
+                        }
+                    ]
+                },
+                {
+                    id: "day_tue",
+                    dayLabel: "Martes",
+                    dateLabel: "Martes, 1 Dic",
+                    blocks: [
+                        {
+                            code: "A",
+                            title: "Warm Up",
+                            subtitle: "For Quality • 5' Mobility (ankles, hips, thoracic)",
+                            text: "2 Rounds:\n• 10 Single Leg Glute Bridges (5 por lado)\n• 10 Banded Lateral Walks (5 pasos por lado)\n• 10 Calf Raises lentos (2\" arriba)\n\nDrills en una recta de 15 m (ida haciendo el ejercicio, vuelta trotando), x2 cada uno:\n- A-Skip | Carioca | Talones al culo | Ankle Hops\n\nSolo Opción B:\n1' Ski Erg + 1' Bike Erg progresivos",
+                            lifts: []
+                        },
+                        {
+                            code: "B",
+                            title: "Option A - Run Road to 10K",
+                            subtitle: "For Time • Pre-Season Week 6/8",
+                            text: "WARM UP: 2' Easy Run + 2' Progressive Run • Rest 2'\nMAIN SET: 5 km Run (Time lower is better)\n\nEstrategia del test:\n• KM 1: RPE 7-8 salida controlada\n• KM 2: RPE 8 asentamos ritmo y respiración\n• KM 3: RPE 8.5 mantenemos sin cambios bruscos\n• KM 4: RPE 8.5-9 si hay buenas sensaciones\n• KM 5: RPE 9-10 último esfuerzo",
+                            lifts: []
+                        },
+                        {
+                            code: "C",
+                            title: "Option B - Conditioning",
+                            subtitle: "Every 3 minutes for 18 minutes (6 rounds)",
+                            text: "Minutos 1-3:\n20/16 cal SkiErg\n100m Run\n15/12 cal BikeErg\n100m Run\n\nMinutos 4-6:\n15/12 cal SkiErg\n100m Run\n20/16 cal BikeErg\n100m Run",
+                            scaling: {
+                                rxPlus: "22/18 cal SkiErg / BikeErg\n18/15 cal SkiErg / BikeErg",
+                                level1: "18/15 cal SkiErg / BikeErg\n14/11 cal SkiErg / BikeErg",
+                                level2: "16/13 cal SkiErg / BikeErg\n12/9 cal SkiErg / BikeErg",
+                                level3: "14/11 cal SkiErg / BikeErg\n10/8 cal SkiErg / BikeErg"
+                            },
+                            lifts: []
+                        },
+                        {
+                            code: "D",
+                            title: "Gymnastic Grip Capacity",
+                            subtitle: "For Time • Time Cap: 10 minutes",
+                            text: "• 6 Rope Climbs 4.5 meters\n• 30 Toes to Bars\n• 4 Rope Climbs 4.5 meters\n• 30 Toes to Bars\n• 2 Rope Climbs 4.5 meters",
+                            scaling: {
+                                rxPlus: "6-4-2 Rope Climbs 4.5m\n35 Toes to Bars por ronda",
+                                level1: "5-3-2 Rope Climbs (4.5m)\n25 Toes to Bars",
+                                level2: "4-2-1 Rope Climbs (o 2 subidas tumbado a pie por cada rope climb)\n20 Hanging Knee Raises",
+                                level3: "8-6-4 Strict Pull-Ups / Ring Rows\n20 V-Ups o Sit-Ups"
+                            },
+                            coachTips: "No llegues al fallo de agarre en la primera ronda de 30 T2B: pártelos desde el principio en series cortas (ej. 10-8-7-5 o 6x5) con descansos de 3-4 respiraciones. En la cuerda usa un bloqueo firme de pies para ahorrar antebrazos.",
+                            lifts: []
+                        },
+                        {
+                            code: "E",
+                            title: "Halterofilia Ladder",
+                            subtitle: "Every 3 minutes for 15 minutes (4 rounds)",
+                            text: "• 2 Squat Snatches @ 70% of 1RM\n• 2 Squat Snatches @ 75% of 1RM\n• 1 Squat Snatch @ 80% of 1RM\n\nProgresión por rondas:\nRound 1: 70% / 75% / 80%\nRound 2: 72.5% / 77.5% / 85%\nRound 3: 75% / 80% / 90%\nRound 4: 77.5% / 85% / 95-100%",
+                            lifts: [
+                                {
+                                    movement: "Squat Snatch",
+                                    aliases: ["Snatch", "Squat Snatch", "Snatch (1RM)"],
+                                    sets: [
+                                        { group: "ROUND 1", label: "2 reps", pct: 70 },
+                                        { group: "ROUND 1", label: "2 reps", pct: 75 },
+                                        { group: "ROUND 1", label: "1 rep", pct: 80 },
+                                        { group: "ROUND 2", label: "2 reps", pct: 72.5 },
+                                        { group: "ROUND 2", label: "2 reps", pct: 77.5 },
+                                        { group: "ROUND 2", label: "1 rep", pct: 85 },
+                                        { group: "ROUND 3", label: "2 reps", pct: 75 },
+                                        { group: "ROUND 3", label: "2 reps", pct: 80 },
+                                        { group: "ROUND 3", label: "1 rep", pct: 90 },
+                                        { group: "ROUND 4", label: "2 reps", pct: 77.5 },
+                                        { group: "ROUND 4", label: "2 reps", pct: 85 },
+                                        { group: "ROUND 4", label: "1 rep", pct: 95, pctMax: 100 }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            code: "F",
+                            title: "Metcon",
+                            subtitle: "10 Rounds For Time • Time Cap: 14 minutes",
+                            text: "• 3 Snatches @ 60/40 kg\n• 6 Burpees over the Barbell\n• 30 Double-Unders",
+                            scaling: {
+                                rxPlus: "3 Snatches @ 70/45 kg\n6 Burpees over the Bar\n35 Double-Unders",
+                                level1: "3 Snatches @ 50/35 kg\n6 Burpees over the Bar\n30 Double-Unders",
+                                level2: "3 Power Snatches @ 45/30 kg\n6 Burpees over the Bar\n20 Double-Unders",
+                                level3: "3 Power Snatches @ 35/25 kg\n6 Step-Over Burpees\n60 Single-Unders"
+                            },
+                            coachTips: "Son 10 rondas rápidas: elige un peso de Snatch con el que puedas hacer los 3 touch-and-go o singles muy rápidos sin dudar. Mantén un ritmo constante en los burpees y relaja hombros en los dobles de comba.",
+                            lifts: []
+                        }
+                    ]
+                },
+                {
+                    id: "day_wed",
+                    dayLabel: "Miércoles",
+                    dateLabel: "Miércoles, 2 Dic",
+                    blocks: [
+                        {
+                            code: "A",
+                            title: "Warm Up",
+                            subtitle: "For Quality • 5' Mobility (hips, hamstrings, thoracic)",
+                            text: "2 Rounds:\n10 Banded Pull Throughs\n8 Push Ups (2\" pausa abajo)\n10 Dead Bugs\n\n4 Rounds:\n4 Deadlifts @ 40%\n4 Bench Press @ 40%\n(subimos peso y bajamos 1 rep cada ronda hasta 70%)",
+                            lifts: [
+                                {
+                                    movement: "Deadlift",
+                                    aliases: ["Deadlift", "Deadlift (1RM)", "Peso Muerto"],
+                                    sets: [
+                                        { label: "Calentamiento", pct: 40 },
+                                        { label: "Aproximación", pct: 70 }
+                                    ]
+                                },
+                                {
+                                    movement: "Bench Press",
+                                    aliases: ["Bench Press", "Bench Press (1RM)", "Barbell Bench Press", "Press Banca"],
+                                    sets: [
+                                        { label: "Calentamiento", pct: 40 },
+                                        { label: "Aproximación", pct: 70 }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            code: "B1",
+                            title: "Strength • Deadlift",
+                            subtitle: "5 alternating sets • Rest 30s • Test de RM",
+                            text: "• Set 1 – 3 reps @ 75% of 1RM\n• Set 2 – 2 reps @ 82.5% of 1RM\n• Set 3 – 1 rep @ 87.5% of 1RM\n• Set 4 – 1 rep @ 92.5% of 1RM\n• Set 5 – 1 rep @ 95-100% of 1RM",
+                            lifts: [
+                                {
+                                    movement: "Deadlift",
+                                    aliases: ["Deadlift", "Deadlift (1RM)", "Peso Muerto"],
+                                    sets: [
+                                        { group: "SERIES", label: "Set 1 • 3 reps", pct: 75 },
+                                        { group: "SERIES", label: "Set 2 • 2 reps", pct: 82.5 },
+                                        { group: "SERIES", label: "Set 3 • 1 rep", pct: 87.5 },
+                                        { group: "SERIES", label: "Set 4 • 1 rep", pct: 92.5 },
+                                        { group: "SERIES", label: "Set 5 • 1 rep", pct: 95, pctMax: 100 }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            code: "B2",
+                            title: "Strength • Barbell Bench Press",
+                            subtitle: "5 alternating sets • Rest 90s • Test de RM",
+                            text: "• Set 1 – 3 reps @ 75% of 1RM\n• Set 2 – 2 reps @ 82.5% of 1RM\n• Set 3 – 1 rep @ 87.5% of 1RM\n• Set 4 – 1 rep @ 92.5% of 1RM\n• Set 5 – 1 rep @ 95-100% of 1RM",
+                            lifts: [
+                                {
+                                    movement: "Bench Press",
+                                    aliases: ["Bench Press", "Bench Press (1RM)", "Barbell Bench Press", "Press Banca"],
+                                    sets: [
+                                        { group: "SERIES", label: "Set 1 • 3 reps", pct: 75 },
+                                        { group: "SERIES", label: "Set 2 • 2 reps", pct: 82.5 },
+                                        { group: "SERIES", label: "Set 3 • 1 rep", pct: 87.5 },
+                                        { group: "SERIES", label: "Set 4 • 1 rep", pct: 92.5 },
+                                        { group: "SERIES", label: "Set 5 • 1 rep", pct: 95, pctMax: 100 }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            code: "C",
+                            title: "Gymnastic Pull Capacity",
+                            subtitle: "For Time • Time Cap: 9 minutes",
+                            text: "• 30 Chest-to-Bar Pull-Ups\n• 10 Bar Muscle-Ups\n• Rest 1 minute\n• 10 Bar Muscle-Ups\n• 30 Chest-to-Bar Pull-Ups",
+                            scaling: {
+                                rxPlus: "30 Chest-to-Bar\n15 Bar Muscle-Ups\nRest 1'\n15 Bar Muscle-Ups\n30 Chest-to-Bar",
+                                level1: "25 Chest-to-Bar\n6-8 Bar Muscle-Ups (o 12 Jumping BMU)",
+                                level2: "20 Pull-Ups\n10 Chest-to-Bar\nRest 1'\n10 Chest-to-Bar\n20 Pull-Ups",
+                                level3: "20 Jumping Pull-Ups o Ring Rows\n15 Push-Ups por bloque"
+                            },
+                            coachTips: "El descanso de 1 minuto en medio te permite apretar, pero guarda siempre 2-3 repeticiones en recámara en los primeros 30 C2B para llegar fresco a los Bar Muscle-Ups.",
+                            lifts: []
+                        },
+                        {
+                            code: "D",
+                            title: "Strongman Conditioning",
+                            subtitle: "5 Rounds For Time • Time Cap: 20 minutes",
+                            text: "• 20/16 cal ECHO\n• 10m HSW with pirouette\n• 2-4-6-8-10 Sandbag Clean @ 70/45 kg\n• 20m Sandbag Carry @ 70/45 kg",
+                            scaling: {
+                                rxPlus: "22/18 cal ECHO\n10m HSW con pirueta\nSandbag 80/50 kg",
+                                level1: "18/14 cal ECHO\n10m Handstand Walk (sin pirueta)\nSandbag 60/40 kg",
+                                level2: "15/12 cal ECHO\n4 Wall Walks\nSandbag 50/35 kg",
+                                level3: "12/10 cal ECHO\n30s Handstand Hold / Pike Shoulder Taps\nDB/Sandbag 35/25 kg"
+                            },
+                            coachTips: "La bicicleta ECHO marca el pulso: no salgas al 100% en la ronda 1 porque al llegar a las rondas de 8 y 10 Sandbag Cleans la fatiga de piernas y core se dispara. Respira profundo antes de recoger el saco para el Carry.",
+                            lifts: []
+                        },
+                        {
+                            code: "E",
+                            title: "ACC Work (Optional)",
+                            subtitle: "EMOM 9' (3 rounds)",
+                            text: "Min 1: 10 DB Incline Bench Press + Max Ring Dips\nMin 2: Sandbag Bearhug Hold 35s @ 90/65 kg\nMin 3: 2-5 Bar Pull Overs + Freestanding Handstand Hold",
+                            lifts: []
+                        }
+                    ]
+                },
+                {
+                    id: "day_thu",
+                    dayLabel: "Jueves",
+                    dateLabel: "Jueves, 3 Dic",
+                    blocks: [
+                        {
+                            code: "A",
+                            title: "Active Recovery • Conditioning",
+                            subtitle: "6 Rounds For Time • Time Cap: 25 minutes",
+                            text: "• 24-20-16-12-8-4 cal SKI / BIKE ERG\n• 10 Line Facing Burpee\n• 15 Sit Ups\n• 10 Shuttle Run 10m\nIntensidad moderada RPE 5-6 (recuperación activa antes del test de Front Squat).",
+                            lifts: []
+                        },
+                        {
+                            code: "B",
+                            title: "ACC Work - Lower Body",
+                            subtitle: "Every 3 minutes for 9 minutes (3 rounds)",
+                            text: "• 10 Air Squat Bands\n• Air Squat Band Hold 20s\n• 5+5 Dumbbell Bulgarian Split Squats",
+                            lifts: []
+                        },
+                        {
+                            code: "C",
+                            title: "ACC Work - Upper Body",
+                            subtitle: "Every 3 minutes for 9 minutes (3 rounds)",
+                            text: "• 15 Barbell Bicep Curls\n• Front Plank 30s\n• 10 Band Tricep Extensions",
+                            lifts: []
+                        }
+                    ]
+                },
+                {
+                    id: "day_fri",
+                    dayLabel: "Viernes",
+                    dateLabel: "Viernes, 4 Dic",
+                    blocks: [
+                        {
+                            code: "A",
+                            title: "Warm Up",
+                            subtitle: "For Quality • 5' Mobility (ankles, hips, lats, wrists)",
+                            text: "2 Rounds:\n6 Goblet Squats\n5 Scapular Pull Ups\n5 Strict Pull Ups\n20\" Hollow Hold\n\n4 Rounds:\n4 Front Squats @ 40%\n4 Weighted Pull Ups @ 40%\n(subir hasta 70%)",
+                            lifts: []
+                        },
+                        {
+                            code: "B1",
+                            title: "Strength • Front Squat",
+                            subtitle: "5 alternating sets • Rest 30s • Test de RM",
+                            text: "• Set 1 – 3 reps @ 75% of 1RM\n• Set 2 – 2 reps @ 82.5% of 1RM\n• Set 3 – 1 rep @ 87.5% of 1RM\n• Set 4 – 1 rep @ 92.5% of 1RM\n• Set 5 – 1 rep @ 95-100% of 1RM",
+                            lifts: [
+                                {
+                                    movement: "Front Squat",
+                                    aliases: ["Front Squat", "Front Squat (1RM)"],
+                                    sets: [
+                                        { group: "SERIES", label: "Set 1 • 3 reps", pct: 75 },
+                                        { group: "SERIES", label: "Set 2 • 2 reps", pct: 82.5 },
+                                        { group: "SERIES", label: "Set 3 • 1 rep", pct: 87.5 },
+                                        { group: "SERIES", label: "Set 4 • 1 rep", pct: 92.5 },
+                                        { group: "SERIES", label: "Set 5 • 1 rep", pct: 95, pctMax: 100 }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            code: "B2",
+                            title: "Strength • Weighted Pull-Up",
+                            subtitle: "5 alternating sets • Rest 90s • Test de RM",
+                            text: "• Set 1 – 3 reps @ 75% of 1RM\n• Set 2 – 2 reps @ 82.5% of 1RM\n• Set 3 – 1 rep @ 87.5% of 1RM\n• Set 4 – 1 rep @ 92.5% of 1RM\n• Set 5 – 1 rep @ 95-100% of 1RM",
+                            lifts: [
+                                {
+                                    movement: "Weighted Pull-Up",
+                                    aliases: ["Weighted Pull-Up", "Weighted Pull Up", "Dominada Lastrada", "Pull-Up"],
+                                    sets: [
+                                        { group: "SERIES", label: "Set 1 • 3 reps", pct: 75 },
+                                        { group: "SERIES", label: "Set 2 • 2 reps", pct: 82.5 },
+                                        { group: "SERIES", label: "Set 3 • 1 rep", pct: 87.5 },
+                                        { group: "SERIES", label: "Set 4 • 1 rep", pct: 92.5 },
+                                        { group: "SERIES", label: "Set 5 • 1 rep", pct: 95, pctMax: 100 }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            code: "C-D-E",
+                            title: "Halterofilia • Jerk Test (Parts A, B & C)",
+                            subtitle: "3 bloques EMOM 5' cada uno (Rest 1' entre partes)",
+                            text: "Part A (5 sets): Push Jerk + Split Jerk @ 55%, 55%, 60%, 65%, 65%\nPart B (5 sets): Jerk 2-2-2-1-1 @ 70%, 70%, 75%, 80%, 80%\nPart C (5 sets): 1 Jerk @ 85%, 85%, 90%, 95%, X (máxima del día)",
+                            lifts: [
+                                {
+                                    movement: "Clean & Jerk",
+                                    aliases: ["Clean & Jerk", "Clean & Jerk (1RM)", "Jerk", "Split Jerk", "Push Jerk"],
+                                    sets: [
+                                        { group: "PART A • COMPLEJO", label: "Sets 1–2", pct: 55 },
+                                        { group: "PART A • COMPLEJO", label: "Set 3", pct: 60 },
+                                        { group: "PART A • COMPLEJO", label: "Sets 4–5", pct: 65 },
+                                        { group: "PART B • DOBLES / SINGLES", label: "Sets 1–2 • 2 reps", pct: 70 },
+                                        { group: "PART B • DOBLES / SINGLES", label: "Set 3 • 2 reps", pct: 75 },
+                                        { group: "PART B • DOBLES / SINGLES", label: "Sets 4–5 • 1 rep", pct: 80 },
+                                        { group: "PART C • 1 REP MÁX", label: "Sets 1–2 • 1 rep", pct: 85 },
+                                        { group: "PART C • 1 REP MÁX", label: "Set 3 • 1 rep", pct: 90 },
+                                        { group: "PART C • 1 REP MÁX", label: "Set 4 • 1 rep", pct: 95 }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            code: "F",
+                            title: "Conditioning",
+                            subtitle: "Every 2 minutes for 16 minutes (4 rounds)",
+                            text: "Min 1-2:\nRow 15/12 cal\n5 Ring MU\nMax Clean & Jerks @ 100/65 kg\n(Rest 1')\n\nMin 3-4:\nRow 15/12 cal\n5 Wall Walks\nMax Shoulder to Overheads @ 100/65 kg\n(Rest 1')",
+                            scaling: {
+                                rxPlus: "Clean & Jerks / S2OH @ 110/75 kg",
+                                level1: "Clean & Jerks / S2OH @ 90/60 kg",
+                                level2: "Clean & Jerks / S2OH @ 75/50 kg",
+                                level3: "Clean & Jerks / S2OH @ 60/40 kg"
+                            },
+                            lifts: []
+                        }
+                    ]
+                },
+                {
+                    id: "day_sat",
+                    dayLabel: "Sábado",
+                    dateLabel: "Sábado, 5 Dic",
+                    blocks: [
+                        {
+                            code: "A",
+                            title: "Warm Up",
+                            subtitle: "For Quality • 5' Mobility + 2 Rounds Empty Bar",
+                            text: "Mobility (5'): Ankle Rocks, Deep Squat Hold, Banded Lat Stretch, Wrist Mobility, PVC Pass Throughs\n\n2 Rounds:\n5 Snatch High Pull\n5 Hang Muscle Snatch\n5 Overhead Squat",
+                            lifts: []
+                        },
+                        {
+                            code: "B-C-D",
+                            title: "Halterofilia • Power Snatch Test",
+                            subtitle: "Parts A (E30s 4 sets), B (E40s 4 sets) & C (E50s 8 sets)",
+                            text: "Part A (2 Power Snatches): 40%, 50%, 55%, 60%\nPart B (2 Power Snatches): 70%, 72.5%, 75%, 77.5%\nPart C (1 Power Snatch): 80%, 82.5%, 85%, 87.5%, 90%, 92.5%, 95%, X",
+                            lifts: [
+                                {
+                                    movement: "Power Snatch",
+                                    aliases: ["Power Snatch", "Snatch", "Snatch (1RM)"],
+                                    sets: [
+                                        { group: "PART A • 2 REPS", label: "Set 1", pct: 40 },
+                                        { group: "PART A • 2 REPS", label: "Set 2", pct: 50 },
+                                        { group: "PART A • 2 REPS", label: "Set 3", pct: 55 },
+                                        { group: "PART A • 2 REPS", label: "Set 4", pct: 60 },
+                                        { group: "PART B • 2 REPS", label: "Set 1", pct: 70 },
+                                        { group: "PART B • 2 REPS", label: "Set 2", pct: 72.5 },
+                                        { group: "PART B • 2 REPS", label: "Set 3", pct: 75 },
+                                        { group: "PART B • 2 REPS", label: "Set 4", pct: 77.5 },
+                                        { group: "PART C • 1 REP", label: "Set 1", pct: 80 },
+                                        { group: "PART C • 1 REP", label: "Set 2", pct: 82.5 },
+                                        { group: "PART C • 1 REP", label: "Set 3", pct: 85 },
+                                        { group: "PART C • 1 REP", label: "Set 4", pct: 87.5 },
+                                        { group: "PART C • 1 REP", label: "Set 5", pct: 90 },
+                                        { group: "PART C • 1 REP", label: "Set 6", pct: 92.5 },
+                                        { group: "PART C • 1 REP", label: "Set 7", pct: 95 }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            code: "E",
+                            title: "Metcon in Pairs",
+                            subtitle: "For Time • Time Cap: 30 minutes",
+                            text: "15-12-9-6-3:\nHang Power Snatch SYN 43/30 kg\nT2B SYN\n(*Each round 30/24 cal ECHO a repartir)\n\nTHEN\n3-6-9-12-15:\nPower Snatch SYN 43/30 kg\nBurpees Over the Bar SYN\n(*Each round 20m HSW a repartir)",
+                            scaling: {
+                                rxPlus: "Snatch @ 50/35 kg",
+                                level1: "Snatch @ 38/25 kg",
+                                level2: "Snatch @ 30/20 kg\nHanging Knee Raises SYN",
+                                level3: "Snatch @ 25/15 kg\nSit-Ups SYN"
+                            },
+                            lifts: []
+                        },
+                        {
+                            code: "F",
+                            title: "ACC Work (Opcional)",
+                            subtitle: "EMOM 9' (3 rounds)",
+                            text: "Min 1: 10 Barbell Bicep Curls + Max Ring Rows\nMin 2: Hollow Body Hold 20s + Max V-Ups\nMin 3: 10 Band Tricep Extensions + Max Diamond Push-Ups",
                             lifts: []
                         }
                     ]
@@ -1923,9 +2027,20 @@
         // Normaliza la estructura del estado para evitar datos incompletos
         function normalizeState(raw) {
             const isLegacyDefaultPlan = raw?.weeklyPlan?.title === "Semana Competitor Method (1 – 5 Dic)";
-            const validPlan = (!isLegacyDefaultPlan && raw?.weeklyPlan && Array.isArray(raw.weeklyPlan.days) && raw.weeklyPlan.days.length > 0)
+            let validPlan = (!isLegacyDefaultPlan && raw?.weeklyPlan && Array.isArray(raw.weeklyPlan.days) && raw.weeklyPlan.days.length > 0)
                 ? raw.weeklyPlan
                 : DEFAULT_COMPETITOR_WEEK_PLAN;
+            if (validPlan && Array.isArray(validPlan.days)) {
+                validPlan = {
+                    ...validPlan,
+                    days: validPlan.days
+                        .map(d => (d.id === 'day_sun' || /domingo/i.test(d.dayLabel || ''))
+                            ? { ...d, id: 'day_mon', dayLabel: 'Lunes', dateLabel: (d.dateLabel || '').replace(/Domingo\s*\/?\s*/i, '') || 'Lunes' }
+                            : d
+                        )
+                        .filter(d => !/^domingo$/i.test((d.dayLabel || '').trim()))
+                };
+            }
             return {
                 athletes: Array.isArray(raw?.athletes) ? raw.athletes : [],
                 wods: Array.isArray(raw?.wods) ? raw.wods.map(w => ({ ...w, results: (w && typeof w.results === 'object' && w.results !== null) ? w.results : {} })) : [],
@@ -4429,6 +4544,103 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             renderPlaniView();
         }
 
+
+        // Formatea el texto de un WOD o nivel de escalado poniendo cada ejercicio en su propia línea
+        function formatPlaniLinesHtml(rawStr) {
+            if (!rawStr) return '';
+            let s = String(rawStr)
+                .replace(/\r\n/g, '\n')
+                // Separar antes de (*after each round...)
+                .replace(/\s*(\([*•]?\s*after\b[^)]*\))/gi, '\n$1')
+                // Separar THEN en su propia línea
+                .replace(/\s+\b(THEN)\b\s+/gi, '\n\n$1\n')
+                // Separar esquemas tipo 21-15-9: o 3-6-9-12-15: en línea propia
+                .replace(/(\b\d+(?:-\d+){1,5}\s*:?)\s+/g, '$1\n')
+                // Separar ejercicios unidos por " + " cuando vienen con cantidad o movimiento (ej. "Strict HSPU + Box Jump Over")
+                .replace(/\s+\+\s+(?=[0-9A-ZÁÉÍÓÚÑ])/g, '\n');
+
+            const escaped = s
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            return escaped
+                .split('\n')
+                .map(line => line.trim())
+                .map(line => {
+                    if (!line) return '<div class="h-1.5"></div>';
+                    if (/^THEN$/i.test(line)) {
+                        return `<div class="font-display font-bold uppercase tracking-wider text-yellow-400 text-xs pt-1">${line}</div>`;
+                    }
+                    if (/^\(/.test(line)) {
+                        return `<div class="text-zinc-400 italic text-xs pl-1">${line}</div>`;
+                    }
+                    if (/^(\d+(?:-\d+){1,5}\s*:?|\d+\s+Rounds?\s*:?|Min(?:utos)?\s+\d)/i.test(line)) {
+                        return `<div class="font-bold text-white">${line}</div>`;
+                    }
+                    return `<div class="text-zinc-200">${line}</div>`;
+                })
+                .join('');
+        }
+
+        function openPlaniBlockDetailModal(dayId, blockIdx) {
+            const plan = appState.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN;
+            const day = (plan.days || []).find(d => d.id === dayId);
+            const block = day?.blocks?.[blockIdx];
+            if (!day || !block) return;
+
+            document.getElementById('plani-modal-code').textContent = block.code || 'WOD';
+            document.getElementById('plani-modal-day').textContent = day.dateLabel || day.dayLabel || '';
+            document.getElementById('plani-modal-title').textContent = block.title || '';
+            const subEl = document.getElementById('plani-modal-subtitle');
+            subEl.textContent = block.subtitle || '';
+            subEl.classList.toggle('hidden', !block.subtitle);
+
+            document.getElementById('plani-modal-text').innerHTML = formatPlaniLinesHtml(block.text || '');
+
+            // Niveles de escalado
+            const scalingListEl = document.getElementById('plani-modal-scaling-list');
+            const scalingSection = document.getElementById('plani-modal-scaling-section');
+            const sc = block.scaling || {};
+            const levels = [
+                { key: 'rxPlus', badge: 'RX+', badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/40', val: sc.rxPlus },
+                { key: 'level1', badge: 'Nivel 1 (Intermedio +)', badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40', val: sc.level1 },
+                { key: 'level2', badge: 'Nivel 2 (Scaled)', badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40', val: sc.level2 },
+                { key: 'level3', badge: 'Nivel 3 (Iniciación)', badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', val: sc.level3 }
+            ].filter(item => item.val && String(item.val).trim());
+
+            if (levels.length > 0) {
+                scalingSection.classList.remove('hidden');
+                scalingListEl.innerHTML = levels.map(lv => `
+                    <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-3 space-y-1">
+                        <span class="inline-block px-2 py-0.5 rounded border text-[10px] font-extrabold uppercase tracking-wider ${lv.badgeClass}">${lv.badge}</span>
+                        <div class="text-xs text-zinc-200 leading-relaxed space-y-0.5">${formatPlaniLinesHtml(lv.val)}</div>
+                    </div>
+                `).join('');
+            } else {
+                scalingSection.classList.remove('hidden');
+                scalingListEl.innerHTML = `
+                    <div class="bg-zinc-950 border border-zinc-800/90 rounded-xl p-3 text-xs text-zinc-400">
+                        Adapta el peso o la variante gimnástica para mantener la intensidad buscada sin llegar al fallo muscular en las primeras rondas.
+                    </div>
+                `;
+            }
+
+            // Consejos del Coach
+            const tipsText = (block.coachTips || block.notes || '').trim();
+            const tipsEl = document.getElementById('plani-modal-tips-text');
+            tipsEl.innerHTML = tipsText
+                ? tipsText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
+                : 'Mantén un ritmo sostenible desde la primera ronda, cuida la técnica bajo fatiga y guarda energía para apretar en el tramo final.';
+
+            document.getElementById('modal-plani-block-detail').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePlaniBlockDetailModal() {
+            document.getElementById('modal-plani-block-detail').classList.add('hidden');
+        }
+
         function selectPlaniDay(dayId) {
             uiState.activePlaniDayId = dayId;
             renderPlaniView();
@@ -4502,7 +4714,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
 
             // Seleccionar día actual por defecto si no hay uno elegido
             if (!uiState.activePlaniDayId || !days.some(d => d.id === uiState.activePlaniDayId)) {
-                const jsDayMap = { 2: 'day_tue', 3: 'day_wed', 4: 'day_thu', 5: 'day_fri', 6: 'day_sat', 0: 'day_sun', 1: 'day_sun' };
+                const jsDayMap = { 1: 'day_mon', 2: 'day_tue', 3: 'day_wed', 4: 'day_thu', 5: 'day_fri', 6: 'day_sat', 0: 'day_mon' };
                 const todayDefault = jsDayMap[new Date().getDay()];
                 uiState.activePlaniDayId = days.some(d => d.id === todayDefault) ? todayDefault : days[0].id;
             }
@@ -4521,7 +4733,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             const selectedAthId = uiState.selectedPlaniAthleteId;
             const selectedAth = appState.athletes.find(a => a.id === selectedAthId);
 
-            const blocksHtml = (activeDay.blocks || []).map(block => {
+            const blocksHtml = (activeDay.blocks || []).map((block, blockIdx) => {
                 const lifts = Array.isArray(block.lifts) ? block.lifts : [];
                 let liftsHtml = '';
 
@@ -4620,27 +4832,30 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                     </div>`;
                 }
 
-                const formattedText = String(block.text || '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/\n/g, '<br>');
+                const formattedText = formatPlaniLinesHtml(block.text || '');
 
+                const hasExtraInfo = Boolean(block.scaling || block.coachTips || block.notes);
                 return `
-                    <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 sm:p-5 space-y-2">
+                    <div onclick="openPlaniBlockDetailModal('${activeDay.id}', ${blockIdx})" role="button" tabindex="0" class="m3-pressable cursor-pointer bg-[#16161b] hover:bg-[#1b1b22] border border-white/[0.07] hover:border-yellow-500/40 rounded-[24px] shadow-sm p-4 sm:p-5 space-y-2 transition-all group">
                         <div class="flex items-start justify-between gap-2">
-                            <div>
+                            <div class="min-w-0">
                                 <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded-md bg-yellow-500/15 border border-yellow-500/30 text-yellow-400 font-display font-bold text-xs uppercase">${block.code || 'WOD'}</span>
-                                    <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">${block.title || ''}</h3>
+                                    <span class="px-2 py-0.5 rounded-md bg-yellow-500/15 border border-yellow-500/30 text-yellow-400 font-display font-bold text-xs uppercase shrink-0">${block.code || 'WOD'}</span>
+                                    <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white group-hover:text-yellow-400 transition-colors truncate">${block.title || ''}</h3>
                                 </div>
                                 ${block.subtitle ? `<p class="text-xs font-semibold text-amber-400/90 mt-0.5">${block.subtitle}</p>` : ''}
                             </div>
+                            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 group-hover:border-yellow-500/40 text-[11px] font-bold text-zinc-300 group-hover:text-yellow-400 transition-colors">
+                                <i data-lucide="sliders-horizontal" class="w-3 h-3 text-yellow-400"></i>
+                                <span>${hasExtraInfo ? 'Escalados y Tips' : 'Ver detalle'}</span>
+                            </span>
                         </div>
                         <div class="text-xs sm:text-sm text-zinc-300 leading-relaxed pt-1">
                             ${formattedText}
                         </div>
-                        ${liftsHtml}
+                        <div onclick="event.stopPropagation()">
+                            ${liftsHtml}
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -4692,8 +4907,13 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                     throw new Error('No se pudieron extraer bloques de entrenamiento de las imágenes.');
                 }
 
-                // Ordenar días de la semana lógicamente si se detectan
-                const dayOrder = ['lunes', 'martes', 'miércoles', 'miercoles', 'jueves', 'viernes', 'sábado', 'sabado', 'domingo'];
+                // Normalizar cualquier etiqueta "Tomorrow" o "Domingo" a "Lunes" y ordenar de Lunes a Sábado
+                parsedDays.forEach(d => {
+                    if (/tomorrow|mañana|domingo/i.test(d.dayLabel || '')) {
+                        d.dayLabel = 'Lunes';
+                    }
+                });
+                const dayOrder = ['lunes', 'martes', 'miércoles', 'miercoles', 'jueves', 'viernes', 'sábado', 'sabado'];
                 parsedDays.sort((a, b) => {
                     const ia = dayOrder.findIndex(k => (a.dayLabel || '').toLowerCase().includes(k));
                     const ib = dayOrder.findIndex(k => (b.dayLabel || '').toLowerCase().includes(k));
@@ -4720,19 +4940,31 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
 
         async function analyzeSinglePlaniImageWithGemini(rawDataUrl, apiKey, idx) {
             const resized = await resizeImageForVision(rawDataUrl, 1800);
-            const prompt = `Analiza esta captura de una planificación semanal de CrossFit. Extrae el día de la semana, todos los bloques de entrenamiento (Warm Up, Strength, Halterofilia, Metcon, Conditioning, Acc Work, etc.) con sus ejercicios, series, repeticiones, tiempos, pesos y notas clave.
-MUY IMPORTANTE: Si algún bloque tiene ejercicios con porcentajes de 1RM (ej. "@ 75% of 1RM", "Loads per set (by %): 55, 60, 65", "82.5%"), extráelos también en el array "lifts" de ese bloque para que la app calcule los kilos de cada atleta.
+            const prompt = `Analiza esta captura de una planificación semanal de CrossFit (semana de Lunes a Sábado; si en la captura aparece "Tomorrow" o "Mañana", corresponde a "Lunes").
+Extrae el día de la semana, todos los bloques de entrenamiento (Warm Up, Strength, Halterofilia, Metcon, Conditioning, Acc Work, etc.) con sus ejercicios, series, repeticiones, tiempos y pesos.
+MUY IMPORTANTE:
+1) Pon SIEMPRE cada ejercicio, ronda, nota (*after each round...) y transición (THEN) en su propia línea separada por salto de línea (\n), uno debajo del otro, exactamente como aparece en la imagen (NO los pongas seguidos en una sola línea ni unidos con "+"). Aplica este mismo formato línea por línea también dentro de cada nivel de "scaling".
+2) Extrae los niveles de escalado (RX+, Nivel 1, Nivel 2, Nivel 3 o adaptaciones de movimiento/peso) en el objeto "scaling".
+2) Extrae los consejos del coach / estrategia / estímulo de cómo afrontar el WOD en "coachTips".
+3) Si algún bloque tiene ejercicios con porcentajes de 1RM (ej. "@ 75% of 1RM", "Loads per set (by %): 55, 60, 65", "82.5%"), extráelos también en el array "lifts" de ese bloque para calcular los kilos de cada atleta.
 Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
 {
   "id": "day_${Date.now()}_${idx}",
-  "dayLabel": "Martes",
-  "dateLabel": "Martes, 1 Dic",
+  "dayLabel": "Lunes",
+  "dateLabel": "Lunes, 30 Nov",
   "blocks": [
     {
       "code": "B1",
-      "title": "Strength • Deadlift",
-      "subtitle": "5 alternating sets • Rest 30s",
-      "text": "Descripción clara y ordenada del bloque",
+      "title": "Metcon",
+      "subtitle": "For Time • Time Cap: 14 minutes",
+      "text": "Descripción principal del bloque (RX)",
+      "scaling": {
+        "rxPlus": "Versión RX+ si aparece",
+        "level1": "Adaptación Nivel 1",
+        "level2": "Adaptación Nivel 2",
+        "level3": "Adaptación Nivel 3"
+      },
+      "coachTips": "Consejos de estrategia, ritmo, partición de series y estímulo del bloque",
       "lifts": [
         {
           "movement": "Deadlift",
@@ -5931,6 +6163,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.closePwaGuideModal = closePwaGuideModal;
         window.onPlaniAthleteChange = onPlaniAthleteChange;
         window.selectPlaniDay = selectPlaniDay;
+        window.openPlaniBlockDetailModal = openPlaniBlockDetailModal;
+        window.closePlaniBlockDetailModal = closePlaniBlockDetailModal;
         window.openQuickPrForMovement = openQuickPrForMovement;
         window.renderPlaniView = renderPlaniView;
         window.handlePlaniImagesUpload = handlePlaniImagesUpload;
