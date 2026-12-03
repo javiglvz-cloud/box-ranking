@@ -5167,39 +5167,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             showFsPlayButton('Toca Play para iniciar');
             const overlayEl = document.getElementById('fullscreen-timer-overlay');
             overlayEl.classList.remove('hidden');
-            syncLandscapeImmersiveMode();
             requestScreenWakeLock();
             lucide.createIcons();
-        }
-
-        function syncLandscapeImmersiveMode() {
-            try {
-                const overlayEl = document.getElementById('fullscreen-timer-overlay');
-                if (!overlayEl || overlayEl.classList.contains('hidden')) return;
-                const isLandscape = window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
-                if (isLandscape) {
-                    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-                        if (overlayEl.requestFullscreen) {
-                            overlayEl.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-                        } else if (overlayEl.webkitRequestFullscreen) {
-                            overlayEl.webkitRequestFullscreen();
-                        }
-                    }
-                } else {
-                    if (document.fullscreenElement && document.exitFullscreen) {
-                        document.exitFullscreen().catch(() => {});
-                    } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-                        document.webkitExitFullscreen();
-                    }
-                }
-            } catch (e) {}
-        }
-
-        window.addEventListener('orientationchange', () => setTimeout(syncLandscapeImmersiveMode, 120));
-        if (window.matchMedia) {
-            const lmq = window.matchMedia('(orientation: landscape)');
-            if (lmq.addEventListener) lmq.addEventListener('change', syncLandscapeImmersiveMode);
-            else if (lmq.addListener) lmq.addListener(syncLandscapeImmersiveMode);
         }
 
         function renderFsRoundSplitsList() {
@@ -5574,21 +5543,12 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         }
 
         // Al deslizar la barra TERMINAR (funciona tanto en marcha como en Pause):
-        // Detiene el cronómetro, canta el tiempo final y abre el modal para asignarlo al atleta y WOD
+        // Detiene el cronómetro, sale de la vista del reloj y abre directamente la pantalla para registrar el tiempo
         function finishTimerAndOpenSaveModal() {
             if (timerState.phase === 'ready') {
                 resetFsSlideToFinish();
                 handleFsClockTouch();
                 return;
-            }
-
-            // Detener reloj en el tiempo actual
-            timerState.isRunning = false;
-            timerState.isPaused = false;
-            timerState.phase = 'done';
-            if (timerState.intervalId) {
-                clearInterval(timerState.intervalId);
-                timerState.intervalId = null;
             }
 
             const splitObj = buildCurrentSplitObject();
@@ -5598,10 +5558,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             timerState.splits.unshift(splitObj);
             timerState.activeSplitToSave = splitObj;
 
-            showFsClockNumbers();
-            updateFullScreenTimerDisplay();
+            exitFullScreenTimer();
             openSaveSplitModal(splitObj);
-            setTimeout(resetFsSlideToFinish, 350);
         }
 
         function resetFsSlideToFinish() {
