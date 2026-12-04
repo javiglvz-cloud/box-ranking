@@ -399,6 +399,11 @@
 
             <!-- Acciones Top App Bar (Chips Tonal M3) -->
             <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Chip Notificaciones de Marcas del WOD -->
+                <button id="btn-notify-toggle" onclick="handleNotificationButtonClick()" title="Activar avisos cuando un atleta suba un tiempo" class="m3-pressable flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full text-xs font-bold transition-all bg-[#1f1f26] hover:bg-[#292932] text-zinc-200 border border-white/[0.07]">
+                    <i id="notify-bell-icon" data-lucide="bell" class="w-3.5 h-3.5 text-yellow-400"></i>
+                    <span id="notify-bell-label" class="hidden md:inline">Avisos</span>
+                </button>
                 <!-- Chip Instalar App (PWA) -->
                 <button id="btn-install-pwa" onclick="handleInstallPwaClick()" title="Instalar App en Android" class="m3-pressable flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold transition-all bg-[#1f1f26] hover:bg-[#292932] text-zinc-200 border border-white/[0.07]">
                     <i data-lucide="download" class="w-3.5 h-3.5 text-yellow-400"></i>
@@ -471,6 +476,20 @@
             </button>
         </div>
     </nav>
+
+    <!-- NOTIFICACIÓN EN VIVO CUANDO UN ATLETA SUBE SU TIEMPO AL WOD -->
+    <div id="live-score-banner" class="hidden fixed top-16 inset-x-0 z-50 px-4 pointer-events-none flex justify-center">
+        <div onclick="dismissLiveScoreBanner()" class="pointer-events-auto cursor-pointer max-w-md w-full bg-zinc-900/95 border-2 border-yellow-400 rounded-2xl p-3.5 shadow-2xl flex items-center gap-3 backdrop-blur-xl animate-bounce">
+            <div class="w-10 h-10 rounded-xl bg-yellow-400 text-zinc-950 flex items-center justify-center shrink-0">
+                <i data-lucide="bell-ring" class="w-5 h-5 stroke-[2.5]"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <div id="live-banner-title" class="font-display text-sm font-bold uppercase tracking-wide text-yellow-400 truncate">¡Nuevo tiempo registrado!</div>
+                <div id="live-banner-body" class="text-xs text-white font-medium leading-snug">Un atleta ha subido su marca.</div>
+            </div>
+            <span class="text-zinc-400 text-xs font-bold px-1.5">✕</span>
+        </div>
+    </div>
 
     <!-- CONTENEDOR PRINCIPAL -->
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 pb-6">
@@ -1995,6 +2014,7 @@
             wods: [],
             personalRecords: [],
             weeklyPlan: DEFAULT_COMPETITOR_WEEK_PLAN,
+            lastWodUploadEvent: null,
             settings: {
                 scoringSystem: 'participants', // 'participants' | 'fixed'
                 coachPin: '1234',
@@ -2045,6 +2065,7 @@
                 wods: Array.isArray(raw?.wods) ? raw.wods.map(w => ({ ...w, results: (w && typeof w.results === 'object' && w.results !== null) ? w.results : {} })) : [],
                 personalRecords: Array.isArray(raw?.personalRecords) ? raw.personalRecords : [],
                 weeklyPlan: validPlan,
+                lastWodUploadEvent: (raw?.lastWodUploadEvent && typeof raw.lastWodUploadEvent === 'object') ? raw.lastWodUploadEvent : null,
                 settings: {
                     scoringSystem: raw?.settings?.scoringSystem === 'fixed' ? 'fixed' : 'participants',
                     coachPin: raw?.settings?.coachPin ? String(raw.settings.coachPin) : '1234',
@@ -2071,6 +2092,172 @@
                 console.warn("Error leyendo localStorage:", e);
                 return null;
             }
+        }
+
+
+        // --- SISTEMA DE NOTIFICACIONES EN VIVO AL SUBIR TIEMPO DE WOD ---
+        const CLIENT_SESSION_ID = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+        const SEEN_UPLOAD_EVENT_KEY = 'box_ranking_last_seen_upload_id';
+        let liveBannerTimeout = null;
+
+        function getLastSeenUploadId() {
+            try {
+                return localStorage.getItem(SEEN_UPLOAD_EVENT_KEY) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function setLastSeenUploadId(evId) {
+            try {
+                if (evId) localStorage.setItem(SEEN_UPLOAD_EVENT_KEY, evId);
+            } catch (e) {}
+        }
+
+        function updateNotificationButtonUI() {
+            const btn = document.getElementById('btn-notify-toggle');
+            const icon = document.getElementById('notify-bell-icon');
+            const label = document.getElementById('notify-bell-label');
+            if (!btn || !icon) return;
+
+            if (!('Notification' in window)) {
+                btn.classList.add('hidden');
+                return;
+            }
+
+            const perm = Notification.permission;
+            if (perm === 'granted') {
+                btn.title = 'Notificaciones activadas';
+                icon.setAttribute('data-lucide', 'bell-ring');
+                icon.className = 'w-3.5 h-3.5 text-emerald-400';
+                if (label) {
+                    label.textContent = 'Avisos ON';
+                    label.className = 'hidden md:inline text-emerald-400';
+                }
+            } else if (perm === 'denied') {
+                btn.title = 'Notificaciones bloqueadas en el navegador';
+                icon.setAttribute('data-lucide', 'bell-off');
+                icon.className = 'w-3.5 h-3.5 text-zinc-500';
+                if (label) {
+                    label.textContent = 'Bloqueado';
+                    label.className = 'hidden md:inline text-zinc-500';
+                }
+            } else {
+                btn.title = 'Pulsa para activar notificaciones en tu móvil';
+                icon.setAttribute('data-lucide', 'bell');
+                icon.className = 'w-3.5 h-3.5 text-yellow-400 animate-pulse';
+                if (label) {
+                    label.textContent = 'Activar avisos';
+                    label.className = 'hidden md:inline text-yellow-400';
+                }
+            }
+            lucide.createIcons();
+        }
+
+        async function handleNotificationButtonClick() {
+            if (!('Notification' in window)) {
+                showToast('Tu navegador mostrará los avisos dentro de la app', 'info');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                showToast('Avisos activos: recibirás una notificación cuando un atleta suba su tiempo', 'success');
+                return;
+            }
+            if (Notification.permission === 'denied') {
+                showToast('Has bloqueado las notificaciones. Actívalas en los ajustes de Chrome/Safari para este sitio.', 'error');
+                return;
+            }
+            try {
+                const res = await Notification.requestPermission();
+                updateNotificationButtonUI();
+                if (res === 'granted') {
+                    showToast('¡Notificaciones activadas! Te avisaremos cuando suban tiempos al WOD.');
+                    try {
+                        new Notification('BOX RANKING • Avisos activados', {
+                            body: 'Recibirás una notificación cada vez que un atleta registre su tiempo en el WOD.',
+                            tag: 'box-ranking-welcome'
+                        });
+                    } catch (e) {}
+                } else {
+                    showToast('Avisos del sistema no activados (verás los avisos dentro de la app)', 'info');
+                }
+            } catch (e) {
+                console.warn('Error solicitando permiso de notificaciones:', e);
+            }
+        }
+
+        function dismissLiveScoreBanner() {
+            const banner = document.getElementById('live-score-banner');
+            if (banner) banner.classList.add('hidden');
+            if (liveBannerTimeout) {
+                clearTimeout(liveBannerTimeout);
+                liveBannerTimeout = null;
+            }
+        }
+
+        function showLiveScoreNotification(ev) {
+            if (!ev || !ev.id) return;
+            const athleteName = ev.athleteName || 'Un atleta';
+            const wodName = ev.wodName || 'WOD';
+            const scoreLabel = ev.scoreLabel ? ` (${ev.scoreLabel})` : '';
+            const title = `🏋️ ${athleteName} ha subido un tiempo`;
+            const body = `${athleteName} ha registrado su marca${scoreLabel} en "${wodName}".`;
+
+            // 1) Banner visual destacado dentro de la app + sonido sutil
+            const banner = document.getElementById('live-score-banner');
+            const titleEl = document.getElementById('live-banner-title');
+            const bodyEl = document.getElementById('live-banner-body');
+            if (banner && titleEl && bodyEl) {
+                titleEl.textContent = title;
+                bodyEl.textContent = body;
+                banner.classList.remove('hidden');
+                lucide.createIcons();
+                if (liveBannerTimeout) clearTimeout(liveBannerTimeout);
+                liveBannerTimeout = setTimeout(() => {
+                    banner.classList.add('hidden');
+                }, 6500);
+            }
+
+            playTimerBeep(880, 140);
+            setTimeout(() => playTimerBeep(1174, 180), 150);
+
+            // 2) Notificación nativa del teléfono / escritorio si el usuario dio permiso
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#eab308"/><text x="256" y="325" font-size="240" text-anchor="middle">🏋️</text></svg>`;
+                    const iconUrl = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
+                    const notif = new Notification(title, {
+                        body,
+                        icon: iconUrl,
+                        tag: 'box-wod-upload-' + ev.id,
+                        renotify: true
+                    });
+                    notif.onclick = () => {
+                        window.focus();
+                        notif.close();
+                    };
+                } catch (e) {
+                    // Respaldo vía Service Worker si el navegador móvil bloquea `new Notification()` directo
+                    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                        navigator.serviceWorker.ready.then(reg => {
+                            reg.showNotification(title, { body, tag: 'box-wod-upload-' + ev.id });
+                        }).catch(() => {});
+                    }
+                }
+            }
+        }
+
+        function recordWodUploadNotificationEvent(athleteName, wodName, scoreLabel = '') {
+            const evId = 'upl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            appState.lastWodUploadEvent = {
+                id: evId,
+                senderSessionId: CLIENT_SESSION_ID,
+                athleteName,
+                wodName,
+                scoreLabel,
+                createdAt: new Date().toISOString()
+            };
+            setLastSeenUploadId(evId);
         }
 
         // --- INICIALIZACIÓN DE FIREBASE REALTIME DATABASE ---
@@ -2100,9 +2287,22 @@
                         await writeStateToRealtimeDB(appState, false);
                     }
 
+                    const incomingEv = appState.lastWodUploadEvent;
                     if (!uiState.isInitialLoadDone) {
                         uiState.isInitialLoadDone = true;
                         setDefaultDateFilters();
+                        // Al abrir la app por primera vez, marcar el último evento existente como visto para no lanzar avisos antiguos
+                        if (incomingEv && incomingEv.id) {
+                            setLastSeenUploadId(incomingEv.id);
+                        }
+                    } else if (incomingEv && incomingEv.id) {
+                        const lastSeen = getLastSeenUploadId();
+                        if (incomingEv.id !== lastSeen) {
+                            setLastSeenUploadId(incomingEv.id);
+                            if (incomingEv.senderSessionId !== CLIENT_SESSION_ID) {
+                                showLiveScoreNotification(incomingEv);
+                            }
+                        }
                     }
 
                     updateSyncIndicator('live');
@@ -2148,6 +2348,7 @@
                 wods: stateObj.wods,
                 personalRecords: stateObj.personalRecords || [],
                 weeklyPlan: stateObj.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN,
+                lastWodUploadEvent: stateObj.lastWodUploadEvent || null,
                 settings: stateObj.settings,
                 updatedAt: new Date().toISOString()
             });
@@ -3245,7 +3446,27 @@
                 });
             }
 
+            const prevResults = wod.results || {};
+            const changedAthletes = [];
+            for (const [athId, val] of Object.entries(newResults)) {
+                if (JSON.stringify(prevResults[athId]) !== JSON.stringify(val)) {
+                    const athObj = appState.athletes.find(a => a.id === athId);
+                    if (athObj) {
+                        changedAthletes.push({
+                            name: athObj.name,
+                            scoreLabel: formatScoreDisplay(val, wod.type)
+                        });
+                    }
+                }
+            }
+
             wod.results = newResults;
+            if (changedAthletes.length === 1) {
+                recordWodUploadNotificationEvent(changedAthletes[0].name, wod.name, changedAthletes[0].scoreLabel);
+            } else if (changedAthletes.length > 1) {
+                const namesSummary = changedAthletes.map(x => x.name).join(', ');
+                recordWodUploadNotificationEvent(namesSummary, wod.name, `${changedAthletes.length} marcas`);
+            }
             await saveState();
             renderWodAthleteInputs(wod);
             populateDaySelector();
@@ -3794,6 +4015,19 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                     }
                 }
             });
+
+            if (appliedCount > 0) {
+                const appliedNames = uiState.scannedRows
+                    .filter(r => r.matchedAthleteId && (r.score || (parseInt(r.missingReps, 10) || 0) > 0))
+                    .map(r => appState.athletes.find(a => a.id === r.matchedAthleteId)?.name)
+                    .filter(Boolean);
+                if (appliedNames.length === 1) {
+                    const athId = uiState.scannedRows.find(r => r.matchedAthleteId)?.matchedAthleteId;
+                    recordWodUploadNotificationEvent(appliedNames[0], wod.name, formatScoreDisplay(wod.results[athId], wod.type));
+                } else if (appliedNames.length > 1) {
+                    recordWodUploadNotificationEvent(appliedNames.join(', '), wod.name, `${appliedNames.length} marcas`);
+                }
+            }
 
             closeScannerModal();
             renderWodAthleteInputs(wod);
@@ -6056,6 +6290,9 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 timerState.activeSplitToSave.assignedWodName = wod.name;
             }
 
+            const formattedScoreLabel = formatScoreDisplay(wod.results[athleteId], wod.type);
+            recordWodUploadNotificationEvent(ath.name, wod.name, formattedScoreLabel);
+
             closeSaveSplitModal();
             await saveState();
             renderAll();
@@ -6159,6 +6396,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.togglePrAthleteGroup = togglePrAthleteGroup;
         window.renderPrsView = renderPrsView;
         window.handleInstallPwaClick = handleInstallPwaClick;
+        window.handleNotificationButtonClick = handleNotificationButtonClick;
+        window.dismissLiveScoreBanner = dismissLiveScoreBanner;
         window.closePwaGuideModal = closePwaGuideModal;
         window.onPlaniAthleteChange = onPlaniAthleteChange;
         window.selectPlaniDay = selectPlaniDay;
@@ -6194,6 +6433,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.finishTimerAndOpenSaveModal = finishTimerAndOpenSaveModal;
         window.addEventListener('DOMContentLoaded', () => {
             initPwaSupport();
+            updateNotificationButtonUI();
             initFsSlideToFinish();
             updateCoachUIState();
             initCloudSync();
