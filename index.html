@@ -1525,6 +1525,7 @@
         // Importación modular del SDK de Firebase v11 para Realtime Database
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
 
         const DEFAULT_COMPETITOR_WEEK_PLAN = {
@@ -2094,10 +2095,58 @@
             }
         }
 
-        // --- NOTIFICACIONES EN VIVO AL SUBIR TIEMPO DE WOD ---
+        // --- NOTIFICACIONES EN VIVO AL SUBIR TIEMPO DE WOD (IN-APP + WEB PUSH FCM) ---
+        const FCM_VAPID_KEY = "BILD2qKkgBduYRNEHMtY123KuaRrDvNTqCVtUrnrLl2jfWFGysY603gFJ_ewCvTCCutQSmRYP9jGhi59DWZY-vQ";
+        const FCM_TOKEN_STORAGE_KEY = 'box_ranking_fcm_token_v1';
         const CLIENT_SESSION_ID = 'dev_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
         const SEEN_UPLOAD_EVENT_KEY = 'box_ranking_last_seen_upload_id';
         let liveBannerTimeout = null;
+        let fcmMessaging = null;
+
+        async function registerFcmPushToken(forcePrompt = false) {
+            try {
+                if (!('Notification' in window) || !('serviceWorker' in navigator)) return null;
+                if (window.location.protocol === 'file:') return null;
+
+                let perm = Notification.permission;
+                if (perm === 'default' && forcePrompt) {
+                    perm = await Notification.requestPermission();
+                    updateNotificationButtonUI();
+                }
+                if (perm !== 'granted') return null;
+
+                // Registrar el Service Worker en segundo plano
+                const swRegistration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+                await navigator.serviceWorker.ready;
+
+                if (!fcmMessaging && db) {
+                    const firebaseApp = initializeApp(firebaseConfig);
+                    fcmMessaging = getMessaging(firebaseApp);
+                }
+                if (!fcmMessaging) return null;
+
+                const token = await getToken(fcmMessaging, {
+                    vapidKey: FCM_VAPID_KEY,
+                    serviceWorkerRegistration: swRegistration
+                });
+
+                if (token) {
+                    localStorage.setItem(FCM_TOKEN_STORAGE_KEY, token);
+                    // Guardar token en Realtime Database bajo boxRankingData/fcmTokens/<tokenKey>
+                    const tokenKey = 'tok_' + token.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 60);
+                    await set(ref(db, `${RTDB_PATH}/fcmTokens/${tokenKey}`), {
+                        token,
+                        sessionId: CLIENT_SESSION_ID,
+                        userAgent: (navigator.userAgent || '').slice(0, 120),
+                        updatedAt: new Date().toISOString()
+                    });
+                    return token;
+                }
+            } catch (err) {
+                console.warn('No se pudo registrar token Web Push FCM:', err);
+            }
+            return null;
+        }
 
         function getLastSeenUploadId() {
             try { return localStorage.getItem(SEEN_UPLOAD_EVENT_KEY) || ''; } catch (e) { return ''; }
@@ -2153,7 +2202,13 @@
                 return;
             }
             if (Notification.permission === 'granted') {
-                showToast('Avisos activos: recibirás una notificación cuando un atleta suba su tiempo', 'success');
+                const tok = await registerFcmPushToken(false);
+                showToast(
+                    tok
+                        ? 'Avisos Push activos: te llegarán a la barra de tareas aunque cierres la app'
+                        : 'Avisos activos: recibirás una notificación cuando un atleta suba su tiempo',
+                    'success'
+                );
                 return;
             }
             if (Notification.permission === 'denied') {
@@ -2164,10 +2219,15 @@
                 const res = await Notification.requestPermission();
                 updateNotificationButtonUI();
                 if (res === 'granted') {
-                    showToast('¡Notificaciones activadas! Te avisaremos cuando suban tiempos al WOD.');
+                    const tok = await registerFcmPushToken(false);
+                    showToast(
+                        tok
+                            ? '¡Notificaciones Push activadas! Te llegarán aunque cierres la app.'
+                            : '¡Notificaciones activadas! Te avisaremos cuando suban tiempos al WOD.'
+                    );
                     try {
                         new Notification('BOX RANKING • Avisos activados', {
-                            body: 'Recibirás una notificación cada vez que un atleta registre su tiempo en el WOD.',
+                            body: 'Recibirás una notificación en la barra de tareas cada vez que un atleta registre su tiempo en el WOD.',
                             tag: 'box-ranking-welcome'
                         });
                     } catch (e) {}
@@ -2248,6 +2308,11 @@
                 db = getDatabase(firebaseApp, firebaseConfig.databaseURL);
                 rankingRef = ref(db, RTDB_PATH);
 
+                // Si el usuario ya había concedido permisos antes, refrescar su token Push en segundo plano
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    registerFcmPushToken(false);
+                }
+
                 // Escucha en tiempo real sobre la ruta "boxRankingData"
                 onValue(rankingRef, async (snapshot) => {
                     isCloudConnected = true;
@@ -2322,15 +2387,15 @@
             if (!rankingRef) {
                 throw new Error("Referencia de Realtime Database no inicializada");
             }
-            await set(rankingRef, {
-                athletes: stateObj.athletes,
-                wods: stateObj.wods,
-                personalRecords: stateObj.personalRecords || [],
-                weeklyPlan: stateObj.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN,
-                lastWodUploadEvent: stateObj.lastWodUploadEvent || null,
-                settings: stateObj.settings,
-                updatedAt: new Date().toISOString()
-            });
+            await Promise.all([
+                set(ref(db, `${RTDB_PATH}/athletes`), stateObj.athletes),
+                set(ref(db, `${RTDB_PATH}/wods`), stateObj.wods),
+                set(ref(db, `${RTDB_PATH}/personalRecords`), stateObj.personalRecords || []),
+                set(ref(db, `${RTDB_PATH}/weeklyPlan`), stateObj.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN),
+                set(ref(db, `${RTDB_PATH}/lastWodUploadEvent`), stateObj.lastWodUploadEvent || null),
+                set(ref(db, `${RTDB_PATH}/settings`), stateObj.settings),
+                set(ref(db, `${RTDB_PATH}/updatedAt`), new Date().toISOString())
+            ]);
             if (showErrorToast) {
                 isCloudConnected = true;
             }
