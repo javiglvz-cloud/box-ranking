@@ -2263,6 +2263,32 @@
         // --- INICIALIZACIÓN DE FIREBASE REALTIME DATABASE ---
         async function initCloudSync() {
             updateSyncIndicator('connecting');
+
+            // 1) Pintar al instante desde respaldo local si existe para que nunca se vea vacío mientras conecta
+            const instantLocal = loadLocalBackup();
+            if (instantLocal && (instantLocal.athletes.length > 0 || instantLocal.wods.length > 0)) {
+                appState = instantLocal;
+                if (!uiState.isInitialLoadDone) {
+                    uiState.isInitialLoadDone = true;
+                    setDefaultDateFilters();
+                }
+                renderAll();
+            }
+
+            // 2) Respaldo de seguridad si Firebase tarda más de 5 segundos en responder
+            const connectTimeout = setTimeout(() => {
+                if (!isCloudConnected) {
+                    updateSyncIndicator('error');
+                    if (!uiState.isInitialLoadDone) {
+                        uiState.isInitialLoadDone = true;
+                        const fb = loadLocalBackup();
+                        appState = fb || createSeedDataObject();
+                        setDefaultDateFilters();
+                        renderAll();
+                    }
+                }
+            }, 5000);
+
             try {
                 const firebaseApp = initializeApp(firebaseConfig);
                 db = getDatabase(firebaseApp, firebaseConfig.databaseURL);
@@ -2270,6 +2296,7 @@
 
                 // Escucha en tiempo real sobre la ruta "boxRankingData"
                 onValue(rankingRef, async (snapshot) => {
+                    clearTimeout(connectTimeout);
                     isCloudConnected = true;
 
                     if (snapshot.exists() && snapshot.val() !== null) {
@@ -5001,7 +5028,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                             <div class="text-xs font-bold text-amber-300">🏋️ ${lift.movement}: falta tu 1RM</div>
                                             <div class="text-[11px] text-zinc-400">Registra tu RM de ${lift.movement} para calcular tus pesos al instante.</div>
                                         </div>
-                                        <button type="button" onclick="openQuickPrForMovement('${selectedAthId}', '${lift.movement.replace(/'/g, "\'")}')" class="px-3 py-1.5 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold text-xs shrink-0">
+                                        <button type="button" onclick="openQuickPrForMovement('${selectedAthId}', '${lift.movement.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold text-xs shrink-0">
                                             + Añadir mi 1RM
                                         </button>
                                     </div>
