@@ -415,6 +415,12 @@
                     <span id="sync-status-text" class="hidden sm:inline">Conectando...</span>
                 </div>
 
+                <!-- Chip Acceso / Perfil Atleta -->
+                <button id="btn-athlete-auth" onclick="handleAthleteAuthClick()" title="Identifícate con tu PIN de atleta para gestionar tus PRs" class="m3-pressable flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-[#1f1f26] hover:bg-[#292932] text-zinc-200 border border-white/[0.08] max-w-[135px] sm:max-w-[170px]">
+                    <i id="athlete-auth-icon" data-lucide="user-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <span id="athlete-auth-label" class="truncate">Atleta</span>
+                </button>
+
                 <!-- Botón Tonal Acceso / Salida Coach -->
                 <button id="btn-coach-auth" onclick="handleCoachAuthClick()" class="m3-pressable flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-[#1f1f26] hover:bg-[#292932] text-zinc-200 border border-white/[0.08]">
                     <i id="coach-auth-icon" data-lucide="lock" class="w-4 h-4 text-yellow-400"></i>
@@ -857,18 +863,32 @@
                     </div>
 
                     <!-- Config EMOM / TABATA -->
-                    <div id="timer-cfg-intervals" class="hidden grid grid-cols-3 gap-2.5 max-w-sm mx-auto">
+                    <div id="timer-cfg-intervals" class="hidden grid grid-cols-3 gap-2 max-w-md mx-auto">
                         <div>
-                            <label id="timer-rounds-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Rondas / Min</label>
-                            <input id="timer-rounds-input" type="number" min="1" max="60" value="5" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2 text-center font-mono font-bold text-white text-base">
+                            <label id="timer-rounds-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Rondas</label>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="adjustIntervalRounds(-1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">-</button>
+                                <input id="timer-rounds-input" type="number" min="1" max="60" value="5" class="w-full min-w-0 h-10 bg-zinc-900 border border-zinc-700 rounded-xl text-center font-mono font-bold text-white text-sm sm:text-base focus:outline-none focus:border-yellow-500">
+                                <button type="button" onclick="adjustIntervalRounds(1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">+</button>
+                            </div>
                         </div>
                         <div>
-                            <label id="timer-work-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Cada (seg)</label>
-                            <input id="timer-work-sec" type="number" min="5" max="600" value="60" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2 text-center font-mono font-bold text-white text-base">
+                            <label id="timer-work-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Cada (1 min)</label>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="adjustIntervalDuration('work', -1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">-</button>
+                                <input id="timer-work-display" type="text" inputmode="numeric" value="1 min" onchange="onIntervalDurationManualInput('work', this.value)" onfocus="this.select()" class="w-full min-w-0 h-10 bg-zinc-900 border border-zinc-700 rounded-xl text-center font-mono font-bold text-white text-xs sm:text-sm focus:outline-none focus:border-yellow-500">
+                                <button type="button" onclick="adjustIntervalDuration('work', 1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">+</button>
+                            </div>
+                            <input id="timer-work-sec" type="hidden" value="60">
                         </div>
                         <div>
                             <label id="timer-rest-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Descanso (seg)</label>
-                            <input id="timer-rest-sec" type="number" min="0" max="600" value="0" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2 text-center font-mono font-bold text-white text-base">
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="adjustIntervalDuration('rest', -1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">-</button>
+                                <input id="timer-rest-display" type="text" inputmode="numeric" value="0" onchange="onIntervalDurationManualInput('rest', this.value)" onfocus="this.select()" class="w-full min-w-0 h-10 bg-zinc-900 border border-zinc-700 rounded-xl text-center font-mono font-bold text-white text-xs sm:text-sm focus:outline-none focus:border-yellow-500">
+                                <button type="button" onclick="adjustIntervalDuration('rest', 1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">+</button>
+                            </div>
+                            <input id="timer-rest-sec" type="hidden" value="0">
                         </div>
                     </div>
 
@@ -918,9 +938,12 @@
                         </div>
                     </div>
 
-                    <!-- Vincular opcionalmente con un WOD del día para mostrarlo y guardar tiempos al acabar -->
-                    <div class="pt-3 border-t border-zinc-800/80 max-w-md mx-auto text-left">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Vincular con WOD del Ranking (opcional)</label>
+                    <!-- Vincular opcionalmente con un WOD del día seleccionado en Plani o por fecha -->
+                    <div class="pt-3 border-t border-zinc-800/80 max-w-md mx-auto text-left space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Vincular con WOD del Ranking (opcional)</label>
+                            <input id="timer-wod-date-filter" type="date" onchange="onTimerWodDateChange(this.value)" title="Fecha de los WODs a mostrar" class="bg-zinc-900 border border-zinc-700 focus:border-yellow-500 text-yellow-400 text-[11px] font-bold rounded-lg px-2 py-1 focus:outline-none">
+                        </div>
                         <select id="timer-linked-wod" class="w-full bg-zinc-900 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-500">
                             <option value="">-- Entrenamiento libre (sin vincular) --</option>
                         </select>
@@ -965,6 +988,82 @@
                 <p id="coach-pin-error" class="hidden text-xs text-red-400 font-semibold text-center">PIN incorrecto. Inténtalo de nuevo.</p>
                 <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-sm transition-all">
                     Entrar como Coach
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ACCESO ATLETA (PIN INDIVIDUAL) -->
+    <div id="modal-athlete-login" class="hidden fixed inset-0 z-[65] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.08] rounded-[24px] shadow-2xl max-h-[92dvh] overflow-y-auto my-auto max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+                    <i data-lucide="user-check" class="w-5 h-5 text-emerald-400"></i>
+                    <span id="athlete-login-title">Acceso Atleta</span>
+                </h3>
+                <button type="button" onclick="closeAthleteLoginModal()" class="text-zinc-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="athlete-logged-in-panel" class="hidden space-y-3">
+                <div class="bg-zinc-950 border border-emerald-500/30 rounded-2xl p-4 text-center space-y-2.5">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Sesión activa en este dispositivo</div>
+                    <div id="athlete-logged-avatar-box" class="flex flex-col items-center gap-2"></div>
+                    <div id="athlete-logged-name" class="font-display text-xl font-bold text-white uppercase">Atleta</div>
+                    <p class="text-xs text-zinc-400">Tu avatar es independiente de las fotos que subas en tus PRs.</p>
+                </div>
+                <form onsubmit="changeCurrentAthletePin(event)" class="bg-zinc-950/70 border border-zinc-800 rounded-2xl p-3.5 space-y-2.5">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Cambiar mi PIN personal (4 dígitos)</label>
+                    <div class="flex gap-2">
+                        <input id="athlete-new-pin-input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="Nuevo PIN (4 dígitos)" class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-emerald-400 text-white rounded-xl px-3 py-2 text-center font-mono text-sm tracking-widest focus:outline-none">
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-emerald-400 border border-zinc-700">Guardar</button>
+                    </div>
+                </form>
+                <button type="button" onclick="logoutAthlete()" class="w-full bg-red-950/40 hover:bg-red-950/70 text-red-400 border border-red-900/50 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
+                    Cerrar sesión de atleta
+                </button>
+            </div>
+
+            <form id="athlete-login-form" onsubmit="submitAthleteLogin(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">1. Selecciona tu nombre</label>
+                    <select id="athlete-login-select" required onchange="onAthleteLoginSelectChange()" class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none">
+                        <option value="">Selecciona atleta...</option>
+                    </select>
+                </div>
+
+                <!-- Avatar del atleta en la ventana de identificación -->
+                <div id="athlete-login-avatar-section" class="hidden bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div id="athlete-login-avatar-preview" class="shrink-0"></div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-white truncate">Foto de Avatar</div>
+                            <div id="athlete-login-avatar-sub" class="text-[11px] text-zinc-400 truncate">Opcional • Visible en tu perfil</div>
+                        </div>
+                    </div>
+                    <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] font-bold text-emerald-400 transition-colors">
+                        <span id="athlete-login-avatar-btn-txt">Subir foto</span>
+                        <input id="athlete-login-avatar-file" type="file" accept="image/*" onchange="handleLoginFormAvatarSelect(event)" class="hidden">
+                    </label>
+                </div>
+
+                <div id="athlete-pin-hint-box" class="hidden rounded-xl p-2.5 text-xs leading-relaxed"></div>
+
+                <div>
+                    <label id="athlete-pin-field-label" class="block text-xs font-semibold text-zinc-400 mb-1">2. Tu PIN personal (4 dígitos)</label>
+                    <input id="athlete-login-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="••••" class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white rounded-xl px-4 py-2.5 text-center font-mono text-lg tracking-[0.35em] focus:outline-none">
+                </div>
+
+                <div id="athlete-login-confirm-box" class="hidden">
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">3. Repite tu nuevo PIN (4 dígitos)</label>
+                    <input id="athlete-login-pin-confirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="••••" class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white rounded-xl px-4 py-2.5 text-center font-mono text-lg tracking-[0.35em] focus:outline-none">
+                </div>
+
+                <p id="athlete-login-error" class="hidden text-xs text-red-400 font-semibold text-center"></p>
+
+                <button id="athlete-login-submit-btn" type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold py-2.5 rounded-xl text-sm transition-all">
+                    Entrar
                 </button>
             </form>
         </div>
@@ -1118,19 +1217,20 @@
     </div>
 
 
-    <!-- MODAL REGISTRAR RÉCORD PERSONAL (PR) - Público para atletas -->
+    <!-- MODAL REGISTRAR / EDITAR RÉCORD PERSONAL (PR) - Público para atletas -->
     <div id="modal-add-pr" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm max-h-[92dvh] overflow-y-auto my-auto max-w-md w-full p-6 space-y-4 shadow-2xl">
             <div class="flex items-center justify-between">
                 <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
                     <i data-lucide="medal" class="w-5 h-5 text-yellow-400"></i>
-                    <span>Nuevo Récord Personal</span>
+                    <span id="modal-pr-title">Nuevo Récord Personal</span>
                 </h3>
                 <button onclick="closeAddPrModal()" class="text-zinc-400 hover:text-white p-1">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             <form onsubmit="submitNewPr(event)" class="space-y-3.5">
+                <input id="edit-pr-id" type="hidden" value="">
                 <div>
                     <label class="block text-xs font-semibold text-zinc-400 mb-1">¿Quién eres?</label>
                     <select id="pr-athlete-select" required class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none">
@@ -1207,6 +1307,12 @@
                     </div>
                 </div>
 
+                <!-- Enlace de vídeo opcional (Instagram / YouTube / Drive) -->
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Enlace de vídeo (opcional)</label>
+                    <input id="pr-video-input" type="url" placeholder="https://www.instagram.com/... o YouTube / Drive" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none">
+                </div>
+
                 <!-- Foto opcional del PR (se muestra junto al nombre en el Muro de Récords) -->
                 <div>
                     <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Foto del récord (opcional)</label>
@@ -1223,7 +1329,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-sm transition-all">
+                <button id="modal-pr-submit-btn" type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-sm transition-all">
                     Guardar Récord Personal
                 </button>
             </form>
@@ -1468,13 +1574,14 @@
             </div>
 
             <div class="bg-zinc-950 border border-yellow-500/40 rounded-2xl p-2.5 sm:p-4 text-center space-y-2">
-                <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-zinc-400">Marca capturada (ajuste rápido hasta -10 s)</div>
+                <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-zinc-400">Marca capturada (ajuste rápido hasta -5 s)</div>
                 <div id="split-modal-time-display" class="font-display text-3xl sm:text-4xl font-bold text-yellow-400 mt-0.5">08:42</div>
-                <div class="flex items-center justify-center gap-1.5 pt-0.5">
-                    <button type="button" onclick="adjustCapturedSplitSeconds(-1)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200">-1s</button>
-                    <button type="button" onclick="adjustCapturedSplitSeconds(-3)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200">-3s</button>
-                    <button type="button" onclick="adjustCapturedSplitSeconds(-5)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-yellow-500/40 text-xs font-mono font-bold text-yellow-400">-5s</button>
-                    <button type="button" onclick="adjustCapturedSplitSeconds(-10)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-yellow-500/40 text-xs font-mono font-bold text-yellow-400">-10s</button>
+                <div id="split-adjust-buttons" class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
+                    <button type="button" data-delta="-1" onclick="adjustCapturedSplitSeconds(-1)" class="split-adj-btn px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200">-1s</button>
+                    <button type="button" data-delta="-2" onclick="adjustCapturedSplitSeconds(-2)" class="split-adj-btn px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200">-2s</button>
+                    <button type="button" data-delta="-3" onclick="adjustCapturedSplitSeconds(-3)" class="split-adj-btn px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200">-3s</button>
+                    <button type="button" data-delta="-4" onclick="adjustCapturedSplitSeconds(-4)" class="split-adj-btn px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200">-4s</button>
+                    <button type="button" data-delta="-5" onclick="adjustCapturedSplitSeconds(-5)" class="split-adj-btn px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200">-5s</button>
                     <button type="button" onclick="resetCapturedSplitSeconds()" title="Restaurar tiempo original" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-800 text-[11px] font-semibold text-zinc-400 hover:text-white">Reset</button>
                 </div>
                 <div id="split-modal-rounds-display" class="text-[11px] sm:text-xs text-zinc-400">Rondas contadas: 0</div>
@@ -1497,8 +1604,8 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Tiempo (mm:ss)</label>
-                        <input id="split-edit-time" type="text" required class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-yellow-400 text-center font-mono font-bold rounded-xl px-3 py-2 text-sm focus:outline-none">
+                        <label id="split-edit-time-label" class="block text-xs font-semibold text-zinc-400 mb-1">Tiempo (mm:ss)</label>
+                        <input id="split-edit-time" type="text" readonly required class="w-full bg-zinc-950/70 border border-zinc-800 text-yellow-400 text-center font-mono font-bold rounded-xl px-3 py-2 text-sm cursor-not-allowed select-none focus:outline-none">
                     </div>
                     <div id="split-missing-reps-box">
                         <label class="block text-xs font-semibold text-zinc-400 mb-1">Reps restantes (si CAP)</label>
@@ -2032,6 +2139,9 @@
             selectedDay: '', // YYYY-MM-DD
             activeWodId: null,
             activePlaniDayId: '',
+            timerSelectedDate: '',
+            authenticatedAthleteId: localStorage.getItem('box_auth_athlete_id') || '',
+            pendingPostAuthAction: null,
             selectedPlaniAthleteId: localStorage.getItem('box_plani_athlete_id') || '',
             expandedAthleteIds: new Set(),
             expandedPrAthleteIds: new Set(),
@@ -2062,7 +2172,11 @@
                 };
             }
             return {
-                athletes: Array.isArray(raw?.athletes) ? raw.athletes : [],
+                athletes: Array.isArray(raw?.athletes) ? raw.athletes.map(a => ({
+                    ...a,
+                    pin: a?.pin ? String(a.pin) : '',
+                    avatarUrl: a?.avatarUrl ? String(a.avatarUrl) : ''
+                })) : [],
                 wods: Array.isArray(raw?.wods) ? raw.wods.map(w => ({ ...w, results: (w && typeof w.results === 'object' && w.results !== null) ? w.results : {} })) : [],
                 personalRecords: Array.isArray(raw?.personalRecords) ? raw.personalRecords : [],
                 weeklyPlan: validPlan,
@@ -2538,6 +2652,351 @@
             };
         }
 
+        // --- AUTENTICACIÓN INDIVIDUAL POR ATLETA (PIN DE 4 DÍGITOS) ---
+        function canManageAthleteRecords(athleteId) {
+            if (uiState.isCoachAuthenticated) return true;
+            if (!athleteId) return false;
+            return uiState.authenticatedAthleteId === athleteId;
+        }
+
+        function getAthleteProfilePhoto(athleteId) {
+            if (!athleteId) return '';
+            const ath = appState.athletes.find(a => a.id === athleteId);
+            return ath?.avatarUrl || '';
+        }
+
+        async function handleAthleteAvatarUpload(event, athleteId) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const ath = appState.athletes.find(a => a.id === athleteId);
+            if (!ath) return;
+            if (!canManageAthleteRecords(athleteId)) {
+                showToast('Solo el propietario del perfil o el Coach pueden cambiar el avatar', 'error');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const compressed = await compressPrPhotoDataUrl(e.target.result, 512, 0.78);
+                if (compressed) {
+                    ath.avatarUrl = compressed;
+                    updateAthleteAuthUI();
+                    renderPrsView();
+                    renderAthletesAndSettings();
+                    await saveState();
+                    showToast('Foto de avatar actualizada');
+                }
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        async function removeAthleteAvatar(athleteId) {
+            const ath = appState.athletes.find(a => a.id === athleteId);
+            if (!ath || !canManageAthleteRecords(athleteId)) return;
+            ath.avatarUrl = '';
+            updateAthleteAuthUI();
+            renderPrsView();
+            renderAthletesAndSettings();
+            await saveState();
+            showToast('Avatar eliminado', 'info');
+        }
+
+        function openAvatarViewer(athleteId) {
+            const ath = appState.athletes.find(a => a.id === athleteId);
+            if (!ath || !ath.avatarUrl) return;
+            document.getElementById('pr-viewer-title').textContent = `${ath.name} (${ath.category || ''})`;
+            document.getElementById('pr-viewer-subtitle').textContent = 'Foto de perfil / Avatar';
+            document.getElementById('pr-viewer-img').src = ath.avatarUrl;
+            document.getElementById('modal-pr-photo-viewer').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function updateAthleteAuthUI() {
+            const btn = document.getElementById('btn-athlete-auth');
+            if (!btn) return;
+
+            const ath = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
+            if (!ath && uiState.authenticatedAthleteId && uiState.isInitialLoadDone) {
+                uiState.authenticatedAthleteId = '';
+                try { localStorage.removeItem('box_auth_athlete_id'); } catch (e) {}
+            }
+
+            if (ath) {
+                const firstName = ath.name.split(' ')[0];
+                const photoUrl = getAthleteProfilePhoto(ath.id);
+                btn.title = `${ath.name} (${ath.category}) • Toca para gestionar tu PIN o cerrar sesión`;
+
+                if (photoUrl) {
+                    btn.className = 'm3-pressable p-0.5 rounded-full border-2 border-emerald-400 shadow-sm shrink-0 transition-transform hover:scale-105';
+                    btn.innerHTML = `<img src="${photoUrl}" alt="${ath.name}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover block">`;
+                } else {
+                    btn.className = 'm3-pressable flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 max-w-[135px] sm:max-w-[170px]';
+                    btn.innerHTML = `<i data-lucide="user-check" class="w-4 h-4 text-emerald-400 shrink-0"></i><span class="truncate">${firstName}</span>`;
+                }
+
+                if (!uiState.selectedPlaniAthleteId) {
+                    uiState.selectedPlaniAthleteId = ath.id;
+                }
+            } else {
+                btn.title = 'Identifícate con tu PIN de atleta para gestionar tus PRs';
+                btn.className = 'm3-pressable flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-[#1f1f26] hover:bg-[#292932] text-zinc-200 border border-white/[0.08] max-w-[135px] sm:max-w-[170px]';
+                btn.innerHTML = `<i data-lucide="user" class="w-4 h-4 text-zinc-400 shrink-0"></i><span class="truncate">Atleta</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        let pendingLoginAvatarDataUrl = '';
+
+        function handleAthleteAuthClick() {
+            openAthleteLoginModal('');
+        }
+
+        async function handleLoginFormAvatarSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const compressed = await compressPrPhotoDataUrl(e.target.result, 512, 0.78);
+                if (compressed) {
+                    pendingLoginAvatarDataUrl = compressed;
+                    updateLoginFormAvatarPreview();
+                }
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function updateLoginFormAvatarPreview() {
+            const athId = document.getElementById('athlete-login-select')?.value;
+            const ath = appState.athletes.find(a => a.id === athId);
+            const section = document.getElementById('athlete-login-avatar-section');
+            const prev = document.getElementById('athlete-login-avatar-preview');
+            const btnTxt = document.getElementById('athlete-login-avatar-btn-txt');
+            const subTxt = document.getElementById('athlete-login-avatar-sub');
+            if (!section || !prev) return;
+
+            if (!ath) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+            const activeImg = pendingLoginAvatarDataUrl || ath.avatarUrl || '';
+            if (activeImg) {
+                prev.innerHTML = `<img src="${activeImg}" alt="${ath.name}" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-400">`;
+                if (btnTxt) btnTxt.textContent = 'Cambiar foto';
+                if (subTxt) subTxt.textContent = pendingLoginAvatarDataUrl ? 'Nueva foto lista para guardar' : 'Avatar actual';
+            } else {
+                prev.innerHTML = `<div class="w-11 h-11 rounded-full bg-zinc-800 border border-zinc-700 text-yellow-400 font-display font-bold text-sm flex items-center justify-center">${ath.name.substring(0, 2).toUpperCase()}</div>`;
+                if (btnTxt) btnTxt.textContent = 'Subir foto';
+                if (subTxt) subTxt.textContent = 'Opcional • Visible en tu perfil';
+            }
+        }
+
+        function openAthleteLoginModal(preselectAthleteId = '', afterLoginCallback = null) {
+            uiState.pendingPostAuthAction = typeof afterLoginCallback === 'function' ? afterLoginCallback : null;
+            const modal = document.getElementById('modal-athlete-login');
+            const loggedPanel = document.getElementById('athlete-logged-in-panel');
+            const loginForm = document.getElementById('athlete-login-form');
+            const titleEl = document.getElementById('athlete-login-title');
+            const errEl = document.getElementById('athlete-login-error');
+            if (!modal) return;
+
+            errEl.classList.add('hidden');
+            pendingLoginAvatarDataUrl = '';
+            const currentAth = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
+
+            if (currentAth && !preselectAthleteId) {
+                titleEl.textContent = 'Mi Perfil Atleta';
+                document.getElementById('athlete-logged-name').textContent = `${currentAth.name} (${currentAth.category})`;
+                const avatarBox = document.getElementById('athlete-logged-avatar-box');
+                if (avatarBox) {
+                    const avUrl = getAthleteProfilePhoto(currentAth.id);
+                    avatarBox.innerHTML = `
+                        <div class="relative inline-block">
+                            ${avUrl
+                                ? `<img src="${avUrl}" alt="${currentAth.name}" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-400 shadow">`
+                                : `<div class="w-16 h-16 rounded-full bg-zinc-800 border-2 border-zinc-700 text-yellow-400 font-display font-bold text-xl flex items-center justify-center">${currentAth.name.substring(0, 2).toUpperCase()}</div>`
+                            }
+                        </div>
+                        <div class="flex items-center justify-center gap-2">
+                            <label class="cursor-pointer px-3 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[11px] font-bold text-emerald-400 transition-colors">
+                                ${avUrl ? 'Cambiar avatar' : 'Subir avatar'}
+                                <input type="file" accept="image/*" onchange="handleAthleteAvatarUpload(event, '${currentAth.id}'); closeAthleteLoginModal();" class="hidden">
+                            </label>
+                            ${avUrl ? `<button type="button" onclick="removeAthleteAvatar('${currentAth.id}'); closeAthleteLoginModal();" class="px-2.5 py-1 rounded-full bg-red-950/40 hover:bg-red-950/70 border border-red-900/50 text-[11px] font-bold text-red-400">Quitar</button>` : ''}
+                        </div>
+                    `;
+                }
+                document.getElementById('athlete-new-pin-input').value = '';
+                loggedPanel.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            } else {
+                titleEl.textContent = 'Identificarse como Atleta';
+                loggedPanel.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+
+                const sel = document.getElementById('athlete-login-select');
+                sel.innerHTML = '<option value="">Selecciona tu nombre...</option>' +
+                    appState.athletes.map(a => `<option value="${a.id}" ${a.id === preselectAthleteId ? 'selected' : ''}>${a.name} (${a.category})</option>`).join('');
+                document.getElementById('athlete-login-pin').value = '';
+                document.getElementById('athlete-login-pin-confirm').value = '';
+                onAthleteLoginSelectChange();
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAthleteLoginModal() {
+            document.getElementById('modal-athlete-login')?.classList.add('hidden');
+            uiState.pendingPostAuthAction = null;
+        }
+
+        function onAthleteLoginSelectChange() {
+            const athId = document.getElementById('athlete-login-select')?.value;
+            const ath = appState.athletes.find(a => a.id === athId);
+            const hintBox = document.getElementById('athlete-pin-hint-box');
+            const confirmBox = document.getElementById('athlete-login-confirm-box');
+            const pinLabel = document.getElementById('athlete-pin-field-label');
+            const submitBtn = document.getElementById('athlete-login-submit-btn');
+            const errEl = document.getElementById('athlete-login-error');
+
+            errEl.classList.add('hidden');
+            pendingLoginAvatarDataUrl = '';
+            updateLoginFormAvatarPreview();
+            if (!ath) {
+                hintBox.classList.add('hidden');
+                confirmBox.classList.add('hidden');
+                pinLabel.textContent = '2. Tu PIN personal (4 dígitos)';
+                submitBtn.textContent = 'Entrar';
+                return;
+            }
+
+            const hasPin = Boolean((ath.pin || '').trim());
+            hintBox.classList.remove('hidden');
+            if (!hasPin) {
+                hintBox.className = 'rounded-xl p-2.5 text-xs leading-relaxed bg-yellow-500/10 border border-yellow-500/30 text-yellow-200';
+                hintBox.innerHTML = `<strong>Primera vez:</strong> Crea un PIN de 4 números para proteger tus récords personales. Nadie más podrá editarlos.`;
+                pinLabel.textContent = '2. Crea tu PIN de 4 dígitos';
+                confirmBox.classList.remove('hidden');
+                document.getElementById('athlete-login-pin-confirm').required = true;
+                submitBtn.textContent = 'Crear PIN y Entrar';
+            } else {
+                hintBox.className = 'rounded-xl p-2.5 text-xs leading-relaxed bg-emerald-500/10 border border-emerald-500/30 text-emerald-200';
+                hintBox.innerHTML = `Introduce tu PIN personal de 4 dígitos para gestionar tus marcas.`;
+                pinLabel.textContent = '2. Tu PIN personal (4 dígitos)';
+                confirmBox.classList.add('hidden');
+                document.getElementById('athlete-login-pin-confirm').required = false;
+                submitBtn.textContent = 'Entrar';
+            }
+        }
+
+        async function submitAthleteLogin(event) {
+            event.preventDefault();
+            const athId = document.getElementById('athlete-login-select').value;
+            const pin = document.getElementById('athlete-login-pin').value.trim();
+            const pinConfirm = document.getElementById('athlete-login-pin-confirm').value.trim();
+            const errEl = document.getElementById('athlete-login-error');
+
+            const ath = appState.athletes.find(a => a.id === athId);
+            if (!ath) return;
+
+            if (!/^[0-9]{4}$/.test(pin)) {
+                errEl.textContent = 'El PIN debe tener exactamente 4 números.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const existingPin = (ath.pin || '').trim();
+            if (!existingPin) {
+                if (pin !== pinConfirm) {
+                    errEl.textContent = 'Los dos PIN introducidos no coinciden.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                ath.pin = pin;
+                if (pendingLoginAvatarDataUrl) {
+                    ath.avatarUrl = pendingLoginAvatarDataUrl;
+                    pendingLoginAvatarDataUrl = '';
+                }
+                await saveState();
+                showToast(`¡PIN creado! Bienvenido/a, ${ath.name}`);
+            } else {
+                if (pin !== existingPin) {
+                    errEl.textContent = 'PIN incorrecto. Si lo has olvidado, pídele al Coach que lo restablezca.';
+                    errEl.classList.remove('hidden');
+                    document.getElementById('athlete-login-pin').value = '';
+                    document.getElementById('athlete-login-pin').focus();
+                    return;
+                }
+                if (pendingLoginAvatarDataUrl) {
+                    ath.avatarUrl = pendingLoginAvatarDataUrl;
+                    pendingLoginAvatarDataUrl = '';
+                    await saveState();
+                    showToast(`¡Hola, ${ath.name}! Avatar actualizado`);
+                } else {
+                    showToast(`¡Hola, ${ath.name}!`);
+                }
+            }
+
+            uiState.authenticatedAthleteId = ath.id;
+            uiState.selectedPlaniAthleteId = ath.id;
+            try {
+                localStorage.setItem('box_auth_athlete_id', ath.id);
+                localStorage.setItem('box_plani_athlete_id', ath.id);
+            } catch (e) {}
+
+            const callback = uiState.pendingPostAuthAction;
+            closeAthleteLoginModal();
+            updateAthleteAuthUI();
+            renderAll();
+
+            if (callback) {
+                callback(ath.id);
+            }
+        }
+
+        async function changeCurrentAthletePin(event) {
+            event.preventDefault();
+            const ath = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
+            const newPin = document.getElementById('athlete-new-pin-input').value.trim();
+            if (!ath || !/^[0-9]{4}$/.test(newPin)) {
+                showToast('Introduce un PIN válido de 4 números', 'error');
+                return;
+            }
+            ath.pin = newPin;
+            await saveState();
+            document.getElementById('athlete-new-pin-input').value = '';
+            closeAthleteLoginModal();
+            showToast('Tu PIN personal se ha actualizado');
+        }
+
+        function logoutAthlete() {
+            uiState.authenticatedAthleteId = '';
+            try { localStorage.removeItem('box_auth_athlete_id'); } catch (e) {}
+            closeAthleteLoginModal();
+            updateAthleteAuthUI();
+            renderAll();
+            showToast('Sesión de atleta cerrada', 'info');
+        }
+
+        function resetAthletePinByCoach(athleteId) {
+            const ath = appState.athletes.find(a => a.id === athleteId);
+            if (!ath) return;
+            openConfirmModal(
+                'Restablecer PIN de Atleta',
+                `¿Borrar el PIN de ${ath.name}? La próxima vez que entre podrá elegir uno nuevo de 4 dígitos.`,
+                async () => {
+                    ath.pin = '';
+                    await saveState();
+                    closeConfirmModal();
+                    renderAthletesAndSettings();
+                    showToast(`PIN de ${ath.name} restablecido`);
+                }
+            );
+        }
+
         // --- AUTENTICACIÓN DE COACH (PIN) ---
         function handleCoachAuthClick() {
             if (uiState.isCoachAuthenticated) {
@@ -2778,6 +3237,7 @@
         }
 
         function renderAll() {
+            updateAthleteAuthUI();
             populateDaySelector();
             renderRanking();
             renderPlaniView();
@@ -4091,6 +4551,10 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                             </div>
                         </div>
                         <div class="flex items-center gap-1">
+                            ${ath.pin
+                                ? `<button onclick="resetAthletePinByCoach('${ath.id}')" title="PIN activo (${ath.pin}) • Pulsa para restablecer" class="px-2 py-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg transition-all mr-1">PIN ✓</button>`
+                                : `<span class="px-2 py-1 text-[11px] font-semibold text-zinc-500 bg-zinc-900 border border-zinc-800 rounded-lg mr-1">Sin PIN</span>`
+                            }
                             <button onclick="openEditAthleteModal('${ath.id}')" title="Editar atleta" class="p-2 text-zinc-400 hover:text-yellow-400 hover:bg-zinc-800 rounded-lg transition-all">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
                             </button>
@@ -4368,6 +4832,11 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             if (!file) return;
             const pr = (appState.personalRecords || []).find(p => p.id === prId);
             if (!pr) return;
+            if (!canManageAthleteRecords(pr.athleteId)) {
+                showToast('Solo el dueño del perfil o el Coach pueden cambiar la foto', 'error');
+                event.target.value = '';
+                return;
+            }
             const reader = new FileReader();
             reader.onload = async (e) => {
                 const compressed = await compressPrPhotoDataUrl(e.target.result, 720, 0.72);
@@ -4383,23 +4852,114 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
         }
 
         function openAddPrModal(preselectedAthleteId = '') {
+            if (!uiState.isCoachAuthenticated && !uiState.authenticatedAthleteId) {
+                openAthleteLoginModal(preselectedAthleteId, (loggedAthId) => openAddPrModal(loggedAthId));
+                return;
+            }
+            if (!uiState.isCoachAuthenticated && preselectedAthleteId && preselectedAthleteId !== uiState.authenticatedAthleteId) {
+                showToast('Solo puedes añadir récords en tu propio perfil', 'error');
+                return;
+            }
+            const editIdEl = document.getElementById('edit-pr-id');
+            if (editIdEl) editIdEl.value = '';
+            const titleEl = document.getElementById('modal-pr-title');
+            if (titleEl) titleEl.textContent = 'Nuevo Récord Personal';
+            const submitBtn = document.getElementById('modal-pr-submit-btn');
+            if (submitBtn) submitBtn.textContent = 'Guardar Récord Personal';
+
             const sel = document.getElementById('pr-athlete-select');
             if (sel) {
-                sel.innerHTML = '<option value="">Selecciona tu nombre...</option>' +
-                    appState.athletes.map(a => `<option value="${a.id}" ${a.id === preselectedAthleteId ? 'selected' : ''}>${a.name} (${a.category})</option>`).join('');
-            }
-            const filterAth = document.getElementById('pr-filter-athlete')?.value;
-            if (!preselectedAthleteId && filterAth && filterAth !== 'all' && sel) {
-                sel.value = filterAth;
+                if (!uiState.isCoachAuthenticated && uiState.authenticatedAthleteId) {
+                    const myAth = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
+                    sel.innerHTML = myAth ? `<option value="${myAth.id}" selected>${myAth.name} (${myAth.category})</option>` : '';
+                    sel.disabled = true;
+                } else {
+                    sel.disabled = false;
+                    sel.innerHTML = '<option value="">Selecciona tu nombre...</option>' +
+                        appState.athletes.map(a => `<option value="${a.id}" ${a.id === preselectedAthleteId ? 'selected' : ''}>${a.name} (${a.category})</option>`).join('');
+                    const filterAth = document.getElementById('pr-filter-athlete')?.value;
+                    if (!preselectedAthleteId && filterAth && filterAth !== 'all') {
+                        sel.value = filterAth;
+                    }
+                }
             }
             document.getElementById('pr-movement-input').value = '';
             document.getElementById('pr-value-numeric').value = '';
             document.getElementById('pr-time-min').value = '';
             document.getElementById('pr-time-sec').value = '';
             document.getElementById('pr-note-input').value = '';
+            const vidInp = document.getElementById('pr-video-input');
+            if (vidInp) vidInp.value = '';
             document.getElementById('pr-date-input').value = new Date().toISOString().split('T')[0];
+            const defaultTypeRadio = document.querySelector('input[name="pr-type"][value="weight"]');
+            if (defaultTypeRadio) defaultTypeRadio.checked = true;
             clearPrPhotoSelection();
             togglePrValueInputs();
+            document.getElementById('modal-add-pr').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openEditPrModal(prId) {
+            const pr = (appState.personalRecords || []).find(p => p.id === prId);
+            if (!pr) return;
+            if (!canManageAthleteRecords(pr.athleteId)) {
+                showToast('Solo el propietario de este récord o el Coach pueden modificarlo', 'error');
+                return;
+            }
+
+            const editIdEl = document.getElementById('edit-pr-id');
+            if (editIdEl) editIdEl.value = pr.id;
+            const titleEl = document.getElementById('modal-pr-title');
+            if (titleEl) titleEl.textContent = 'Editar Récord Personal';
+            const submitBtn = document.getElementById('modal-pr-submit-btn');
+            if (submitBtn) submitBtn.textContent = 'Guardar Cambios';
+
+            const sel = document.getElementById('pr-athlete-select');
+            if (sel) {
+                if (!uiState.isCoachAuthenticated && uiState.authenticatedAthleteId) {
+                    const myAth = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
+                    sel.innerHTML = myAth ? `<option value="${myAth.id}" selected>${myAth.name} (${myAth.category})</option>` : '';
+                    sel.disabled = true;
+                } else {
+                    sel.disabled = false;
+                    sel.innerHTML = '<option value="">Selecciona tu nombre...</option>' +
+                        appState.athletes.map(a => `<option value="${a.id}" ${a.id === pr.athleteId ? 'selected' : ''}>${a.name} (${a.category})</option>`).join('');
+                }
+            }
+
+            document.getElementById('pr-movement-input').value = pr.movement || '';
+            const typeRadio = document.querySelector(`input[name="pr-type"][value="${pr.type || 'weight'}"]`);
+            if (typeRadio) typeRadio.checked = true;
+            togglePrValueInputs();
+
+            if (pr.type === 'time') {
+                const totalSecs = Number(pr.value) || 0;
+                document.getElementById('pr-time-min').value = Math.floor(totalSecs / 60);
+                document.getElementById('pr-time-sec').value = String(Math.round(totalSecs % 60)).padStart(2, '0');
+                document.getElementById('pr-value-numeric').value = '';
+            } else {
+                document.getElementById('pr-value-numeric').value = pr.value !== undefined && pr.value !== null ? pr.value : '';
+                document.getElementById('pr-time-min').value = '';
+                document.getElementById('pr-time-sec').value = '';
+            }
+
+            document.getElementById('pr-date-input').value = pr.date || new Date().toISOString().split('T')[0];
+            document.getElementById('pr-note-input').value = pr.note || '';
+            const vidInpEdit = document.getElementById('pr-video-input');
+            if (vidInpEdit) vidInpEdit.value = pr.videoUrl || '';
+
+            if (pr.photoUrl) {
+                pendingPrPhotoDataUrl = pr.photoUrl;
+                const prevImg = document.getElementById('pr-photo-preview-img');
+                const prevWrap = document.getElementById('pr-photo-preview-wrap');
+                const btnLabel = document.getElementById('pr-photo-btn-label');
+                if (prevImg) prevImg.src = pr.photoUrl;
+                if (prevWrap) prevWrap.classList.remove('hidden');
+                if (btnLabel) btnLabel.textContent = 'Cambiar foto';
+            } else {
+                clearPrPhotoSelection();
+            }
+
             document.getElementById('modal-add-pr').classList.remove('hidden');
             lucide.createIcons();
         }
@@ -4434,10 +4994,18 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
         async function submitNewPr(event) {
             event.preventDefault();
             const athleteId = document.getElementById('pr-athlete-select').value;
+            if (!canManageAthleteRecords(athleteId)) {
+                showToast('No tienes permiso para guardar registros en este perfil', 'error');
+                return;
+            }
             const movement = document.getElementById('pr-movement-input').value.trim();
             const type = document.querySelector('input[name="pr-type"]:checked')?.value || 'weight';
             const date = document.getElementById('pr-date-input').value;
             const note = document.getElementById('pr-note-input').value.trim();
+            let videoUrl = (document.getElementById('pr-video-input')?.value || '').trim();
+            if (videoUrl && !/^https?:\/\//i.test(videoUrl)) {
+                videoUrl = 'https://' + videoUrl;
+            }
 
             if (!athleteId || !movement || !date) return;
 
@@ -4463,31 +5031,60 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 appState.personalRecords = [];
             }
 
-            const newPrEntry = {
-                id: 'pr_' + Date.now(),
-                athleteId,
-                movement,
-                type,
-                value,
-                date,
-                note
-            };
-            if (pendingPrPhotoDataUrl) {
-                newPrEntry.photoUrl = pendingPrPhotoDataUrl;
+            const editingPrId = document.getElementById('edit-pr-id')?.value || '';
+            const existingPr = editingPrId ? appState.personalRecords.find(p => p.id === editingPrId) : null;
+
+            if (existingPr) {
+                existingPr.athleteId = athleteId;
+                existingPr.movement = movement;
+                existingPr.type = type;
+                existingPr.value = value;
+                existingPr.date = date;
+                existingPr.note = note;
+                if (videoUrl) {
+                    existingPr.videoUrl = videoUrl;
+                } else {
+                    delete existingPr.videoUrl;
+                }
+                if (pendingPrPhotoDataUrl) {
+                    existingPr.photoUrl = pendingPrPhotoDataUrl;
+                } else {
+                    delete existingPr.photoUrl;
+                }
+            } else {
+                const newPrEntry = {
+                    id: 'pr_' + Date.now(),
+                    athleteId,
+                    movement,
+                    type,
+                    value,
+                    date,
+                    note
+                };
+                if (videoUrl) {
+                    newPrEntry.videoUrl = videoUrl;
+                }
+                if (pendingPrPhotoDataUrl) {
+                    newPrEntry.photoUrl = pendingPrPhotoDataUrl;
+                }
+                appState.personalRecords.push(newPrEntry);
             }
-            appState.personalRecords.push(newPrEntry);
             clearPrPhotoSelection();
 
             closeAddPrModal();
             renderPrsView();
             await saveState();
             const athName = appState.athletes.find(a => a.id === athleteId)?.name || 'Atleta';
-            showToast(`¡Nuevo PR de ${athName} guardado en vivo!`);
+            showToast(existingPr ? `¡PR de ${athName} modificado en vivo!` : `¡Nuevo PR de ${athName} guardado en vivo!`);
         }
 
         function deletePersonalRecord(prId) {
             const pr = (appState.personalRecords || []).find(p => p.id === prId);
             if (!pr) return;
+            if (!canManageAthleteRecords(pr.athleteId)) {
+                showToast('Solo el propietario de este récord o el Coach pueden borrarlo', 'error');
+                return;
+            }
             openConfirmModal(
                 'Eliminar Récord Personal',
                 `¿Quieres borrar este registro de "${pr.movement}"?`,
@@ -4588,14 +5185,11 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                     <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-800/20">
                                         <div class="flex items-center gap-3 min-w-0">
                                             <span class="w-6 h-6 rounded-md ${idx === 0 ? 'bg-yellow-500 text-zinc-950 font-black' : 'bg-zinc-800 text-zinc-300 font-bold'} font-display text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
-                                            ${pr.photoUrl
-                                                ? `<button type="button" onclick="openPrPhotoViewer('${pr.id}')" title="Ver foto de perfil / récord" class="m3-pressable shrink-0 rounded-full overflow-hidden border-2 border-yellow-400/60 shadow-sm hover:scale-105 transition-transform">
-                                                       <img src="${pr.photoUrl}" alt="Foto ${ath ? ath.name : ''}" class="w-10 h-10 sm:w-11 sm:h-11 object-cover">
+                                            ${ath?.avatarUrl
+                                                ? `<button type="button" onclick="openAvatarViewer('${ath.id}')" title="Ver avatar de ${ath.name}" class="m3-pressable shrink-0 rounded-full overflow-hidden border-2 border-yellow-400/60 shadow-sm hover:scale-105 transition-transform">
+                                                       <img src="${ath.avatarUrl}" alt="Avatar ${ath.name}" class="w-10 h-10 sm:w-11 sm:h-11 object-cover">
                                                    </button>`
-                                                : `<label title="Añadir foto de perfil" class="m3-pressable cursor-pointer w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/80 text-zinc-400 hover:text-yellow-400 flex items-center justify-center shrink-0 transition-colors">
-                                                       <i data-lucide="camera" class="w-4 h-4"></i>
-                                                       <input type="file" accept="image/*" onchange="handleExistingPrPhotoUpload(event, '${pr.id}')" class="hidden">
-                                                   </label>`
+                                                : `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-zinc-800/90 border border-zinc-700/80 text-yellow-400 font-display font-bold text-xs flex items-center justify-center shrink-0">${(ath ? ath.name : 'AT').substring(0, 2).toUpperCase()}</div>`
                                             }
                                             <div class="min-w-0 space-y-0.5">
                                                 <div class="flex flex-wrap items-center gap-2">
@@ -4603,20 +5197,25 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                                     <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${ath ? ath.category : ''}</span>
                                                     ${isBest ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">★ PR</span>' : ''}
                                                 </div>
-                                                <div class="text-xs text-zinc-300 font-medium">
-                                                    ${pr.movement}
-                                                    ${pr.note ? `<span class="text-zinc-500 font-normal"> • ${pr.note}</span>` : ''}
+                                                <div class="text-xs text-zinc-300 font-medium flex items-center gap-1.5">
+                                                    <span>${pr.movement}${pr.note ? ` <span class="text-zinc-500 font-normal">• ${pr.note}</span>` : ''}</span>
+                                                    ${pr.photoUrl ? `<button type="button" onclick="openPrPhotoViewer('${pr.id}')" title="Ver foto de este PR" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400 text-[10px] font-bold"><i data-lucide="image" class="w-3 h-3"></i>Foto</button>` : ''}
                                                 </div>
                                                 <div class="text-[11px] text-zinc-500">${formatDateES(pr.date)}</div>
                                             </div>
                                         </div>
-                                        <div class="flex items-center gap-3 shrink-0">
-                                            <div class="text-right">
+                                        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                                            <div class="text-right mr-0.5">
                                                 <span class="font-display text-xl sm:text-2xl font-bold text-yellow-400">${scoreText}</span>
                                             </div>
+                                            ${pr.videoUrl ? `<a href="${pr.videoUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Ver vídeo" class="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 transition-colors"><i data-lucide="play" class="w-4 h-4 fill-sky-400"></i></a>` : ''}
+                                            ${canManageAthleteRecords(pr.athleteId) ? `
+                                            <button onclick="openEditPrModal('${pr.id}')" title="Modificar registro" class="p-1.5 text-zinc-400 hover:text-yellow-400 rounded-lg transition-colors">
+                                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                                            </button>
                                             <button onclick="deletePersonalRecord('${pr.id}')" title="Eliminar registro" class="p-1.5 text-zinc-600 hover:text-red-400 rounded-lg transition-colors">
                                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                            </button>
+                                            </button>` : ''}
                                         </div>
                                     </div>
                                 `;
@@ -4650,7 +5249,6 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             sortedGroups.forEach(grp => {
                 // Ordenar registros de cada atleta: primero por fecha más reciente
                 grp.records.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-                grp.latestPrWithPhoto = grp.records.find(r => Boolean(r.photoUrl)) || null;
             });
 
             container.innerHTML = `
@@ -4665,26 +5263,39 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                         ${sortedGroups.map(grp => {
                             const ath = grp.athlete;
                             const isExpanded = selectedAth !== 'all' || uiState.expandedPrAthleteIds.has(ath.id);
-                            const avatarPr = grp.latestPrWithPhoto;
-                            const targetPrForUpload = grp.records[0];
+                            const athAvatarUrl = ath.avatarUrl || '';
 
-                            const avatarEl = avatarPr
-                                ? `<button type="button" onclick="event.stopPropagation(); openPrPhotoViewer('${avatarPr.id}')" title="Ver foto de ${ath.name}" class="m3-pressable shrink-0 rounded-full overflow-hidden border-2 border-yellow-400/70 shadow-sm hover:scale-105 transition-transform">
-                                       <img src="${avatarPr.photoUrl}" alt="Foto ${ath.name}" class="w-11 h-11 sm:w-12 sm:h-12 object-cover">
+                            const canManageThisAth = canManageAthleteRecords(ath.id);
+                            const avatarEl = athAvatarUrl
+                                ? `<button type="button" onclick="event.stopPropagation(); openAvatarViewer('${ath.id}')" title="Ver avatar de ${ath.name}" class="m3-pressable shrink-0 rounded-full overflow-hidden border-2 border-yellow-400/70 shadow-sm hover:scale-105 transition-transform">
+                                       <img src="${athAvatarUrl}" alt="Avatar ${ath.name}" class="w-11 h-11 sm:w-12 sm:h-12 object-cover">
                                    </button>`
-                                : `<label onclick="event.stopPropagation()" title="Añadir foto de perfil a ${ath.name}" class="m3-pressable cursor-pointer w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/80 text-zinc-400 hover:text-yellow-400 flex items-center justify-center shrink-0 transition-colors">
-                                       <i data-lucide="camera" class="w-4 h-4"></i>
-                                       <input type="file" accept="image/*" onchange="handleExistingPrPhotoUpload(event, '${targetPrForUpload.id}')" class="hidden">
-                                   </label>`;
+                                : (canManageThisAth
+                                    ? `<label onclick="event.stopPropagation()" title="Subir avatar de perfil para ${ath.name}" class="m3-pressable cursor-pointer w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700/80 text-zinc-400 hover:text-yellow-400 flex items-center justify-center shrink-0 transition-colors">
+                                           <i data-lucide="camera" class="w-4 h-4"></i>
+                                           <input type="file" accept="image/*" onchange="handleAthleteAvatarUpload(event, '${ath.id}')" class="hidden">
+                                       </label>`
+                                    : `<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-800/90 border border-zinc-700/80 text-yellow-400 font-display font-bold text-sm flex items-center justify-center shrink-0">${(ath.name || 'AT').substring(0, 2).toUpperCase()}</div>`);
 
                             const recordsListHtml = grp.records.map(pr => {
                                 const key = `${pr.athleteId}__${pr.movement.trim().toLowerCase()}`;
                                 const isBest = bestByAthAndMov[key]?.id === pr.id;
                                 const scoreText = formatScoreDisplay(pr.value, pr.type);
+                                const prPhotoThumb = pr.photoUrl
+                                    ? `<button type="button" onclick="openPrPhotoViewer('${pr.id}')" title="Ver foto de este PR" class="m3-pressable shrink-0 rounded-xl overflow-hidden border border-yellow-400/50 hover:scale-105 transition-transform">
+                                           <img src="${pr.photoUrl}" alt="Foto ${pr.movement}" class="w-9 h-9 object-cover">
+                                       </button>`
+                                    : (canManageThisAth
+                                        ? `<label title="Añadir foto a este récord" class="m3-pressable cursor-pointer w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-500 hover:text-yellow-400 flex items-center justify-center shrink-0 transition-colors">
+                                               <i data-lucide="image-plus" class="w-4 h-4"></i>
+                                               <input type="file" accept="image/*" onchange="handleExistingPrPhotoUpload(event, '${pr.id}')" class="hidden">
+                                           </label>`
+                                        : '');
 
                                 return `
                                     <div class="bg-[#0e0e11] border border-white/[0.06] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
                                         <div class="flex items-center gap-2.5 min-w-0">
+                                            ${prPhotoThumb}
                                             <div class="min-w-0">
                                                 <div class="flex flex-wrap items-center gap-1.5">
                                                     <span class="font-bold text-white text-xs sm:text-sm">${pr.movement}</span>
@@ -4695,11 +5306,16 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="flex items-center gap-2.5 shrink-0">
-                                            <span class="font-display text-lg sm:text-xl font-bold text-yellow-400">${scoreText}</span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <span class="font-display text-lg sm:text-xl font-bold text-yellow-400 mr-0.5">${scoreText}</span>
+                                            ${pr.videoUrl ? `<a href="${pr.videoUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Ver vídeo" class="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 transition-colors"><i data-lucide="play" class="w-4 h-4 fill-sky-400"></i></a>` : ''}
+                                            ${canManageThisAth ? `
+                                            <button onclick="openEditPrModal('${pr.id}')" title="Modificar registro" class="p-1.5 text-zinc-400 hover:text-yellow-400 rounded-lg transition-colors">
+                                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                                            </button>
                                             <button onclick="deletePersonalRecord('${pr.id}')" title="Eliminar registro" class="p-1.5 text-zinc-600 hover:text-red-400 rounded-lg transition-colors">
                                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                            </button>
+                                            </button>` : ''}
                                         </div>
                                     </div>
                                 `;
@@ -4730,7 +5346,10 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                     <div class="${isExpanded ? 'block' : 'hidden'} px-4 sm:px-5 pb-4 pt-1.5 border-t border-zinc-800/40 bg-zinc-950/30 space-y-2">
                                         <div class="flex items-center justify-between mb-1">
                                             <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Registros de ${ath.name}</span>
-                                            <button type="button" onclick="openAddPrModal('${ath.id}')" class="text-[11px] font-bold text-yellow-400 hover:underline">+ Añadir PR</button>
+                                            ${canManageThisAth
+                                                ? `<button type="button" onclick="openAddPrModal('${ath.id}')" class="text-[11px] font-bold text-yellow-400 hover:underline">+ Añadir PR</button>`
+                                                : `<button type="button" onclick="openAthleteLoginModal('${ath.id}')" class="text-[11px] font-semibold text-zinc-400 hover:text-emerald-400">🔒 Soy ${ath.name.split(' ')[0]}</button>`
+                                            }
                                         </div>
                                         ${recordsListHtml}
                                     </div>
@@ -4903,9 +5522,49 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             document.getElementById('modal-plani-block-detail').classList.add('hidden');
         }
 
+        function resolveDateForPlaniDay(dayId) {
+            const plan = appState.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN;
+            const dayObj = (plan.days || []).find(d => d.id === dayId);
+            const targetDowMap = {
+                day_mon: 1, lunes: 1,
+                day_tue: 2, martes: 2,
+                day_wed: 3, miercoles: 3, 'miércoles': 3,
+                day_thu: 4, jueves: 4,
+                day_fri: 5, viernes: 5,
+                day_sat: 6, sabado: 6, 'sábado': 6,
+                day_sun: 0, domingo: 0
+            };
+            let targetDow = targetDowMap[dayId];
+            if (targetDow === undefined && dayObj?.dayLabel) {
+                const lbl = dayObj.dayLabel.toLowerCase().trim();
+                for (const [k, v] of Object.entries(targetDowMap)) {
+                    if (lbl.includes(k)) { targetDow = v; break; }
+                }
+            }
+            if (targetDow === undefined) return getTodayLocalDateStr();
+
+            // Si en dateLabel viene día y mes (ej. "Martes, 1 Dic"), buscar coincidencia exacta en WODs existentes o calcular fecha de la semana actual
+            const now = new Date();
+            const currentDow = now.getDay(); // 0=Dom, 1=Lun ... 6=Sab
+            const mondayOffset = currentDow === 0 ? -6 : (1 - currentDow);
+            const targetOffset = targetDow === 0 ? 6 : (targetDow - 1);
+            const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset + targetOffset);
+            const y = candidate.getFullYear();
+            const m = String(candidate.getMonth() + 1).padStart(2, '0');
+            const d = String(candidate.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
         function selectPlaniDay(dayId) {
             uiState.activePlaniDayId = dayId;
+            uiState.timerSelectedDate = resolveDateForPlaniDay(dayId);
             renderPlaniView();
+            renderTimerSetupView();
+        }
+
+        function onTimerWodDateChange(dateStr) {
+            uiState.timerSelectedDate = dateStr || getTodayLocalDateStr();
+            renderTimerSetupView();
         }
 
         // Busca el mejor 1RM (en kg) de un atleta para un movimiento dado (usando alias)
@@ -5435,8 +6094,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 intBox.classList.remove('hidden');
                 if (seriesWrapper) seriesWrapper.classList.remove('hidden');
                 document.getElementById('timer-rounds-input').value = 5;
-                document.getElementById('timer-work-sec').value = 60;
-                document.getElementById('timer-rest-sec').value = 0;
+                setIntervalDurationSeconds('work', 60);
+                setIntervalDurationSeconds('rest', 0);
             } else if (mode === 'tabata') {
                 desc.textContent = 'Intervalos de alta intensidad trabajo / descanso';
                 capBox.classList.add('hidden');
@@ -5444,9 +6103,68 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 if (seriesWrapper) seriesWrapper.classList.add('hidden');
                 toggleTimerSeriesBox(false);
                 document.getElementById('timer-rounds-input').value = 8;
-                document.getElementById('timer-work-sec').value = 20;
-                document.getElementById('timer-rest-sec').value = 10;
+                setIntervalDurationSeconds('work', 20);
+                setIntervalDurationSeconds('rest', 10);
             }
+        }
+
+        function formatIntervalDurationSmart(secs) {
+            const total = Math.max(0, Math.round(Number(secs) || 0));
+            if (total < 60) return String(total);
+            if (total === 60) return '1 min';
+            const mins = Math.floor(total / 60);
+            const remSecs = total % 60;
+            return `${String(mins).padStart(2, '0')}:${String(remSecs).padStart(2, '0')}`;
+        }
+
+        function getIntervalDurationUnitLabel(baseTitle, secs) {
+            const total = Math.max(0, Math.round(Number(secs) || 0));
+            if (total < 60) return `${baseTitle} (seg)`;
+            if (total === 60) return `${baseTitle} (1 min)`;
+            return `${baseTitle} (mm:ss)`;
+        }
+
+        function setIntervalDurationSeconds(kind, rawSecs) {
+            const minVal = kind === 'work' ? 5 : 0;
+            const clamped = Math.max(minVal, Math.min(3600, Math.round(Number(rawSecs) || 0)));
+            const hiddenEl = document.getElementById(kind === 'work' ? 'timer-work-sec' : 'timer-rest-sec');
+            const displayEl = document.getElementById(kind === 'work' ? 'timer-work-display' : 'timer-rest-display');
+            const labelEl = document.getElementById(kind === 'work' ? 'timer-work-label' : 'timer-rest-label');
+            const baseTitle = kind === 'work'
+                ? (timerState.mode === 'tabata' ? 'Trabajo' : 'Cada')
+                : 'Descanso';
+
+            if (hiddenEl) hiddenEl.value = String(clamped);
+            if (displayEl) displayEl.value = formatIntervalDurationSmart(clamped);
+            if (labelEl) labelEl.textContent = getIntervalDurationUnitLabel(baseTitle, clamped);
+        }
+
+        function adjustIntervalRounds(delta) {
+            const inp = document.getElementById('timer-rounds-input');
+            if (!inp) return;
+            const curr = parseInt(inp.value, 10) || 1;
+            inp.value = Math.max(1, Math.min(60, curr + delta));
+        }
+
+        function adjustIntervalDuration(kind, delta) {
+            const hiddenEl = document.getElementById(kind === 'work' ? 'timer-work-sec' : 'timer-rest-sec');
+            const curr = parseInt(hiddenEl?.value, 10) || 0;
+            setIntervalDurationSeconds(kind, curr + delta);
+        }
+
+        function onIntervalDurationManualInput(kind, rawText) {
+            const clean = String(rawText || '').trim().toLowerCase();
+            let parsedSecs = 0;
+            if (clean === '1 min' || clean === '1m') {
+                parsedSecs = 60;
+            } else if (clean.includes(':')) {
+                const [mPart, sPart = '0'] = clean.split(':');
+                parsedSecs = ((parseInt(mPart, 10) || 0) * 60) + (parseInt(sPart, 10) || 0);
+            } else {
+                const digits = parseInt(clean.replace(/[^0-9]/g, ''), 10);
+                parsedSecs = isNaN(digits) ? (kind === 'work' ? 60 : 0) : digits;
+            }
+            setIntervalDurationSeconds(kind, parsedSecs);
         }
 
         function adjustTimerCap(delta) {
@@ -5461,17 +6179,35 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             if (inp) inp.value = mins;
         }
 
+        function getTodayLocalDateStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
         function renderTimerSetupView() {
             const wodSelect = document.getElementById('timer-linked-wod');
+            const dateInput = document.getElementById('timer-wod-date-filter');
+            const targetDate = uiState.timerSelectedDate || getTodayLocalDateStr();
+            if (dateInput && dateInput.value !== targetDate) {
+                dateInput.value = targetDate;
+            }
             if (wodSelect) {
                 const prev = wodSelect.value;
-                const sortedWods = [...appState.wods].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-                wodSelect.innerHTML = '<option value="">-- Entrenamiento libre (sin vincular) --</option>' +
-                    sortedWods.map(w => `<option value="${w.id}">${formatDateES(w.date)} • ${w.name}</option>`).join('');
-                if (prev && sortedWods.some(w => w.id === prev)) {
-                    wodSelect.value = prev;
-                } else if (sortedWods.length > 0) {
-                    wodSelect.value = sortedWods[0].id;
+                const dayWods = appState.wods.filter(w => w.date === targetDate);
+                const dateLabel = formatDateES(targetDate);
+                if (dayWods.length === 0) {
+                    wodSelect.innerHTML = `<option value="">-- Entrenamiento libre (sin WODs el ${dateLabel}) --</option>`;
+                } else {
+                    wodSelect.innerHTML = '<option value="">-- Entrenamiento libre (sin vincular) --</option>' +
+                        dayWods.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+                    if (prev && dayWods.some(w => w.id === prev)) {
+                        wodSelect.value = prev;
+                    } else if (dayWods.length === 1) {
+                        wodSelect.value = dayWods[0].id;
+                    }
                 }
             }
             renderTimerSplitsHistory();
@@ -6199,15 +6935,27 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             }
         }
 
+        function highlightSplitAdjustButton(activeDelta) {
+            document.querySelectorAll('.split-adj-btn').forEach(btn => {
+                const d = Number(btn.getAttribute('data-delta'));
+                if (activeDelta !== null && d === activeDelta) {
+                    btn.className = 'split-adj-btn px-2.5 py-1 rounded-lg bg-yellow-400 text-zinc-950 border border-yellow-400 text-xs font-mono font-extrabold shadow';
+                } else {
+                    btn.className = 'split-adj-btn px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-xs font-mono font-bold text-zinc-200';
+                }
+            });
+        }
+
         function adjustCapturedSplitSeconds(deltaSecs) {
             const splitObj = timerState.activeSplitToSave;
             if (!splitObj) return;
             if (splitObj.originalSeconds === undefined) {
                 splitObj.originalSeconds = splitObj.seconds || 0;
             }
-            const minAllowed = Math.max(0, splitObj.originalSeconds - 10);
-            const currentSecs = splitObj.seconds || 0;
-            const targetSecs = Math.max(minAllowed, Math.min(splitObj.originalSeconds, currentSecs + deltaSecs));
+            const clampedDelta = Math.max(-5, Math.min(0, Math.round(deltaSecs)));
+            splitObj.appliedDelta = clampedDelta;
+            const targetSecs = Math.max(0, splitObj.originalSeconds + clampedDelta);
+            highlightSplitAdjustButton(clampedDelta);
             updateSplitModalTimeUI(targetSecs);
         }
 
@@ -6215,6 +6963,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             const splitObj = timerState.activeSplitToSave;
             if (!splitObj) return;
             const orig = splitObj.originalSeconds !== undefined ? splitObj.originalSeconds : (splitObj.seconds || 0);
+            splitObj.appliedDelta = null;
+            highlightSplitAdjustButton(null);
             updateSplitModalTimeUI(orig);
         }
 
@@ -6222,19 +6972,25 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             if (splitObj.originalSeconds === undefined) {
                 splitObj.originalSeconds = splitObj.seconds || 0;
             }
+            highlightSplitAdjustButton(splitObj.appliedDelta ?? null);
             updateSplitModalTimeUI(splitObj.seconds || 0);
             document.getElementById('split-missing-reps').value = '';
 
-            // Rellenar WODs (preseleccionar el vinculado o el más reciente)
+            // Rellenar solo los WODs del día seleccionado (desde Plani, selector del Timer o hoy)
             const wodSelect = document.getElementById('split-wod-select');
             const linkedWodId = document.getElementById('timer-linked-wod')?.value || '';
-            const sortedWods = [...appState.wods].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-            wodSelect.innerHTML = '<option value="">Selecciona un WOD...</option>' +
-                sortedWods.map(w => `<option value="${w.id}">${formatDateES(w.date)} • ${w.name}</option>`).join('');
-            if (linkedWodId && sortedWods.some(w => w.id === linkedWodId)) {
-                wodSelect.value = linkedWodId;
-            } else if (sortedWods.length > 0) {
-                wodSelect.value = sortedWods[0].id;
+            const targetDate = uiState.timerSelectedDate || getTodayLocalDateStr();
+            const dayWods = appState.wods.filter(w => w.date === targetDate);
+            if (dayWods.length === 0) {
+                wodSelect.innerHTML = `<option value="">No hay WODs creados el ${formatDateES(targetDate)}</option>`;
+            } else {
+                wodSelect.innerHTML = `<option value="">Selecciona WOD (${formatDateES(targetDate)})...</option>` +
+                    dayWods.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+                if (linkedWodId && dayWods.some(w => w.id === linkedWodId)) {
+                    wodSelect.value = linkedWodId;
+                } else if (dayWods.length === 1) {
+                    wodSelect.value = dayWods[0].id;
+                }
             }
 
             // Rellenar Atletas (preseleccionar el de la plani si ya estaba elegido)
@@ -6255,15 +7011,22 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             const wod = appState.wods.find(w => w.id === wodId);
             const mrBox = document.getElementById('split-missing-reps-box');
             const timeInp = document.getElementById('split-edit-time');
+            const timeLbl = document.getElementById('split-edit-time-label');
             if (!mrBox || !timeInp) return;
 
             if (wod && wod.type !== 'time') {
                 mrBox.classList.add('hidden');
+                timeInp.readOnly = false;
+                timeInp.className = 'w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-yellow-400 text-center font-mono font-bold rounded-xl px-3 py-2 text-sm focus:outline-none';
+                if (timeLbl) timeLbl.textContent = wod.type === 'weight' ? 'Peso (kg)' : 'Reps / Rondas';
                 if (timerState.activeSplitToSave && timerState.activeSplitToSave.rounds > 0) {
                     timeInp.value = String(timerState.activeSplitToSave.rounds);
                 }
             } else {
                 mrBox.classList.remove('hidden');
+                timeInp.readOnly = true;
+                timeInp.className = 'w-full bg-zinc-950/70 border border-zinc-800 text-yellow-400 text-center font-mono font-bold rounded-xl px-3 py-2 text-sm cursor-not-allowed select-none focus:outline-none';
+                if (timeLbl) timeLbl.textContent = 'Tiempo (mm:ss)';
                 if (timerState.activeSplitToSave) {
                     timeInp.value = timerState.activeSplitToSave.timeStr;
                 }
@@ -6371,6 +7134,15 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         }
 
         // Exponer funciones al ámbito global (window) para los eventos onclick/onsubmit del HTML
+        window.handleAthleteAuthClick = handleAthleteAuthClick;
+        window.handleLoginFormAvatarSelect = handleLoginFormAvatarSelect;
+        window.openAthleteLoginModal = openAthleteLoginModal;
+        window.closeAthleteLoginModal = closeAthleteLoginModal;
+        window.onAthleteLoginSelectChange = onAthleteLoginSelectChange;
+        window.submitAthleteLogin = submitAthleteLogin;
+        window.changeCurrentAthletePin = changeCurrentAthletePin;
+        window.logoutAthlete = logoutAthlete;
+        window.resetAthletePinByCoach = resetAthletePinByCoach;
         window.handleCoachAuthClick = handleCoachAuthClick;
         window.closeCoachLoginModal = closeCoachLoginModal;
         window.submitCoachLogin = submitCoachLogin;
@@ -6416,7 +7188,11 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.openPrPhotoViewer = openPrPhotoViewer;
         window.closePrPhotoViewer = closePrPhotoViewer;
         window.handleExistingPrPhotoUpload = handleExistingPrPhotoUpload;
+        window.handleAthleteAvatarUpload = handleAthleteAvatarUpload;
+        window.removeAthleteAvatar = removeAthleteAvatar;
+        window.openAvatarViewer = openAvatarViewer;
         window.openAddPrModal = openAddPrModal;
+        window.openEditPrModal = openEditPrModal;
         window.closeAddPrModal = closeAddPrModal;
         window.togglePrValueInputs = togglePrValueInputs;
         window.submitNewPr = submitNewPr;
@@ -6439,9 +7215,13 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.setQuickSeriesRest = setQuickSeriesRest;
         window.toggleTimerVoice = toggleTimerVoice;
         window.setTimerMode = setTimerMode;
+        window.adjustIntervalRounds = adjustIntervalRounds;
+        window.adjustIntervalDuration = adjustIntervalDuration;
+        window.onIntervalDurationManualInput = onIntervalDurationManualInput;
         window.adjustTimerCap = adjustTimerCap;
         window.setQuickTimerCap = setQuickTimerCap;
         window.renderTimerSetupView = renderTimerSetupView;
+        window.onTimerWodDateChange = onTimerWodDateChange;
         window.launchFullScreenTimer = launchFullScreenTimer;
         window.handleFsClockTouch = handleFsClockTouch;
         window.toggleTimerPause = toggleTimerPause;
