@@ -1449,9 +1449,48 @@
             <!-- Gráfica SVG interactiva -->
             <div id="pr-evo-chart-box" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5"></div>
 
-            <!-- Historial cronológico detallado -->
-            <div class="space-y-1.5">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Historial de marcas</div>
+            <!-- Historial cronológico detallado + Añadir nueva marca al ejercicio -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Historial de marcas</div>
+                    <button type="button" id="pr-evo-add-record-btn" onclick="openAddRecordFromEvolutionModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-[11px] shadow-sm transition-all">
+                        <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                        <span>Añadir marca</span>
+                    </button>
+                </div>
+
+                <!-- Formulario rápido en línea para añadir marca sin salir de la gráfica -->
+                <form id="pr-evo-quick-add-form" onsubmit="submitQuickEvolutionRecord(event)" class="hidden bg-zinc-950 border border-yellow-500/40 rounded-2xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-yellow-400">Nueva marca para este ejercicio</span>
+                        <button type="button" onclick="toggleQuickEvolutionAddForm(false)" class="text-xs text-zinc-400 hover:text-white px-1.5">✕</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div id="pr-evo-quick-num-box">
+                            <label id="pr-evo-quick-num-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Peso (kg)</label>
+                            <input id="pr-evo-quick-num" type="number" step="any" min="0" placeholder="Ej. 132.5" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-500 text-white font-mono font-bold rounded-xl px-3 py-2 text-sm focus:outline-none">
+                        </div>
+                        <div id="pr-evo-quick-time-box" class="hidden">
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Tiempo (mm:ss)</label>
+                            <div class="flex items-center gap-1">
+                                <input id="pr-evo-quick-min" type="number" min="0" max="999" placeholder="mm" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-500 text-white text-center font-mono font-bold rounded-xl py-2 text-sm focus:outline-none">
+                                <span class="text-zinc-500 font-bold">:</span>
+                                <input id="pr-evo-quick-sec" type="number" min="0" max="59" placeholder="ss" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-500 text-white text-center font-mono font-bold rounded-xl py-2 text-sm focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Fecha</label>
+                            <input id="pr-evo-quick-date" type="date" required class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-2.5 py-2 text-xs font-semibold focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="pr-evo-quick-note" type="text" placeholder="Nota opcional (ej. Nuevo PR, RX...)" class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3 py-2 text-xs focus:outline-none">
+                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-xs shrink-0 transition-all">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+
                 <div id="pr-evo-history-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
             </div>
 
@@ -5728,13 +5767,15 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             showToast(existingPr ? `¡PR de ${athName} modificado en vivo!` : `¡Nuevo PR de ${athName} guardado en vivo!`);
         }
 
-        function deletePersonalRecord(prId) {
+        function deletePersonalRecord(prId, fromEvolutionModal = false) {
             const pr = (appState.personalRecords || []).find(p => p.id === prId);
             if (!pr) return;
             if (!canManageAthleteRecords(pr.athleteId)) {
                 showToast('Solo el propietario de este récord o el Coach pueden borrarlo', 'error');
                 return;
             }
+            const athId = pr.athleteId;
+            const movName = pr.movement;
             openConfirmModal(
                 'Eliminar Récord Personal',
                 `¿Quieres borrar este registro de "${pr.movement}"?`,
@@ -5743,6 +5784,14 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                     await saveState();
                     closeConfirmModal();
                     renderPrsView();
+                    if (fromEvolutionModal) {
+                        const remaining = getAthleteMovementHistory(athId, movName);
+                        if (remaining.length > 0) {
+                            openPrEvolutionModal(athId, encodeURIComponent(movName));
+                        } else {
+                            closePrEvolutionModal();
+                        }
+                    }
                     showToast('Récord eliminado', 'info');
                 }
             );
@@ -5776,11 +5825,133 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
         }
 
+        let activePrEvolutionContext = null;
+
+        function toggleQuickEvolutionAddForm(show) {
+            const formEl = document.getElementById('pr-evo-quick-add-form');
+            if (!formEl || !activePrEvolutionContext) return;
+            if (!show) {
+                formEl.classList.add('hidden');
+                return;
+            }
+            const { type } = activePrEvolutionContext;
+            const numBox = document.getElementById('pr-evo-quick-num-box');
+            const timeBox = document.getElementById('pr-evo-quick-time-box');
+            const numLbl = document.getElementById('pr-evo-quick-num-label');
+            const numInp = document.getElementById('pr-evo-quick-num');
+
+            if (type === 'time') {
+                numBox.classList.add('hidden');
+                timeBox.classList.remove('hidden');
+                document.getElementById('pr-evo-quick-min').value = '';
+                document.getElementById('pr-evo-quick-sec').value = '';
+            } else {
+                timeBox.classList.add('hidden');
+                numBox.classList.remove('hidden');
+                numLbl.textContent = type === 'weight' ? 'Peso (kg)' : 'Reps / Rondas';
+                numInp.placeholder = type === 'weight' ? 'Ej. 132.5' : 'Ej. 25';
+                numInp.value = '';
+            }
+            document.getElementById('pr-evo-quick-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('pr-evo-quick-note').value = '';
+            formEl.classList.remove('hidden');
+            lucide.createIcons();
+            if (type === 'time') {
+                document.getElementById('pr-evo-quick-min').focus();
+            } else {
+                numInp.focus();
+            }
+        }
+
+        function openAddRecordFromEvolutionModal() {
+            if (!activePrEvolutionContext) return;
+            const { athleteId, movement } = activePrEvolutionContext;
+            if (!uiState.isCoachAuthenticated && !uiState.authenticatedAthleteId) {
+                closePrEvolutionModal();
+                openAthleteLoginModal(athleteId, (loggedAthId) => {
+                    openPrEvolutionModal(loggedAthId, encodeURIComponent(movement));
+                    toggleQuickEvolutionAddForm(true);
+                });
+                return;
+            }
+            if (!canManageAthleteRecords(athleteId)) {
+                showToast('Solo el propietario de este perfil o el Coach pueden añadir marcas', 'error');
+                return;
+            }
+            const formEl = document.getElementById('pr-evo-quick-add-form');
+            const isCurrentlyHidden = formEl?.classList.contains('hidden');
+            toggleQuickEvolutionAddForm(isCurrentlyHidden);
+        }
+
+        async function submitQuickEvolutionRecord(event) {
+            event.preventDefault();
+            if (!activePrEvolutionContext) return;
+            const { athleteId, movement, type } = activePrEvolutionContext;
+            if (!canManageAthleteRecords(athleteId)) {
+                showToast('No tienes permiso para guardar registros en este perfil', 'error');
+                return;
+            }
+
+            const date = document.getElementById('pr-evo-quick-date').value;
+            const note = document.getElementById('pr-evo-quick-note').value.trim();
+            if (!date) return;
+
+            let value = null;
+            if (type === 'time') {
+                const mVal = document.getElementById('pr-evo-quick-min').value.trim();
+                const sVal = document.getElementById('pr-evo-quick-sec').value.trim();
+                if (mVal === '' && sVal === '') {
+                    showToast('Introduce un tiempo válido', 'error');
+                    return;
+                }
+                value = ((parseInt(mVal, 10) || 0) * 60) + (parseInt(sVal, 10) || 0);
+            } else {
+                const rawNum = document.getElementById('pr-evo-quick-num').value.trim();
+                if (rawNum === '' || isNaN(parseFloat(rawNum))) {
+                    showToast('Introduce una marca válida', 'error');
+                    return;
+                }
+                value = parseFloat(rawNum);
+            }
+
+            if (!Array.isArray(appState.personalRecords)) {
+                appState.personalRecords = [];
+            }
+
+            appState.personalRecords.push({
+                id: 'pr_' + Date.now(),
+                athleteId,
+                movement,
+                type,
+                value,
+                date,
+                note
+            });
+
+            toggleQuickEvolutionAddForm(false);
+            renderPrsView();
+            openPrEvolutionModal(athleteId, encodeURIComponent(movement));
+            await saveState();
+            showToast(`¡Nueva marca de ${movement} añadida y gráfica actualizada!`);
+        }
+
         function openPrEvolutionModal(athleteId, encodedMovement) {
             const movementName = decodeURIComponent(encodedMovement || '');
             const ath = appState.athletes.find(a => a.id === athleteId);
             const history = getAthleteMovementHistory(athleteId, movementName);
             if (history.length === 0) return;
+
+            const canonicalMovement = history[history.length - 1].movement || movementName;
+            const recordType = history[0].type || 'weight';
+            activePrEvolutionContext = { athleteId, movement: canonicalMovement, type: recordType };
+
+            const quickForm = document.getElementById('pr-evo-quick-add-form');
+            if (quickForm) quickForm.classList.add('hidden');
+            const addBtn = document.getElementById('pr-evo-add-record-btn');
+            if (addBtn) {
+                const canShowAdd = uiState.isCoachAuthenticated || !uiState.authenticatedAthleteId || uiState.authenticatedAthleteId === athleteId;
+                addBtn.classList.toggle('hidden', !canShowAdd);
+            }
 
             const isTime = history[0].type === 'time';
             const unitSuffix = history[0].type === 'weight' ? ' kg' : (history[0].type === 'reps' ? ' reps' : '');
@@ -5916,7 +6087,8 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 `;
             }
 
-            // Historial cronológico (del más reciente al más antiguo)
+            // Historial cronológico (del más reciente al más antiguo) con opciones de edición/borrado para el dueño o Coach
+            const canManageEvo = canManageAthleteRecords(athleteId);
             const reversed = [...history].reverse();
             document.getElementById('pr-evo-history-list').innerHTML = reversed.map((item, idx) => {
                 const prev = reversed[idx + 1];
@@ -5936,14 +6108,25 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 return `
                     <div class="bg-zinc-950 border ${isBest ? 'border-yellow-500/40' : 'border-zinc-800/80'} rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
                         <div class="min-w-0">
-                            <div class="font-semibold text-zinc-200 flex items-center gap-1.5">
+                            <div class="font-semibold text-zinc-200 flex items-center gap-1.5 flex-wrap">
                                 <span>${formatDateES(item.date)}</span>
                                 ${isBest ? '<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-yellow-500/20 text-yellow-400">★ PR</span>' : ''}
                                 ${stepBadge}
                             </div>
                             ${item.note ? `<div class="text-[11px] text-zinc-500 truncate">${item.note}</div>` : ''}
                         </div>
-                        <span class="font-display text-base font-bold ${isBest ? 'text-yellow-400' : 'text-white'} shrink-0">${formatScoreDisplay(item.value, item.type)}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="font-display text-base font-bold ${isBest ? 'text-yellow-400' : 'text-white'} mr-0.5">${formatScoreDisplay(item.value, item.type)}</span>
+                            ${item.photoUrl ? `<button type="button" onclick="openPrPhotoViewer('${item.id}')" title="Ver foto" class="p-1 text-yellow-400 hover:bg-zinc-800 rounded-md"><i data-lucide="image" class="w-3.5 h-3.5"></i></button>` : ''}
+                            ${item.videoUrl ? `<a href="${item.videoUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" title="Ver vídeo" class="p-1 text-sky-400 hover:bg-zinc-800 rounded-md"><i data-lucide="play" class="w-3.5 h-3.5 fill-sky-400"></i></a>` : ''}
+                            ${canManageEvo ? `
+                            <button type="button" onclick="closePrEvolutionModal(); openEditPrModal('${item.id}')" title="Editar esta marca" class="p-1 text-zinc-400 hover:text-yellow-400 hover:bg-zinc-800 rounded-md transition-colors">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="deletePersonalRecord('${item.id}', true)" title="Eliminar esta marca" class="p-1 text-zinc-500 hover:text-red-400 hover:bg-zinc-800 rounded-md transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>` : ''}
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -6012,30 +6195,57 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 }
             });
 
-            // Si se filtró por un ejercicio concreto, mostrar la tabla comparativa ordenada por mejor marca
+            // Agrupar registros por Atleta + Movimiento normalizado para mostrar solo 1 fila limpia (el mejor PR vigente)
+            const bestGroupMap = new Map();
+            filtered.forEach(pr => {
+                const movKey = normalizePrMovementKey(pr.movement);
+                const gKey = `${pr.athleteId}__${movKey}`;
+                if (!bestGroupMap.has(gKey)) {
+                    bestGroupMap.set(gKey, {
+                        bestPr: pr,
+                        allEntries: [pr]
+                    });
+                } else {
+                    const entry = bestGroupMap.get(gKey);
+                    entry.allEntries.push(pr);
+                    const isBetter = pr.type === 'time'
+                        ? (Number(pr.value) < Number(entry.bestPr.value))
+                        : (Number(pr.value) > Number(entry.bestPr.value));
+                    if (isBetter) {
+                        entry.bestPr = pr;
+                    }
+                }
+            });
+
+            const consolidatedGroups = Array.from(bestGroupMap.values());
+
+            // Si se filtró por un ejercicio concreto, mostrar tabla comparativa limpia (1 fila por atleta con su mejor PR)
             if (selectedMov !== 'all') {
-                filtered.sort((a, b) => a.type === 'time' ? (a.value - b.value) : (b.value - a.value));
+                consolidatedGroups.sort((a, b) => a.bestPr.type === 'time'
+                    ? (Number(a.bestPr.value) - Number(b.bestPr.value))
+                    : (Number(b.bestPr.value) - Number(a.bestPr.value))
+                );
                 container.innerHTML = `
                     <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm overflow-hidden">
                         <div class="px-4 sm:px-5 py-3 border-b border-zinc-800 flex items-center justify-between">
                             <span class="font-display text-base font-bold uppercase tracking-wide text-white">
                                 Tabla de Récords: ${selectedMov}
                             </span>
-                            <span class="text-xs text-zinc-400">${filtered.length} registro${filtered.length === 1 ? '' : 's'}</span>
+                            <span class="text-xs text-zinc-400">${consolidatedGroups.length} atleta${consolidatedGroups.length === 1 ? '' : 's'}</span>
                         </div>
                         <div class="divide-y divide-zinc-800/70">
-                            ${filtered.map((pr, idx) => {
+                            ${consolidatedGroups.map((grpItem, idx) => {
+                                const pr = grpItem.bestPr;
+                                const count = grpItem.allEntries.length;
                                 const ath = appState.athletes.find(a => a.id === pr.athleteId);
-                                const key = `${pr.athleteId}__${pr.movement.trim().toLowerCase()}`;
-                                const isBest = bestByAthAndMov[key]?.id === pr.id;
                                 const scoreText = formatScoreDisplay(pr.value, pr.type);
 
                                 return `
-                                    <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-800/20">
+                                    <div onclick="openPrEvolutionModal('${pr.athleteId}', '${encodeURIComponent(pr.movement)}')" class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-800/20 cursor-pointer">
                                         <div class="flex items-center gap-3 min-w-0">
                                             <span class="w-6 h-6 rounded-md ${idx === 0 ? 'bg-yellow-500 text-zinc-950 font-black' : 'bg-zinc-800 text-zinc-300 font-bold'} font-display text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
                                             ${ath?.avatarUrl
-                                                ? `<button type="button" onclick="openAvatarViewer('${ath.id}')" title="Ver avatar de ${ath.name}" class="m3-pressable shrink-0 rounded-full overflow-hidden border-2 border-yellow-400/60 shadow-sm hover:scale-105 transition-transform">
+                                                ? `<button type="button" onclick="event.stopPropagation(); openAvatarViewer('${ath.id}')" title="Ver avatar de ${ath.name}" class="m3-pressable shrink-0 rounded-full overflow-hidden border-2 border-yellow-400/60 shadow-sm hover:scale-105 transition-transform">
                                                        <img src="${ath.avatarUrl}" alt="Avatar ${ath.name}" class="w-10 h-10 sm:w-11 sm:h-11 object-cover">
                                                    </button>`
                                                 : `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-zinc-800/90 border border-zinc-700/80 text-yellow-400 font-display font-bold text-xs flex items-center justify-center shrink-0">${(ath ? ath.name : 'AT').substring(0, 2).toUpperCase()}</div>`
@@ -6044,17 +6254,14 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                                 <div class="flex flex-wrap items-center gap-2">
                                                     <span class="font-bold text-white text-sm sm:text-base">${ath ? ath.name : 'Atleta'}</span>
                                                     <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${ath ? ath.category : ''}</span>
-                                                    ${isBest ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">★ PR</span>' : ''}
+                                                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">★ PR</span>
+                                                    ${count > 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 inline-flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i>${count} marcas</span>` : ''}
                                                 </div>
                                                 <div class="text-xs text-zinc-300 font-medium flex flex-wrap items-center gap-1.5">
-                                                    <button type="button" onclick="openPrEvolutionModal('${pr.athleteId}', '${encodeURIComponent(pr.movement)}')" title="Ver gráfica de evolución" class="inline-flex items-center gap-1 hover:text-yellow-400 transition-colors text-left">
-                                                        <span>${pr.movement}</span>
-                                                        <i data-lucide="trending-up" class="w-3.5 h-3.5 text-yellow-400 shrink-0"></i>
-                                                    </button>
-                                                    ${pr.note ? `<span class="text-zinc-500 font-normal">• ${pr.note}</span>` : ''}
-                                                    ${pr.photoUrl ? `<button type="button" onclick="openPrPhotoViewer('${pr.id}')" title="Ver foto de este PR" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400 text-[10px] font-bold"><i data-lucide="image" class="w-3 h-3"></i>Foto</button>` : ''}
+                                                    <span>${pr.movement}${pr.note ? ` <span class="text-zinc-500 font-normal">• ${pr.note}</span>` : ''}</span>
+                                                    ${pr.photoUrl ? `<button type="button" onclick="event.stopPropagation(); openPrPhotoViewer('${pr.id}')" title="Ver foto de este PR" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400 text-[10px] font-bold"><i data-lucide="image" class="w-3 h-3"></i>Foto</button>` : ''}
                                                 </div>
-                                                <div class="text-[11px] text-zinc-500">${formatDateES(pr.date)}</div>
+                                                <div class="text-[11px] text-zinc-500">${formatDateES(pr.date)} • Toca para ver curva</div>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -6062,13 +6269,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                                 <span class="font-display text-xl sm:text-2xl font-bold text-yellow-400">${scoreText}</span>
                                             </div>
                                             ${pr.videoUrl ? `<a href="${pr.videoUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Ver vídeo" class="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 transition-colors"><i data-lucide="play" class="w-4 h-4 fill-sky-400"></i></a>` : ''}
-                                            ${canManageAthleteRecords(pr.athleteId) ? `
-                                            <button onclick="openEditPrModal('${pr.id}')" title="Modificar registro" class="p-1.5 text-zinc-400 hover:text-yellow-400 rounded-lg transition-colors">
-                                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                                            </button>
-                                            <button onclick="deletePersonalRecord('${pr.id}')" title="Eliminar registro" class="p-1.5 text-zinc-600 hover:text-red-400 rounded-lg transition-colors">
-                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                            </button>` : ''}
+                                            <i data-lucide="trending-up" class="w-4 h-4 text-yellow-400/80"></i>
                                         </div>
                                     </div>
                                 `;
@@ -6080,19 +6281,18 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 return;
             }
 
-            // Vista principal: Agrupada por Atleta (lista limpia; toca un atleta para desplegar sus registros)
+            // Vista principal: Agrupada por Atleta y luego 1 sola fila por Ejercicio (su mejor PR vigente)
             const groupsByAthlete = new Map();
-            filtered.forEach(pr => {
-                if (!groupsByAthlete.has(pr.athleteId)) {
-                    const ath = appState.athletes.find(a => a.id === pr.athleteId);
-                    groupsByAthlete.set(pr.athleteId, {
-                        athlete: ath || { id: pr.athleteId, name: 'Atleta', category: '' },
-                        records: [],
-                        latestPrWithPhoto: null
+            consolidatedGroups.forEach(grpItem => {
+                const athId = grpItem.bestPr.athleteId;
+                if (!groupsByAthlete.has(athId)) {
+                    const ath = appState.athletes.find(a => a.id === athId);
+                    groupsByAthlete.set(athId, {
+                        athlete: ath || { id: athId, name: 'Atleta', category: '' },
+                        movements: []
                     });
                 }
-                const grp = groupsByAthlete.get(pr.athleteId);
-                grp.records.push(pr);
+                groupsByAthlete.get(athId).movements.push(grpItem);
             });
 
             const sortedGroups = Array.from(groupsByAthlete.values()).sort((a, b) =>
@@ -6100,8 +6300,8 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             );
 
             sortedGroups.forEach(grp => {
-                // Ordenar registros de cada atleta: primero por fecha más reciente
-                grp.records.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                // Ordenar ejercicios de cada atleta por fecha más reciente de su mejor marca
+                grp.movements.sort((a, b) => (b.bestPr.date || '').localeCompare(a.bestPr.date || ''));
             });
 
             container.innerHTML = `
@@ -6110,7 +6310,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                         <span class="font-display text-base font-bold uppercase tracking-wide text-white">
                             Atletas con Récords (${sortedGroups.length})
                         </span>
-                        <span class="text-[11px] text-zinc-400">Toca un atleta para ver sus marcas</span>
+                        <span class="text-[11px] text-zinc-400">Toca un ejercicio para ver su curva</span>
                     </div>
                     <div class="divide-y divide-zinc-800/70">
                         ${sortedGroups.map(grp => {
@@ -6130,48 +6330,42 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                        </label>`
                                     : `<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-zinc-800/90 border border-zinc-700/80 text-yellow-400 font-display font-bold text-sm flex items-center justify-center shrink-0">${(ath.name || 'AT').substring(0, 2).toUpperCase()}</div>`);
 
-                            const recordsListHtml = grp.records.map(pr => {
-                                const key = `${pr.athleteId}__${pr.movement.trim().toLowerCase()}`;
-                                const isBest = bestByAthAndMov[key]?.id === pr.id;
+                            const recordsListHtml = grp.movements.map(grpItem => {
+                                const pr = grpItem.bestPr;
+                                const historyCount = grpItem.allEntries.length;
                                 const scoreText = formatScoreDisplay(pr.value, pr.type);
                                 const prPhotoThumb = pr.photoUrl
-                                    ? `<button type="button" onclick="openPrPhotoViewer('${pr.id}')" title="Ver foto de este PR" class="m3-pressable shrink-0 rounded-xl overflow-hidden border border-yellow-400/50 hover:scale-105 transition-transform">
+                                    ? `<button type="button" onclick="event.stopPropagation(); openPrPhotoViewer('${pr.id}')" title="Ver foto de este PR" class="m3-pressable shrink-0 rounded-xl overflow-hidden border border-yellow-400/50 hover:scale-105 transition-transform">
                                            <img src="${pr.photoUrl}" alt="Foto ${pr.movement}" class="w-9 h-9 object-cover">
                                        </button>`
                                     : (canManageThisAth
-                                        ? `<label title="Añadir foto a este récord" class="m3-pressable cursor-pointer w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-500 hover:text-yellow-400 flex items-center justify-center shrink-0 transition-colors">
+                                        ? `<label onclick="event.stopPropagation()" title="Añadir foto a este récord" class="m3-pressable cursor-pointer w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-500 hover:text-yellow-400 flex items-center justify-center shrink-0 transition-colors">
                                                <i data-lucide="image-plus" class="w-4 h-4"></i>
                                                <input type="file" accept="image/*" onchange="handleExistingPrPhotoUpload(event, '${pr.id}')" class="hidden">
                                            </label>`
                                         : '');
 
                                 return `
-                                    <div class="bg-[#0e0e11] border border-white/[0.06] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+                                    <div onclick="openPrEvolutionModal('${pr.athleteId}', '${encodeURIComponent(pr.movement)}')" class="bg-[#0e0e11] hover:bg-zinc-900/90 border border-white/[0.06] hover:border-yellow-500/30 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors">
                                         <div class="flex items-center gap-2.5 min-w-0">
                                             ${prPhotoThumb}
                                             <div class="min-w-0">
                                                 <div class="flex flex-wrap items-center gap-1.5">
-                                                    <button type="button" onclick="openPrEvolutionModal('${pr.athleteId}', '${encodeURIComponent(pr.movement)}')" title="Ver gráfica de evolución" class="font-bold text-white hover:text-yellow-400 text-xs sm:text-sm inline-flex items-center gap-1 transition-colors text-left">
-                                                        <span>${pr.movement}</span>
-                                                        <i data-lucide="trending-up" class="w-3.5 h-3.5 text-yellow-400 shrink-0"></i>
-                                                    </button>
-                                                    ${isBest ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">★ PR</span>' : ''}
+                                                    <span class="font-bold text-white text-xs sm:text-sm">${pr.movement}</span>
+                                                    <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">★ PR</span>
+                                                    ${historyCount > 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 inline-flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i>${historyCount} marcas</span>` : ''}
                                                 </div>
                                                 <div class="text-[11px] text-zinc-400 truncate">
-                                                    ${formatDateES(pr.date)}${pr.note ? ` • ${pr.note}` : ''}
+                                                    ${formatDateES(pr.date)}${pr.note ? ` • ${pr.note}` : ''} • Ver curva
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-1.5 shrink-0">
                                             <span class="font-display text-lg sm:text-xl font-bold text-yellow-400 mr-0.5">${scoreText}</span>
                                             ${pr.videoUrl ? `<a href="${pr.videoUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Ver vídeo" class="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 transition-colors"><i data-lucide="play" class="w-4 h-4 fill-sky-400"></i></a>` : ''}
-                                            ${canManageThisAth ? `
-                                            <button onclick="openEditPrModal('${pr.id}')" title="Modificar registro" class="p-1.5 text-zinc-400 hover:text-yellow-400 rounded-lg transition-colors">
-                                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                                            </button>
-                                            <button onclick="deletePersonalRecord('${pr.id}')" title="Eliminar registro" class="p-1.5 text-zinc-600 hover:text-red-400 rounded-lg transition-colors">
-                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                            </button>` : ''}
+                                            <span class="p-1.5 rounded-lg bg-yellow-400/10 text-yellow-400" title="Ver curva de progresión">
+                                                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                                            </span>
                                         </div>
                                     </div>
                                 `;
@@ -6188,22 +6382,22 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                                     ${ath.category ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${ath.category}</span>` : ''}
                                                 </div>
                                                 <div class="text-xs text-zinc-400 mt-0.5">
-                                                    ${grp.records.length} ${grp.records.length === 1 ? 'récord registrado' : 'récords registrados'}
+                                                    ${grp.movements.length} ${grp.movements.length === 1 ? 'ejercicio con PR' : 'ejercicios con PR'}
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="flex items-center gap-2.5 shrink-0">
                                             <span class="px-2.5 py-1 rounded-full bg-yellow-400/15 border border-yellow-400/30 text-yellow-300 font-display font-bold text-xs">
-                                                ${grp.records.length} PR${grp.records.length === 1 ? '' : 's'}
+                                                ${grp.movements.length} PR${grp.movements.length === 1 ? '' : 's'}
                                             </span>
                                             <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-yellow-400' : ''}"></i>
                                         </div>
                                     </div>
                                     <div class="${isExpanded ? 'block' : 'hidden'} px-4 sm:px-5 pb-4 pt-1.5 border-t border-zinc-800/40 bg-zinc-950/30 space-y-2">
                                         <div class="flex items-center justify-between mb-1">
-                                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Registros de ${ath.name}</span>
+                                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Mejores marcas de ${ath.name}</span>
                                             ${canManageThisAth
-                                                ? `<button type="button" onclick="openAddPrModal('${ath.id}')" class="text-[11px] font-bold text-yellow-400 hover:underline">+ Añadir PR</button>`
+                                                ? `<button type="button" onclick="openAddPrModal('${ath.id}')" class="text-[11px] font-bold text-yellow-400 hover:underline">+ Añadir marca</button>`
                                                 : `<button type="button" onclick="openAthleteLoginModal('${ath.id}')" class="text-[11px] font-semibold text-zinc-400 hover:text-emerald-400">🔒 Soy ${ath.name.split(' ')[0]}</button>`
                                             }
                                         </div>
@@ -9001,6 +9195,9 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.renderPrsView = renderPrsView;
         window.openPrEvolutionModal = openPrEvolutionModal;
         window.closePrEvolutionModal = closePrEvolutionModal;
+        window.openAddRecordFromEvolutionModal = openAddRecordFromEvolutionModal;
+        window.toggleQuickEvolutionAddForm = toggleQuickEvolutionAddForm;
+        window.submitQuickEvolutionRecord = submitQuickEvolutionRecord;
         window.setPrsSubTab = setPrsSubTab;
         window.openAddRunModal = openAddRunModal;
         window.openEditRunModal = openEditRunModal;
