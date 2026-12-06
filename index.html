@@ -501,28 +501,39 @@
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 pb-6">
         <!-- VISTA 1: RANKING -->
         <section id="view-ranking" class="space-y-5">
-            <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="grid grid-cols-2 bg-[#0e0e11] p-1 rounded-full border border-white/[0.08] w-full sm:w-auto">
-                    <button id="filter-type-month" onclick="setRankingFilterType('month')" class="m3-pressable px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/30 transition-all">
-                        ✓ Mensual
-                    </button>
-                    <button id="filter-type-day" onclick="setRankingFilterType('day')" class="m3-pressable px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition-all">
-                        Un Día
-                    </button>
+            <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="grid grid-cols-2 bg-[#0e0e11] p-1 rounded-full border border-white/[0.08] w-full sm:w-auto">
+                        <button id="filter-type-month" onclick="setRankingFilterType('month')" class="m3-pressable px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/30 transition-all">
+                            ✓ Mensual
+                        </button>
+                        <button id="filter-type-day" onclick="setRankingFilterType('day')" class="m3-pressable px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition-all">
+                            Un Día
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <div id="month-selector-container">
+                            <input id="ranking-month-input" type="month" onchange="renderRanking()" class="bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 min-w-[165px] focus:outline-none focus:border-yellow-500">
+                        </div>
+                        <div id="day-selector-container" class="hidden">
+                            <select id="ranking-day-select" onchange="renderRanking()" class="bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-yellow-500">
+                                <option value="">Cargando fechas...</option>
+                            </select>
+                        </div>
+                        <span id="ranking-info-badge" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] font-semibold text-zinc-400">
+                            Pts: Según Participantes
+                        </span>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <div id="month-selector-container">
-                        <input id="ranking-month-input" type="month" onchange="renderRanking()" class="bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 min-w-[165px] focus:outline-none focus:border-yellow-500">
-                    </div>
-                    <div id="day-selector-container" class="hidden">
-                        <select id="ranking-day-select" onchange="renderRanking()" class="bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-yellow-500">
-                            <option value="">Cargando fechas...</option>
-                        </select>
-                    </div>
-                    <span id="ranking-info-badge" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] font-semibold text-zinc-400">
-                        Pts: Según Participantes
-                    </span>
+                <!-- Filtro por Categoría (Todas / RX / Scaled / Master) -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pt-2.5 border-t border-zinc-800/80">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 mr-1 shrink-0">Categoría:</span>
+                    <button type="button" onclick="setRankingCategoryFilter('all')" id="rank-cat-all" class="rank-cat-btn m3-pressable px-3 py-1 rounded-full text-xs font-bold bg-yellow-400 text-zinc-950 shrink-0 transition-all">Todas</button>
+                    <button type="button" onclick="setRankingCategoryFilter('RX')" id="rank-cat-RX" class="rank-cat-btn m3-pressable px-3 py-1 rounded-full text-xs font-bold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 shrink-0 transition-all">RX</button>
+                    <button type="button" onclick="setRankingCategoryFilter('Scaled')" id="rank-cat-Scaled" class="rank-cat-btn m3-pressable px-3 py-1 rounded-full text-xs font-bold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 shrink-0 transition-all">Scaled</button>
+                    <button type="button" onclick="setRankingCategoryFilter('Master')" id="rank-cat-Master" class="rank-cat-btn m3-pressable px-3 py-1 rounded-full text-xs font-bold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 shrink-0 transition-all">Master</button>
                 </div>
             </div>
 
@@ -710,43 +721,108 @@
             </div>
         </section>
 
-        <!-- VISTA 4: RÉCORDS PERSONALES (PRs) - Abierta a todos los atletas -->
+        <!-- VISTA 4: RÉCORDS PERSONALES (PRs) + RUN / CARRERA -->
         <section id="view-prs" class="hidden space-y-5">
-            <!-- Cabecera y selector de atleta -->
-            <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 sm:p-5 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
-                            <i data-lucide="medal" class="w-5 h-5 text-yellow-400"></i>
-                            <span>Récords Personales (PRs)</span>
-                        </h2>
-                        <p class="text-xs text-zinc-400">Consulta las mejores marcas del box o registra tu propio récord personal.</p>
-                    </div>
-                    <button onclick="openAddPrModal()" class="flex items-center justify-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition-all shrink-0">
-                        <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
-                        <span>Registrar mi PR</span>
-                    </button>
-                </div>
-
-                <!-- Filtros: Por Atleta o Por Ejercicio/WOD -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-zinc-800/80">
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Filtrar por Atleta</label>
-                        <select id="pr-filter-athlete" onchange="renderPrsView()" class="w-full bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-500">
-                            <option value="all">Todos los atletas del box</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Filtrar por Movimiento / Benchmark</label>
-                        <select id="pr-filter-movement" onchange="renderPrsView()" class="w-full bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-500">
-                            <option value="all">Todos los ejercicios</option>
-                        </select>
-                    </div>
-                </div>
+            <!-- Selector de Subsección: Fuerza/Benchmarks vs Run/Carrera -->
+            <div class="grid grid-cols-2 bg-[#16161b] p-1.5 rounded-full border border-white/[0.08] shadow-sm">
+                <button type="button" id="prs-subtab-strength" onclick="setPrsSubTab('strength')" class="m3-pressable py-2 px-3 rounded-full text-xs sm:text-sm font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/30 transition-all flex items-center justify-center gap-1.5">
+                    <i data-lucide="medal" class="w-4 h-4"></i>
+                    <span>Fuerza / Benchmarks</span>
+                </button>
+                <button type="button" id="prs-subtab-run" onclick="setPrsSubTab('run')" class="m3-pressable py-2 px-3 rounded-full text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                    <i data-lucide="footprints" class="w-4 h-4"></i>
+                    <span>Run / Carrera</span>
+                </button>
             </div>
 
-            <!-- Listado de PRs -->
-            <div id="prs-content-container" class="space-y-4"></div>
+            <!-- SUBSECCIÓN A: FUERZA Y BENCHMARKS -->
+            <div id="prs-strength-panel" class="space-y-5">
+                <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+                                <i data-lucide="medal" class="w-5 h-5 text-yellow-400"></i>
+                                <span>Récords Personales (PRs)</span>
+                            </h2>
+                            <p class="text-xs text-zinc-400">Consulta las mejores marcas del box o registra tu propio récord personal.</p>
+                        </div>
+                        <button onclick="openAddPrModal()" class="flex items-center justify-center gap-1.5 bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition-all shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                            <span>Registrar mi PR</span>
+                        </button>
+                    </div>
+
+                    <!-- Filtros: Por Atleta o Por Ejercicio/WOD -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-zinc-800/80">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Filtrar por Atleta</label>
+                            <select id="pr-filter-athlete" onchange="renderPrsView()" class="w-full bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-500">
+                                <option value="all">Todos los atletas del box</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Filtrar por Movimiento / Benchmark</label>
+                            <select id="pr-filter-movement" onchange="renderPrsView()" class="w-full bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-500">
+                                <option value="all">Todos los ejercicios</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Listado de PRs -->
+                <div id="prs-content-container" class="space-y-4"></div>
+            </div>
+
+            <!-- SUBSECCIÓN B: RUN / CARRERA (Tiempos, Parciales, Ritmo min/km, Evolución y Comparador) -->
+            <div id="prs-run-panel" class="hidden space-y-5">
+                <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+                                <i data-lucide="footprints" class="w-5 h-5 text-emerald-400"></i>
+                                <span>Control &amp; Tests de Run</span>
+                            </h2>
+                            <p class="text-xs text-zinc-400">Registra tiempos, parciales por km, ritmo medio (min/km), evolución y compara atletas.</p>
+                        </div>
+                        <button type="button" onclick="openAddRunModal()" class="flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition-all shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                            <span>Registrar Carrera</span>
+                        </button>
+                    </div>
+
+                    <!-- Filtros Run -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-zinc-800/80">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Distancia</label>
+                            <select id="run-filter-distance" onchange="renderRunView()" class="w-full bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-400">
+                                <option value="all">Todas las distancias</option>
+                                <option value="400">400 m</option>
+                                <option value="800">800 m</option>
+                                <option value="1000">1K (1.000 m)</option>
+                                <option value="3000">3K (3.000 m)</option>
+                                <option value="5000">5K (5.000 m)</option>
+                                <option value="10000">10K (10.000 m)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Atleta</label>
+                            <select id="run-filter-athlete" onchange="renderRunView()" class="w-full bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-400">
+                                <option value="all">Todos los atletas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Vista</label>
+                            <select id="run-view-mode" onchange="renderRunView()" class="w-full bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-400">
+                                <option value="leaderboard">Ranking &amp; Sesiones</option>
+                                <option value="compare">Comparador Cara a Cara</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenedor dinámico de Run -->
+                <div id="run-content-container" class="space-y-4"></div>
+            </div>
         </section>
 
         <!-- VISTA 5: PLANIFICACIÓN SEMANAL + CALCULADORA AUTOMÁTICA DE % DE 1RM -->
@@ -1079,6 +1155,15 @@
                 </button>
             </div>
             <form onsubmit="createNewWod(event)" class="space-y-4">
+                <div class="bg-zinc-950/90 border border-yellow-500/30 rounded-xl p-3 space-y-1.5">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-yellow-400 flex items-center gap-1.5">
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                        <span>Importar bloque de la Plani semanal (opcional)</span>
+                    </label>
+                    <select id="wod-plani-preset-select" onchange="onSelectPlaniPresetForNewWod(this.value)" class="w-full bg-zinc-900 border border-zinc-700 focus:border-yellow-500 text-white rounded-lg px-3 py-2 text-xs font-semibold focus:outline-none">
+                        <option value="">-- Escribir manualmente o elegir bloque de Plani --</option>
+                    </select>
+                </div>
                 <div>
                     <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre del WOD</label>
                     <input id="wod-name" type="text" required placeholder="Ej. Cindy, Fran, Isabel..." class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
@@ -1399,9 +1484,19 @@
                 <p id="plani-modal-tips-text" class="text-xs sm:text-sm text-zinc-200 leading-relaxed"></p>
             </div>
 
-            <button type="button" onclick="closePlaniBlockDetailModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
-                Cerrar
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="plani-modal-publish-wod-btn" onclick="publishActivePlaniModalAsWod()" class="hidden flex-1 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="trophy" class="w-4 h-4"></i>
+                    <span>Publicar WOD</span>
+                </button>
+                <button type="button" id="plani-modal-timer-btn" onclick="launchActivePlaniModalInTimer()" class="flex-1 bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="timer" class="w-4 h-4"></i>
+                    <span>Abrir en Timer</span>
+                </button>
+                <button type="button" onclick="closePlaniBlockDetailModal()" class="px-4 bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
+                    Cerrar
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1428,6 +1523,159 @@
         </div>
     </div>
 
+
+    <!-- MODAL REGISTRAR / EDITAR SESIÓN DE RUN (CARRERA Y PARCIALES) -->
+    <div id="modal-add-run" class="hidden fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.08] rounded-[24px] shadow-2xl max-h-[92dvh] overflow-y-auto my-auto max-w-md w-full p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+                    <i data-lucide="footprints" class="w-5 h-5 text-emerald-400"></i>
+                    <span id="modal-run-title">Registrar Carrera (Run)</span>
+                </h3>
+                <button type="button" onclick="closeAddRunModal()" class="text-zinc-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitRunRecord(event)" class="space-y-3.5">
+                <input id="edit-run-id" type="hidden" value="">
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Atleta</label>
+                    <select id="run-athlete-select" required class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none">
+                        <option value="">Selecciona atleta...</option>
+                    </select>
+                </div>
+
+                <!-- Selección rápida de distancia estándar + campo exacto en metros -->
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Distancia</label>
+                    <div class="flex flex-wrap gap-1.5 mb-2">
+                        <button type="button" onclick="selectRunPresetDistance(400)" class="run-dist-chip px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300">400m</button>
+                        <button type="button" onclick="selectRunPresetDistance(800)" class="run-dist-chip px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300">800m</button>
+                        <button type="button" onclick="selectRunPresetDistance(1000)" class="run-dist-chip px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300">1K</button>
+                        <button type="button" onclick="selectRunPresetDistance(3000)" class="run-dist-chip px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300">3K</button>
+                        <button type="button" onclick="selectRunPresetDistance(5000)" class="run-dist-chip px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300">5K</button>
+                        <button type="button" onclick="selectRunPresetDistance(10000)" class="run-dist-chip px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300">10K</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="run-distance-meters" type="number" min="50" max="100000" step="1" required value="5000" oninput="onRunFormMetricsChange()" class="flex-1 bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white font-mono font-bold rounded-xl px-3.5 py-2 text-sm focus:outline-none">
+                        <span class="text-xs font-bold text-zinc-400">metros</span>
+                    </div>
+                </div>
+
+                <!-- Tiempo total + Vista previa automática del ritmo min/km -->
+                <div class="grid grid-cols-2 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Tiempo Total (mm : ss)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input id="run-time-min" type="number" min="0" max="999" required placeholder="21" oninput="onRunFormMetricsChange()" class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white text-center font-mono font-bold rounded-xl py-2 text-sm focus:outline-none">
+                            <span class="text-zinc-500 font-bold">:</span>
+                            <input id="run-time-sec" type="number" min="0" max="59" required placeholder="30" oninput="onRunFormMetricsChange()" class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white text-center font-mono font-bold rounded-xl py-2 text-sm focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="bg-zinc-950 border border-emerald-500/30 rounded-xl px-3 py-2 text-center">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Ritmo Medio</div>
+                        <div id="run-live-pace-badge" class="font-display text-lg font-bold text-emerald-400 leading-tight">--:-- /km</div>
+                    </div>
+                </div>
+
+                <!-- Fecha, Superficie y RPE -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Fecha</label>
+                        <input id="run-date-input" type="date" required class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white rounded-xl px-2.5 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Superficie</label>
+                        <select id="run-surface-select" class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white rounded-xl px-2 py-2 text-xs font-semibold focus:outline-none">
+                            <option value="Asfalto">Asfalto</option>
+                            <option value="Pista">Pista</option>
+                            <option value="Cinta / Runner">Cinta / Runner</option>
+                            <option value="Trail">Trail</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">RPE (1–10)</label>
+                        <select id="run-rpe-select" class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white rounded-xl px-2 py-2 text-xs font-semibold focus:outline-none">
+                            <option value="">Opcional</option>
+                            <option value="6">RPE 6 (Suave)</option>
+                            <option value="7">RPE 7 (Moderado)</option>
+                            <option value="7.5">RPE 7.5</option>
+                            <option value="8">RPE 8 (Umbral)</option>
+                            <option value="8.5">RPE 8.5</option>
+                            <option value="9">RPE 9 (Fuerte)</option>
+                            <option value="9.5">RPE 9.5</option>
+                            <option value="10">RPE 10 (Máximo)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Parciales por km / vuelta (opcional, desplegable o precargado desde Timer) -->
+                <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
+                            <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            <span>Parciales por km / vuelta (opcional)</span>
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="autoGenerateKmSplitsInputs()" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[10px] font-bold text-emerald-400">+ Por km</button>
+                            <button type="button" onclick="addSingleRunSplitRow()" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-[10px] font-bold text-zinc-300">+ Fila</button>
+                        </div>
+                    </div>
+                    <div id="run-splits-inputs-list" class="space-y-1.5 max-h-40 overflow-y-auto">
+                        <p class="text-[11px] text-zinc-500 italic">Sin parciales añadidos (puedes añadirlos por km o traerlos desde el Timer).</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Nota / Estrategia (opcional)</label>
+                    <input id="run-note-input" type="text" placeholder="Ej. Test Road to 10K, salida controlada..." class="w-full bg-zinc-950 border border-zinc-700 focus:border-emerald-400 text-white rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none">
+                </div>
+
+                <button id="modal-run-submit-btn" type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold py-2.5 rounded-xl text-sm transition-all">
+                    Guardar Sesión de Run
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CALCULADORA VISUAL DE DISCOS DE BARRA -->
+    <div id="modal-barbell-plates" onclick="closeBarbellPlatesModal()" class="hidden fixed inset-0 z-[75] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div onclick="event.stopPropagation()" class="bg-[#16161b] border border-white/[0.08] rounded-[26px] max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400 block">Calculadora de Discos</span>
+                    <h3 id="plates-modal-title" class="font-display text-xl font-bold uppercase tracking-wide text-white">Carga en Barra</h3>
+                </div>
+                <button type="button" onclick="closeBarbellPlatesModal()" class="p-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Selector de barra (20 kg Hombre vs 15 kg Mujer) y peso editable -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Peso Total (kg)</label>
+                    <input id="plates-target-kg" type="number" step="0.5" min="15" max="400" oninput="renderBarbellPlatesVisual()" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-yellow-400 font-mono font-bold text-center rounded-xl py-2 text-base focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Peso de Barra</label>
+                    <div class="grid grid-cols-2 gap-1 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+                        <button type="button" id="bar-btn-20" onclick="setBarbellWeight(20)" class="py-1.5 rounded-lg text-xs font-bold bg-yellow-500 text-zinc-950 transition-all">20 kg</button>
+                        <button type="button" id="bar-btn-15" onclick="setBarbellWeight(15)" class="py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all">15 kg</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Representación gráfica de la barra y discos por lado -->
+            <div id="plates-visual-container" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-4 space-y-3"></div>
+
+            <button type="button" onclick="closeBarbellPlatesModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
+                Cerrar
+            </button>
+        </div>
+    </div>
 
     <!-- PANTALLA COMPLETA DEL TEMPORIZADOR SMARTWOD (Vertical y Horizontal TV) -->
     <div id="fullscreen-timer-overlay" class="hidden fixed inset-0 z-50 bg-black text-white flex flex-col justify-between overflow-hidden select-none">
@@ -1458,14 +1706,15 @@
         <!-- Centro: Reloj gigante perfectamente centrado + Desplegable de tiempos de ronda (lado izquierdo en horizontal al abrirlo) -->
         <div id="fs-center-stage" class="flex-1 min-h-0 w-full flex flex-col items-center justify-center relative my-1">
             <!-- Panel desplegable de tiempos de cada ronda estilo SmartWOD -->
-            <div id="fs-workout-drawer" class="hidden w-full max-w-md mb-2 bg-zinc-900/95 border border-zinc-800 rounded-2xl p-3.5 text-left max-h-44 sm:max-h-52 overflow-y-auto z-20 shadow-2xl">
-                <div class="flex items-center justify-between pb-2 mb-2 border-b border-zinc-800">
-                    <div>
-                        <span id="fs-workout-title" class="font-display text-xs sm:text-sm font-bold uppercase text-yellow-400 block">FOR TIME</span>
-                        <span id="fs-timer-subtitle" class="text-[11px] text-zinc-400 font-medium">Límite de tiempo: 10 min</span>
+            <div id="fs-workout-drawer" class="hidden w-full max-w-md mb-2 bg-zinc-900/95 border border-zinc-800 rounded-2xl p-3.5 text-left max-h-52 sm:max-h-60 overflow-y-auto z-20 shadow-2xl space-y-2.5">
+                <div class="flex items-center justify-between pb-2 border-b border-zinc-800">
+                    <div class="min-w-0">
+                        <span id="fs-workout-title" class="font-display text-xs sm:text-sm font-bold uppercase text-yellow-400 block truncate">FOR TIME</span>
+                        <span id="fs-timer-subtitle" class="text-[11px] text-zinc-400 font-medium block truncate">Límite de tiempo: 10 min</span>
                     </div>
-                    <button type="button" onclick="toggleFsWorkoutDrawer()" class="text-xs text-zinc-400 hover:text-white px-2 py-1 rounded-lg bg-zinc-800">Ocultar</button>
+                    <button type="button" onclick="toggleFsWorkoutDrawer()" class="text-xs text-zinc-400 hover:text-white px-2 py-1 rounded-lg bg-zinc-800 shrink-0">Ocultar</button>
                 </div>
+                <div id="fs-active-wod-recipe" class="hidden bg-zinc-950/90 border border-yellow-500/25 rounded-xl p-2.5 text-xs text-zinc-200 leading-relaxed space-y-0.5"></div>
                 <div id="fs-round-splits-list" class="space-y-1.5 text-xs font-mono">
                     <p class="text-zinc-500 font-sans italic text-center py-2">Pulsa "+ Ronda" o "Parcial" durante el WOD para ver el tiempo de cada ronda y la media.</p>
                 </div>
@@ -1613,11 +1862,17 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2 pt-1">
-                    <button type="button" onclick="closeSaveSplitModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
-                        Solo guardar parcial
-                    </button>
-                    <button type="submit" class="flex-1 bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
+                <div class="flex flex-col gap-2 pt-1">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeSaveSplitModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+                            Solo parcial
+                        </button>
+                        <button type="button" onclick="openSaveTimerAsRunModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="footprints" class="w-3.5 h-3.5"></i>
+                            <span>Guardar como Run</span>
+                        </button>
+                    </div>
+                    <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
                         Subir al WOD
                     </button>
                 </div>
@@ -2121,6 +2376,7 @@
             athletes: [],
             wods: [],
             personalRecords: [],
+            runRecords: [],
             weeklyPlan: DEFAULT_COMPETITOR_WEEK_PLAN,
             lastWodUploadEvent: null,
             settings: {
@@ -2135,6 +2391,7 @@
             isCoachAuthenticated: false,
             activeTab: 'ranking', // 'ranking' | 'plani' | 'prs' | 'wods' | 'athletes'
             rankingFilterType: 'month', // 'month' | 'day'
+            rankingCategoryFilter: 'all', // 'all' | 'RX' | 'Scaled' | 'Master'
             selectedMonth: '', // YYYY-MM
             selectedDay: '', // YYYY-MM-DD
             activeWodId: null,
@@ -2143,8 +2400,10 @@
             authenticatedAthleteId: localStorage.getItem('box_auth_athlete_id') || '',
             pendingPostAuthAction: null,
             selectedPlaniAthleteId: localStorage.getItem('box_plani_athlete_id') || '',
+            prsSubTab: 'strength', // 'strength' | 'run'
             expandedAthleteIds: new Set(),
             expandedPrAthleteIds: new Set(),
+            expandedRunRecordIds: new Set(),
             scannedRows: [],
             isInitialLoadDone: false
         };
@@ -2179,6 +2438,7 @@
                 })) : [],
                 wods: Array.isArray(raw?.wods) ? raw.wods.map(w => ({ ...w, results: (w && typeof w.results === 'object' && w.results !== null) ? w.results : {} })) : [],
                 personalRecords: Array.isArray(raw?.personalRecords) ? raw.personalRecords : [],
+                runRecords: Array.isArray(raw?.runRecords) ? raw.runRecords : [],
                 weeklyPlan: validPlan,
                 lastWodUploadEvent: (raw?.lastWodUploadEvent && typeof raw.lastWodUploadEvent === 'object') ? raw.lastWodUploadEvent : null,
                 settings: {
@@ -2505,6 +2765,7 @@
                 set(ref(db, `${RTDB_PATH}/athletes`), stateObj.athletes),
                 set(ref(db, `${RTDB_PATH}/wods`), stateObj.wods),
                 set(ref(db, `${RTDB_PATH}/personalRecords`), stateObj.personalRecords || []),
+                set(ref(db, `${RTDB_PATH}/runRecords`), stateObj.runRecords || []),
                 set(ref(db, `${RTDB_PATH}/weeklyPlan`), stateObj.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN),
                 set(ref(db, `${RTDB_PATH}/lastWodUploadEvent`), stateObj.lastWodUploadEvent || null),
                 set(ref(db, `${RTDB_PATH}/settings`), stateObj.settings),
@@ -3243,6 +3504,7 @@
             renderPlaniView();
             renderTimerSetupView();
             renderPrsView();
+            renderRunView();
             if (uiState.activeWodId) {
                 const stillExists = appState.wods.some(w => w.id === uiState.activeWodId);
                 if (stillExists) {
@@ -3350,11 +3612,107 @@
             };
         }
 
-        function computeRankingData(filteredWods) {
+        function setRankingCategoryFilter(cat) {
+            uiState.rankingCategoryFilter = cat || 'all';
+            ['all', 'RX', 'Scaled', 'Master'].forEach(c => {
+                const btn = document.getElementById(`rank-cat-${c}`);
+                if (!btn) return;
+                btn.className = (c === uiState.rankingCategoryFilter)
+                    ? 'rank-cat-btn m3-pressable px-3 py-1 rounded-full text-xs font-bold bg-yellow-400 text-zinc-950 shrink-0 transition-all'
+                    : 'rank-cat-btn m3-pressable px-3 py-1 rounded-full text-xs font-bold bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800 shrink-0 transition-all';
+            });
+            renderRanking();
+        }
+
+        // Calcula insignias y logros automáticos por atleta a partir de sus marcas reales en Firebase
+        function computeAthleteBadges(athleteId, periodStats = null) {
+            const badges = [];
+            const athPrs = (appState.personalRecords || []).filter(p => p.athleteId === athleteId);
+            const athRuns = (appState.runRecords || []).filter(r => r.athleteId === athleteId);
+
+            // 1. Club 100 kg (levantamiento >= 100 kg)
+            const maxWeightPr = athPrs
+                .filter(p => p.type === 'weight' && Number(p.value) >= 100)
+                .sort((a, b) => Number(b.value) - Number(a.value))[0];
+            if (maxWeightPr) {
+                badges.push({
+                    id: 'club100',
+                    icon: '🏋️',
+                    short: '100kg+',
+                    title: `Club 100 kg (${maxWeightPr.movement}: ${maxWeightPr.value} kg)`,
+                    cls: 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                });
+            }
+
+            // 2. Sub-20' en 5K
+            const sub20Run = athRuns.find(r => Number(r.distanceMeters) === 5000 && Number(r.totalSeconds) > 0 && Number(r.totalSeconds) < 1200);
+            if (sub20Run) {
+                badges.push({
+                    id: 'sub20_5k',
+                    icon: '⚡',
+                    short: 'Sub-20 5K',
+                    title: `Sub-20' en 5K (${formatSecondsToMMSS(sub20Run.totalSeconds)})`,
+                    cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                });
+            }
+
+            // 3. Negative Split Master (segunda mitad más rápida que la primera en carrera)
+            const hasNegativeSplit = athRuns.some(r => analyzeRunSplitsStrategy(r.splits)?.isNegativeSplit);
+            if (hasNegativeSplit) {
+                badges.push({
+                    id: 'neg_split',
+                    icon: '📈',
+                    short: 'Neg. Split',
+                    title: 'Negative Split Master: cerró una carrera más rápido de lo que empezó',
+                    cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                });
+            }
+
+            // 4. Constancia (8+ WODs completados en el periodo)
+            if (periodStats && periodStats.wodsPlayed >= 8) {
+                badges.push({
+                    id: 'iron_consistency',
+                    icon: '🔥',
+                    short: `${periodStats.wodsPlayed} WODs`,
+                    title: `Constancia Iron: ${periodStats.wodsPlayed} WODs completados en este periodo`,
+                    cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                });
+            }
+
+            // 5. En Racha (3+ victorias en el periodo)
+            if (periodStats && periodStats.wins >= 3) {
+                badges.push({
+                    id: 'win_streak',
+                    icon: '👑',
+                    short: `${periodStats.wins}× Oro`,
+                    title: `Dominador: ${periodStats.wins} victorias en este periodo`,
+                    cls: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/35'
+                });
+            }
+
+            // 6. Muro de PRs (5+ récords personales registrados)
+            if (athPrs.length >= 5) {
+                badges.push({
+                    id: 'pr_collector',
+                    icon: '🎖️',
+                    short: `${athPrs.length} PRs`,
+                    title: `Coleccionista de PRs: ${athPrs.length} marcas personales registradas`,
+                    cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                });
+            }
+
+            return badges;
+        }
+
+        function computeRankingData(filteredWods, categoryFilter = 'all') {
             const calculatedWods = filteredWods.map(w => calculateWodScores(w));
 
+            const visibleAthletes = categoryFilter === 'all'
+                ? appState.athletes
+                : appState.athletes.filter(a => (a.category || '').toLowerCase() === categoryFilter.toLowerCase());
+
             const athleteStats = {};
-            appState.athletes.forEach(ath => {
+            visibleAthletes.forEach(ath => {
                 athleteStats[ath.id] = {
                     athlete: ath,
                     totalPoints: 0,
@@ -3469,7 +3827,8 @@
 
             filteredWods.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
-            const { leaderboard, calculatedWods } = computeRankingData(filteredWods);
+            const catFilter = uiState.rankingCategoryFilter || 'all';
+            const { leaderboard, calculatedWods } = computeRankingData(filteredWods, catFilter);
 
             const badge = document.getElementById('ranking-info-badge');
             if (badge) {
@@ -3560,7 +3919,7 @@
                                     <div>
                                         <div class="flex items-center gap-2">
                                             <span class="text-xs font-bold uppercase tracking-widest text-yellow-400">
-                                                ${uiState.rankingFilterType === 'month' ? 'Líder del Mes' : 'Ganador del Día'}
+                                                ${uiState.rankingFilterType === 'month' ? 'Líder del Mes' : 'Ganador del Día'}${catFilter !== 'all' ? ` • ${catFilter}` : ''}
                                             </span>
                                             <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-semibold">${leader.athlete.category}</span>
                                         </div>
@@ -3626,11 +3985,25 @@
             listEl.innerHTML = leaderboard.map((item, index) => {
                 const pos = index + 1;
                 const isExpanded = uiState.expandedAthleteIds.has(item.athlete.id);
+                const badges = computeAthleteBadges(item.athlete.id, item);
                 
                 let posBadge = `<span class="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-300 font-display font-bold text-sm flex items-center justify-center">${pos}</span>`;
                 if (pos === 1 && item.totalPoints > 0) posBadge = `<span class="w-7 h-7 rounded-lg bg-yellow-500 text-zinc-950 font-display font-bold text-sm flex items-center justify-center shadow">1</span>`;
                 if (pos === 2 && item.totalPoints > 0) posBadge = `<span class="w-7 h-7 rounded-lg bg-zinc-300 text-zinc-950 font-display font-bold text-sm flex items-center justify-center">2</span>`;
                 if (pos === 3 && item.totalPoints > 0) posBadge = `<span class="w-7 h-7 rounded-lg bg-amber-700 text-white font-display font-bold text-sm flex items-center justify-center">3</span>`;
+
+                const inlineBadgesHtml = badges.length > 0
+                    ? badges.slice(0, 3).map(bg => `<span title="${bg.title}" class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded border ${bg.cls}">${bg.icon} <span class="hidden sm:inline">${bg.short}</span></span>`).join('')
+                    : '';
+
+                const expandedBadgesHtml = badges.length > 0 ? `
+                    <div class="mb-3 pb-2.5 border-b border-zinc-800/60">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Insignias desbloqueadas</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${badges.map(bg => `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${bg.cls}">${bg.icon} ${bg.title}</span>`).join('')}
+                        </div>
+                    </div>
+                ` : '';
 
                 const breakdownHtml = item.breakdown.length === 0 
                     ? `<p class="text-xs text-zinc-500 italic">Sin resultados registrados en este periodo.</p>`
@@ -3659,9 +4032,10 @@
                             <div class="flex items-center gap-3 min-w-0">
                                 ${posBadge}
                                 <div class="min-w-0">
-                                    <div class="font-bold text-white text-sm sm:text-base truncate flex items-center gap-2">
-                                        <span>${item.athlete.name}</span>
+                                    <div class="font-bold text-white text-sm sm:text-base flex flex-wrap items-center gap-1.5">
+                                        <span class="truncate">${item.athlete.name}</span>
                                         <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${item.athlete.category}</span>
+                                        ${inlineBadgesHtml}
                                     </div>
                                     <div class="flex items-center gap-2.5 text-xs text-zinc-400 mt-0.5">
                                         <span class="flex items-center gap-1 ${item.wins > 0 ? 'text-yellow-400/90 font-medium' : ''}">
@@ -3681,7 +4055,8 @@
                                 <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-500 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-yellow-400' : ''}"></i>
                             </div>
                         </div>
-                        <div class="${isExpanded ? 'block' : 'hidden'} px-4 sm:px-5 pb-4 pt-1 border-t border-zinc-800/40 bg-zinc-950/30">
+                        <div class="${isExpanded ? 'block' : 'hidden'} px-4 sm:px-5 pb-4 pt-2 border-t border-zinc-800/40 bg-zinc-950/30">
+                            ${expandedBadgesHtml}
                             <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2">Desglose de puntos</div>
                             ${breakdownHtml}
                         </div>
@@ -3776,11 +4151,97 @@
             lucide.createIcons();
         }
 
-        function openNewWodModal() {
+        function inferScoreTypeFromPlaniBlock(block) {
+            const combined = `${block.title || ''}\n${block.subtitle || ''}\n${block.text || ''}`;
+            if (/\b(AMRAP|EMOM|max\s+reps|max\s+clean|max\s+shoulder|calor[ií]as|repeticiones)\b/i.test(combined) && !/\bfor\s+time\b/i.test(combined)) {
+                return 'reps';
+            }
+            if (/\b(1RM|RM|test\s+de\s+rm|heavy|max\s+weight|snatch\s+test|jerk\s+test|squat|deadlift|bench\s+press|clean\s*&\s*jerk)\b/i.test(combined) && !/\b(for\s+time|time\s+cap|amrap|emom|metcon)\b/i.test(combined)) {
+                return 'weight';
+            }
+            return 'time';
+        }
+
+        function inferDateFromPlaniDay(day) {
+            const monthsMap = {
+                ene: '01', feb: '02', mar: '03', abr: '04', may: '05', jun: '06',
+                jul: '07', ago: '08', sep: '09', oct: '10', nov: '11', dic: '12'
+            };
+            const txt = `${day.dateLabel || ''} ${day.dayLabel || ''}`.toLowerCase();
+            const match = txt.match(/(\d{1,2})\s*(?:de\s*)?(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)/i);
+            if (match) {
+                const d = String(parseInt(match[1], 10)).padStart(2, '0');
+                const m = monthsMap[match[2].slice(0, 3)];
+                const y = new Date().getFullYear();
+                if (m) return `${y}-${m}-${d}`;
+            }
+            const dayOrder = { day_mon: 1, day_tue: 2, day_wed: 3, day_thu: 4, day_fri: 5, day_sat: 6 };
+            const targetDow = dayOrder[day.id];
+            if (targetDow) {
+                const now = new Date();
+                const currDow = now.getDay() === 0 ? 7 : now.getDay();
+                const diff = targetDow - currDow;
+                const dObj = new Date(now);
+                dObj.setDate(now.getDate() + diff);
+                return dObj.toISOString().split('T')[0];
+            }
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function openNewWodModal(preselectRef = '') {
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('wod-date').value = today;
             document.getElementById('wod-name').value = '';
+
+            const presetSel = document.getElementById('wod-plani-preset-select');
+            if (presetSel) {
+                const plan = appState.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN;
+                const options = ['<option value="">-- Escribir manualmente o elegir bloque de Plani --</option>'];
+                (plan.days || []).forEach(day => {
+                    (day.blocks || []).forEach((blk, idx) => {
+                        const val = `${day.id}::${idx}`;
+                        options.push(`<option value="${val}" ${val === preselectRef ? 'selected' : ''}>${day.dayLabel} • ${blk.code || 'WOD'}: ${blk.title}</option>`);
+                    });
+                });
+                presetSel.innerHTML = options.join('');
+                if (preselectRef) {
+                    onSelectPlaniPresetForNewWod(preselectRef);
+                }
+            }
+
             document.getElementById('modal-new-wod').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function onSelectPlaniPresetForNewWod(refVal) {
+            if (!refVal || !refVal.includes('::')) return;
+            const [dayId, idxStr] = refVal.split('::');
+            const blockIdx = parseInt(idxStr, 10);
+            const plan = appState.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN;
+            const day = (plan.days || []).find(d => d.id === dayId);
+            const block = day?.blocks?.[blockIdx];
+            if (!day || !block) return;
+
+            const cleanTitle = (block.title || 'WOD').replace(/^Metcon$/i, `Metcon ${day.dayLabel}`);
+            document.getElementById('wod-name').value = cleanTitle;
+            document.getElementById('wod-date').value = inferDateFromPlaniDay(day);
+
+            const inferredType = inferScoreTypeFromPlaniBlock(block);
+            const typeRadio = document.querySelector(`input[name="wod-type"][value="${inferredType}"]`);
+            if (typeRadio) typeRadio.checked = true;
+        }
+
+        function publishPlaniBlockAsWod(dayId, blockIdx) {
+            if (!uiState.isCoachAuthenticated) return;
+            closePlaniBlockDetailModal();
+            switchTab('wods');
+            openNewWodModal(`${dayId}::${blockIdx}`);
+        }
+
+        function publishActivePlaniModalAsWod() {
+            if (activePlaniModalRef && activePlaniModalRef.dayId) {
+                publishPlaniBlockAsWod(activePlaniModalRef.dayId, activePlaniModalRef.blockIdx);
+            }
         }
 
         function closeNewWodModal() {
@@ -5362,6 +5823,912 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             lucide.createIcons();
         }
 
+
+        // --- MÓDULO RUN / CARRERA (TIEMPOS, PARCIALES, RITMO MIN/KM, EVOLUCIÓN Y COMPARADOR) ---
+        function formatRunDistanceLabel(meters) {
+            const m = Number(meters) || 0;
+            if (m === 1000) return '1K';
+            if (m === 3000) return '3K';
+            if (m === 5000) return '5K';
+            if (m === 10000) return '10K';
+            if (m >= 1000 && m % 1000 === 0) return `${m / 1000}K`;
+            return `${m} m`;
+        }
+
+        function formatRunPaceMinPerKm(totalSeconds, distanceMeters) {
+            const secs = Number(totalSeconds) || 0;
+            const dist = Number(distanceMeters) || 0;
+            if (secs <= 0 || dist <= 0) return '--:-- /km';
+            const secPerKm = secs / (dist / 1000);
+            const mins = Math.floor(secPerKm / 60);
+            const remSecs = Math.round(secPerKm % 60);
+            if (remSecs === 60) {
+                return `${String(mins + 1).padStart(2, '0')}:00 /km`;
+            }
+            return `${String(mins).padStart(2, '0')}:${String(remSecs).padStart(2, '0')} /km`;
+        }
+
+        function formatRunSpeedKmh(totalSeconds, distanceMeters) {
+            const secs = Number(totalSeconds) || 0;
+            const dist = Number(distanceMeters) || 0;
+            if (secs <= 0 || dist <= 0) return '';
+            const kmh = (dist / 1000) / (secs / 3600);
+            return `${kmh.toFixed(1)} km/h`;
+        }
+
+        function analyzeRunSplitsStrategy(splits) {
+            if (!Array.isArray(splits) || splits.length < 2) return null;
+            const valid = splits.filter(s => Number(s.seconds) > 0);
+            if (valid.length < 2) return null;
+
+            const half = Math.floor(valid.length / 2);
+            const firstHalf = valid.slice(0, half);
+            const secondHalf = valid.slice(valid.length - half);
+            const avgFirst = firstHalf.reduce((a, b) => a + Number(b.seconds), 0) / firstHalf.length;
+            const avgSecond = secondHalf.reduce((a, b) => a + Number(b.seconds), 0) / secondHalf.length;
+            const diffPerSplit = Math.round(avgSecond - avgFirst);
+
+            let fastestIdx = 0;
+            let slowestIdx = 0;
+            valid.forEach((s, idx) => {
+                if (Number(s.seconds) < Number(valid[fastestIdx].seconds)) fastestIdx = idx;
+                if (Number(s.seconds) > Number(valid[slowestIdx].seconds)) slowestIdx = idx;
+            });
+
+            return {
+                isNegativeSplit: diffPerSplit <= -2,
+                isPositiveSplit: diffPerSplit >= 4,
+                diffPerSplit,
+                fastestLabel: valid[fastestIdx].label || `Parcial ${fastestIdx + 1}`,
+                fastestSecs: Number(valid[fastestIdx].seconds),
+                slowestLabel: valid[slowestIdx].label || `Parcial ${slowestIdx + 1}`,
+                slowestSecs: Number(valid[slowestIdx].seconds)
+            };
+        }
+
+        function setPrsSubTab(subTab) {
+            uiState.prsSubTab = subTab === 'run' ? 'run' : 'strength';
+            const btnStr = document.getElementById('prs-subtab-strength');
+            const btnRun = document.getElementById('prs-subtab-run');
+            const panelStr = document.getElementById('prs-strength-panel');
+            const panelRun = document.getElementById('prs-run-panel');
+
+            if (uiState.prsSubTab === 'run') {
+                if (btnRun) btnRun.className = 'm3-pressable py-2 px-3 rounded-full text-xs sm:text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition-all flex items-center justify-center gap-1.5';
+                if (btnStr) btnStr.className = 'm3-pressable py-2 px-3 rounded-full text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
+                panelStr?.classList.add('hidden');
+                panelRun?.classList.remove('hidden');
+                renderRunView();
+            } else {
+                if (btnStr) btnStr.className = 'm3-pressable py-2 px-3 rounded-full text-xs sm:text-sm font-bold bg-yellow-400/20 text-yellow-300 border border-yellow-400/30 transition-all flex items-center justify-center gap-1.5';
+                if (btnRun) btnRun.className = 'm3-pressable py-2 px-3 rounded-full text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
+                panelRun?.classList.add('hidden');
+                panelStr?.classList.remove('hidden');
+                renderPrsView();
+            }
+            lucide.createIcons();
+        }
+
+        let pendingRunSplitsRows = [];
+
+        function renderRunSplitsInputsList() {
+            const listEl = document.getElementById('run-splits-inputs-list');
+            if (!listEl) return;
+            if (!pendingRunSplitsRows || pendingRunSplitsRows.length === 0) {
+                listEl.innerHTML = '<p class="text-[11px] text-zinc-500 italic">Sin parciales añadidos (puedes añadirlos por km o traerlos desde el Timer).</p>';
+                return;
+            }
+            listEl.innerHTML = pendingRunSplitsRows.map((row, idx) => {
+                const mins = row.seconds > 0 ? Math.floor(row.seconds / 60) : '';
+                const secs = row.seconds > 0 ? String(Math.round(row.seconds % 60)).padStart(2, '0') : '';
+                return `
+                    <div class="flex items-center gap-1.5 bg-zinc-900/90 border border-zinc-800 rounded-xl px-2.5 py-1.5">
+                        <input type="text" value="${(row.label || `KM ${idx + 1}`).replace(/"/g, '&quot;')}" oninput="updatePendingRunSplitLabel(${idx}, this.value)"
+                            class="w-20 bg-zinc-950 border border-zinc-700 rounded-lg px-2 py-1 text-xs font-bold text-emerald-300 focus:outline-none">
+                        <div class="flex items-center gap-1 flex-1 justify-center">
+                            <input type="number" min="0" max="99" placeholder="mm" value="${mins}" oninput="updatePendingRunSplitTime(${idx}, 'min', this.value)"
+                                class="w-12 bg-zinc-950 border border-zinc-700 rounded-lg py-1 text-center font-mono text-xs font-bold text-white focus:outline-none">
+                            <span class="text-zinc-500 font-bold text-xs">:</span>
+                            <input type="number" min="0" max="59" placeholder="ss" value="${secs}" oninput="updatePendingRunSplitTime(${idx}, 'sec', this.value)"
+                                class="w-12 bg-zinc-950 border border-zinc-700 rounded-lg py-1 text-center font-mono text-xs font-bold text-white focus:outline-none">
+                        </div>
+                        <button type="button" onclick="removePendingRunSplitRow(${idx})" class="p-1 text-zinc-500 hover:text-red-400">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function updatePendingRunSplitLabel(idx, val) {
+            if (pendingRunSplitsRows[idx]) pendingRunSplitsRows[idx].label = val;
+        }
+
+        function updatePendingRunSplitTime(idx, part, rawVal) {
+            const row = pendingRunSplitsRows[idx];
+            if (!row) return;
+            const currMins = Math.floor((row.seconds || 0) / 60);
+            const currSecs = Math.round((row.seconds || 0) % 60);
+            const num = parseInt(rawVal, 10) || 0;
+            row.seconds = part === 'min' ? (num * 60) + currSecs : (currMins * 60) + Math.min(59, num);
+        }
+
+        function addSingleRunSplitRow() {
+            const nextNum = pendingRunSplitsRows.length + 1;
+            pendingRunSplitsRows.push({ label: `KM ${nextNum}`, seconds: 0 });
+            renderRunSplitsInputsList();
+        }
+
+        function removePendingRunSplitRow(idx) {
+            pendingRunSplitsRows.splice(idx, 1);
+            renderRunSplitsInputsList();
+        }
+
+        function autoGenerateKmSplitsInputs() {
+            const dist = parseInt(document.getElementById('run-distance-meters')?.value, 10) || 5000;
+            const kmCount = Math.min(25, Math.max(1, Math.ceil(dist / 1000)));
+            const mVal = parseInt(document.getElementById('run-time-min')?.value, 10) || 0;
+            const sVal = parseInt(document.getElementById('run-time-sec')?.value, 10) || 0;
+            const totalSecs = (mVal * 60) + sVal;
+            const avgSplit = totalSecs > 0 ? Math.round(totalSecs / kmCount) : 0;
+
+            pendingRunSplitsRows = [];
+            for (let i = 1; i <= kmCount; i++) {
+                const isPartialLast = (i === kmCount && dist % 1000 !== 0);
+                const lbl = isPartialLast ? `${dist % 1000}m` : `KM ${i}`;
+                pendingRunSplitsRows.push({ label: lbl, seconds: avgSplit });
+            }
+            renderRunSplitsInputsList();
+        }
+
+        function selectRunPresetDistance(meters) {
+            const distInp = document.getElementById('run-distance-meters');
+            if (distInp) distInp.value = String(meters);
+            document.querySelectorAll('.run-dist-chip').forEach(btn => {
+                const isMatch = btn.textContent.trim().toLowerCase() === formatRunDistanceLabel(meters).toLowerCase().replace(' ', '');
+                btn.className = isMatch
+                    ? 'run-dist-chip px-2.5 py-1 rounded-lg bg-emerald-500 text-zinc-950 border border-emerald-400 text-xs font-extrabold'
+                    : 'run-dist-chip px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300';
+            });
+            onRunFormMetricsChange();
+        }
+
+        function onRunFormMetricsChange() {
+            const dist = parseInt(document.getElementById('run-distance-meters')?.value, 10) || 0;
+            const mVal = parseInt(document.getElementById('run-time-min')?.value, 10) || 0;
+            const sVal = parseInt(document.getElementById('run-time-sec')?.value, 10) || 0;
+            const totalSecs = (mVal * 60) + sVal;
+            const badge = document.getElementById('run-live-pace-badge');
+            if (badge) {
+                badge.textContent = formatRunPaceMinPerKm(totalSecs, dist);
+            }
+        }
+
+        function openAddRunModal(prefillData = null) {
+            if (!uiState.isCoachAuthenticated && !uiState.authenticatedAthleteId) {
+                openAthleteLoginModal('', () => openAddRunModal(prefillData));
+                return;
+            }
+            document.getElementById('edit-run-id').value = '';
+            document.getElementById('modal-run-title').textContent = 'Registrar Carrera (Run)';
+            document.getElementById('modal-run-submit-btn').textContent = 'Guardar Sesión de Run';
+
+            const sel = document.getElementById('run-athlete-select');
+            if (sel) {
+                if (!uiState.isCoachAuthenticated && uiState.authenticatedAthleteId) {
+                    const myAth = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
+                    sel.innerHTML = myAth ? `<option value="${myAth.id}" selected>${myAth.name} (${myAth.category})</option>` : '';
+                    sel.disabled = true;
+                } else {
+                    sel.disabled = false;
+                    sel.innerHTML = '<option value="">Selecciona atleta...</option>' +
+                        appState.athletes.map(a => `<option value="${a.id}">${a.name} (${a.category})</option>`).join('');
+                    if (prefillData?.athleteId) sel.value = prefillData.athleteId;
+                }
+            }
+
+            const defaultDist = prefillData?.distanceMeters || 5000;
+            selectRunPresetDistance(defaultDist);
+            document.getElementById('run-date-input').value = prefillData?.date || new Date().toISOString().split('T')[0];
+            document.getElementById('run-surface-select').value = prefillData?.surface || 'Asfalto';
+            document.getElementById('run-rpe-select').value = prefillData?.rpe || '';
+            document.getElementById('run-note-input').value = prefillData?.note || '';
+
+            if (prefillData?.totalSeconds > 0) {
+                document.getElementById('run-time-min').value = Math.floor(prefillData.totalSeconds / 60);
+                document.getElementById('run-time-sec').value = String(Math.round(prefillData.totalSeconds % 60)).padStart(2, '0');
+            } else {
+                document.getElementById('run-time-min').value = '';
+                document.getElementById('run-time-sec').value = '';
+            }
+
+            pendingRunSplitsRows = Array.isArray(prefillData?.splits) ? prefillData.splits.map(s => ({ ...s })) : [];
+            renderRunSplitsInputsList();
+            onRunFormMetricsChange();
+
+            document.getElementById('modal-add-run').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openEditRunModal(runId) {
+            const rec = (appState.runRecords || []).find(r => r.id === runId);
+            if (!rec) return;
+            if (!canManageAthleteRecords(rec.athleteId)) {
+                showToast('Solo el propietario de esta carrera o el Coach pueden editarla', 'error');
+                return;
+            }
+            openAddRunModal({
+                athleteId: rec.athleteId,
+                distanceMeters: rec.distanceMeters,
+                totalSeconds: rec.totalSeconds,
+                date: rec.date,
+                surface: rec.surface,
+                rpe: rec.rpe,
+                note: rec.note,
+                splits: rec.splits || []
+            });
+            document.getElementById('edit-run-id').value = rec.id;
+            document.getElementById('modal-run-title').textContent = 'Editar Sesión de Run';
+            document.getElementById('modal-run-submit-btn').textContent = 'Guardar Cambios';
+        }
+
+        function closeAddRunModal() {
+            document.getElementById('modal-add-run').classList.add('hidden');
+        }
+
+        function openSaveTimerAsRunModal() {
+            const splitObj = timerState.activeSplitToSave;
+            const selectedAthId = document.getElementById('split-athlete-select')?.value || uiState.authenticatedAthleteId || '';
+            const totalSecs = splitObj ? (splitObj.seconds || 0) : 0;
+            const capturedRounds = Array.isArray(splitObj?.roundSplitsSnapshot) ? splitObj.roundSplitsSnapshot : [];
+            const mappedSplits = capturedRounds.map((r, i) => ({
+                label: `KM ${i + 1}`,
+                seconds: Number(r.duration) || 0
+            }));
+            const inferredDist = mappedSplits.length >= 2 ? (mappedSplits.length * 1000) : 5000;
+
+            closeSaveSplitModal();
+            switchTab('prs');
+            setPrsSubTab('run');
+            openAddRunModal({
+                athleteId: selectedAthId,
+                distanceMeters: inferredDist,
+                totalSeconds: totalSecs,
+                splits: mappedSplits
+            });
+        }
+
+        async function submitRunRecord(event) {
+            event.preventDefault();
+            const athleteId = document.getElementById('run-athlete-select').value;
+            if (!canManageAthleteRecords(athleteId)) {
+                showToast('No tienes permiso para guardar registros en este perfil', 'error');
+                return;
+            }
+            const distanceMeters = parseInt(document.getElementById('run-distance-meters').value, 10) || 0;
+            const mVal = parseInt(document.getElementById('run-time-min').value, 10) || 0;
+            const sVal = parseInt(document.getElementById('run-time-sec').value, 10) || 0;
+            const totalSeconds = (mVal * 60) + sVal;
+            const date = document.getElementById('run-date-input').value;
+            const surface = document.getElementById('run-surface-select').value || 'Asfalto';
+            const rpe = document.getElementById('run-rpe-select').value || '';
+            const note = document.getElementById('run-note-input').value.trim();
+
+            if (!athleteId || distanceMeters < 50 || totalSeconds <= 0 || !date) {
+                showToast('Completa distancia y tiempo válidos', 'error');
+                return;
+            }
+
+            const cleanSplits = pendingRunSplitsRows
+                .filter(r => Number(r.seconds) > 0)
+                .map((r, idx) => ({
+                    label: (r.label || `KM ${idx + 1}`).trim(),
+                    seconds: Number(r.seconds)
+                }));
+
+            if (!Array.isArray(appState.runRecords)) appState.runRecords = [];
+            const editId = document.getElementById('edit-run-id').value;
+            const existing = editId ? appState.runRecords.find(r => r.id === editId) : null;
+
+            if (existing) {
+                existing.athleteId = athleteId;
+                existing.distanceMeters = distanceMeters;
+                existing.totalSeconds = totalSeconds;
+                existing.date = date;
+                existing.surface = surface;
+                existing.rpe = rpe;
+                existing.note = note;
+                existing.splits = cleanSplits;
+            } else {
+                appState.runRecords.push({
+                    id: 'run_' + Date.now(),
+                    athleteId,
+                    distanceMeters,
+                    totalSeconds,
+                    date,
+                    surface,
+                    rpe,
+                    note,
+                    splits: cleanSplits
+                });
+            }
+
+            closeAddRunModal();
+            renderRunView();
+            renderPlaniView();
+            await saveState();
+            const athName = appState.athletes.find(a => a.id === athleteId)?.name || 'Atleta';
+            showToast(existing ? `¡Carrera de ${athName} actualizada!` : `¡Carrera de ${athName} guardada (${formatRunPaceMinPerKm(totalSeconds, distanceMeters)})!`);
+        }
+
+        function deleteRunRecord(runId) {
+            const rec = (appState.runRecords || []).find(r => r.id === runId);
+            if (!rec) return;
+            if (!canManageAthleteRecords(rec.athleteId)) {
+                showToast('Solo el propietario o el Coach pueden borrar este registro', 'error');
+                return;
+            }
+            openConfirmModal(
+                'Eliminar Carrera',
+                `¿Quieres borrar este registro de ${formatRunDistanceLabel(rec.distanceMeters)} (${formatSecondsToMMSS(rec.totalSeconds)})?`,
+                async () => {
+                    appState.runRecords = (appState.runRecords || []).filter(r => r.id !== runId);
+                    await saveState();
+                    closeConfirmModal();
+                    renderRunView();
+                    renderPlaniView();
+                    showToast('Registro de carrera eliminado', 'info');
+                }
+            );
+        }
+
+        function toggleRunSplitsExpand(runId) {
+            if (uiState.expandedRunRecordIds.has(runId)) {
+                uiState.expandedRunRecordIds.delete(runId);
+            } else {
+                uiState.expandedRunRecordIds.add(runId);
+            }
+            renderRunView();
+        }
+
+        function renderRunView() {
+            const distFilterEl = document.getElementById('run-filter-distance');
+            const athFilterEl = document.getElementById('run-filter-athlete');
+            const modeEl = document.getElementById('run-view-mode');
+            const container = document.getElementById('run-content-container');
+            if (!distFilterEl || !athFilterEl || !modeEl || !container) return;
+
+            const prevAth = athFilterEl.value || 'all';
+            athFilterEl.innerHTML = '<option value="all">Todos los atletas</option>' +
+                appState.athletes.map(a => `<option value="${a.id}">${a.name} (${a.category})</option>`).join('');
+            if ([...athFilterEl.options].some(o => o.value === prevAth)) athFilterEl.value = prevAth;
+
+            const allRuns = (appState.runRecords || []).filter(r => appState.athletes.some(a => a.id === r.athleteId));
+            const selectedDist = distFilterEl.value;
+            const selectedAth = athFilterEl.value;
+            const viewMode = modeEl.value;
+
+            if (allRuns.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-zinc-900/70 border border-dashed border-zinc-800 rounded-2xl p-8 text-center space-y-2.5">
+                        <div class="w-11 h-11 rounded-full bg-zinc-800 text-emerald-400 mx-auto flex items-center justify-center">
+                            <i data-lucide="footprints" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-white text-sm">Aún no hay carreras registradas</h3>
+                        <p class="text-xs text-zinc-400 max-w-sm mx-auto">Pulsa en <strong>"Registrar Carrera"</strong> para guardar tus tests de 1K, 5K o 10K con parciales por kilómetro y calcular tu ritmo medio.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Calcular mejor marca por atleta y distancia para mostrar insignia de PR y evolución
+            const bestRunByAthAndDist = {};
+            const sortedChrono = [...allRuns].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            const prevRunById = {};
+            const lastSeenByAthAndDist = {};
+
+            sortedChrono.forEach(r => {
+                const key = `${r.athleteId}__${r.distanceMeters}`;
+                if (!bestRunByAthAndDist[key] || r.totalSeconds < bestRunByAthAndDist[key].totalSeconds) {
+                    bestRunByAthAndDist[key] = r;
+                }
+                if (lastSeenByAthAndDist[key]) {
+                    prevRunById[r.id] = lastSeenByAthAndDist[key];
+                }
+                lastSeenByAthAndDist[key] = r;
+            });
+
+            // MODO COMPARADOR CARA A CARA
+            if (viewMode === 'compare') {
+                const targetDist = selectedDist !== 'all' ? Number(selectedDist) : 5000;
+                if (selectedDist === 'all') distFilterEl.value = '5000';
+
+                const distRuns = allRuns.filter(r => Number(r.distanceMeters) === targetDist);
+                const bestPerAthlete = [];
+                appState.athletes.forEach(ath => {
+                    const athRuns = distRuns.filter(r => r.athleteId === ath.id).sort((a, b) => a.totalSeconds - b.totalSeconds);
+                    if (athRuns.length > 0) {
+                        bestPerAthlete.push({ athlete: ath, best: athRuns[0], attempts: athRuns.length });
+                    }
+                });
+                bestPerAthlete.sort((a, b) => a.best.totalSeconds - b.best.totalSeconds);
+
+                if (bestPerAthlete.length === 0) {
+                    container.innerHTML = `<div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] p-6 text-center text-xs text-zinc-400">No hay registros en ${formatRunDistanceLabel(targetDist)} para comparar. Prueba con otra distancia.</div>`;
+                    lucide.createIcons();
+                    return;
+                }
+
+                const leaderSecs = bestPerAthlete[0].best.totalSeconds;
+                const maxSplitsCount = Math.max(0, ...bestPerAthlete.map(x => (x.best.splits || []).length));
+
+                let splitsCompareTable = '';
+                if (maxSplitsCount > 0) {
+                    const rows = [];
+                    for (let i = 0; i < maxSplitsCount; i++) {
+                        const rowCells = bestPerAthlete.map(entry => {
+                            const sp = entry.best.splits?.[i];
+                            return sp ? `<td class="py-2 px-2.5 text-center font-mono text-xs font-bold text-white">${formatSecondsToMMSS(sp.seconds)}</td>`
+                                      : `<td class="py-2 px-2.5 text-center text-xs text-zinc-600">-</td>`;
+                        }).join('');
+                        rows.push(`<tr class="border-t border-zinc-800/70"><td class="py-2 px-3 text-xs font-bold text-emerald-400">KM ${i + 1}</td>${rowCells}</tr>`);
+                    }
+                    splitsCompareTable = `
+                        <div class="pt-3 border-t border-zinc-800/80 overflow-x-auto">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Comparativa de Parciales por Kilómetro</div>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-zinc-950 text-[11px] text-zinc-400">
+                                        <th class="py-2 px-3">Parcial</th>
+                                        ${bestPerAthlete.map(e => `<th class="py-2 px-2.5 text-center text-white font-bold">${e.athlete.name.split(' ')[0]}</th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody>${rows.join('')}</tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = `
+                    <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-white">
+                                Comparador ${formatRunDistanceLabel(targetDist)} (${bestPerAthlete.length} atletas)
+                            </h3>
+                            <span class="text-[11px] text-zinc-400">Mejor marca de cada atleta</span>
+                        </div>
+                        <div class="space-y-2.5">
+                            ${bestPerAthlete.map((entry, idx) => {
+                                const diff = entry.best.totalSeconds - leaderSecs;
+                                const diffBadge = idx === 0
+                                    ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">1º LÍDER</span>'
+                                    : `<span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono text-[10px] font-bold">+${formatSecondsToMMSS(diff)}</span>`;
+                                const pctBar = Math.max(25, Math.round((leaderSecs / entry.best.totalSeconds) * 100));
+                                return `
+                                    <div class="bg-[#0e0e11] border border-white/[0.06] rounded-2xl p-3 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="w-6 h-6 rounded-md ${idx === 0 ? 'bg-emerald-500 text-zinc-950 font-black' : 'bg-zinc-800 text-zinc-300 font-bold'} font-display text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+                                                <span class="font-bold text-white text-sm truncate">${entry.athlete.name}</span>
+                                                ${diffBadge}
+                                            </div>
+                                            <div class="text-right shrink-0">
+                                                <span class="font-display text-lg font-bold text-emerald-400">${formatSecondsToMMSS(entry.best.totalSeconds)}</span>
+                                                <span class="block text-[10px] font-mono text-zinc-400">${formatRunPaceMinPerKm(entry.best.totalSeconds, targetDist)}</span>
+                                            </div>
+                                        </div>
+                                        <div class="w-full h-1.5 rounded-full bg-zinc-900 overflow-hidden">
+                                            <div class="h-full rounded-full ${idx === 0 ? 'bg-emerald-400' : 'bg-yellow-400/70'}" style="width: ${pctBar}%"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${splitsCompareTable}
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // MODO RANKING Y SESIONES
+            let filtered = allRuns.filter(r => {
+                if (selectedDist !== 'all' && Number(r.distanceMeters) !== Number(selectedDist)) return false;
+                if (selectedAth !== 'all' && r.athleteId !== selectedAth) return false;
+                return true;
+            });
+
+            if (selectedDist !== 'all') {
+                filtered.sort((a, b) => a.totalSeconds - b.totalSeconds);
+            } else {
+                filtered.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] p-6 text-center text-xs text-zinc-400">No hay registros con los filtros actuales.</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm overflow-hidden">
+                    <div class="px-4 sm:px-5 py-3 border-b border-zinc-800 flex items-center justify-between">
+                        <span class="font-display text-base font-bold uppercase tracking-wide text-white">
+                            ${selectedDist !== 'all' ? `Ranking ${formatRunDistanceLabel(selectedDist)}` : 'Historial de Carreras'} (${filtered.length})
+                        </span>
+                        <span class="text-[11px] text-zinc-400">Toca para ver parciales</span>
+                    </div>
+                    <div class="divide-y divide-zinc-800/70">
+                        ${filtered.map((rec, idx) => {
+                            const ath = appState.athletes.find(a => a.id === rec.athleteId);
+                            const key = `${rec.athleteId}__${rec.distanceMeters}`;
+                            const isBest = bestRunByAthAndDist[key]?.id === rec.id;
+                            const prevRun = prevRunById[rec.id];
+                            const evolutionDiff = prevRun ? (rec.totalSeconds - prevRun.totalSeconds) : null;
+                            const paceStr = formatRunPaceMinPerKm(rec.totalSeconds, rec.distanceMeters);
+                            const speedStr = formatRunSpeedKmh(rec.totalSeconds, rec.distanceMeters);
+                            const strategy = analyzeRunSplitsStrategy(rec.splits);
+                            const hasSplits = Array.isArray(rec.splits) && rec.splits.length > 0;
+                            const isExpanded = uiState.expandedRunRecordIds.has(rec.id);
+                            const canManage = canManageAthleteRecords(rec.athleteId);
+
+                            let evolutionBadge = '';
+                            if (evolutionDiff !== null && evolutionDiff !== 0) {
+                                const improved = evolutionDiff < 0;
+                                const absSecs = Math.abs(evolutionDiff);
+                                evolutionBadge = improved
+                                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">▼ -${formatSecondsToMMSS(absSecs)} vs previo</span>`
+                                    : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">▲ +${formatSecondsToMMSS(absSecs)} vs previo</span>`;
+                            }
+
+                            let strategyBadge = '';
+                            if (strategy) {
+                                if (strategy.isNegativeSplit) {
+                                    strategyBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">⚡ Negative Split</span>`;
+                                } else if (strategy.isPositiveSplit) {
+                                    strategyBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">↗ Salida rápida (+${strategy.diffPerSplit}s/km)</span>`;
+                                }
+                            }
+
+                            const splitsDrawerHtml = hasSplits ? `
+                                <div class="${isExpanded ? 'block' : 'hidden'} px-4 sm:px-5 pb-4 pt-2 border-t border-zinc-800/40 bg-zinc-950/40 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+                                        <span>Desglose de parciales (${rec.splits.length})</span>
+                                        ${strategy ? `<span>Más rápido: <strong class="text-emerald-400">${strategy.fastestLabel} (${formatSecondsToMMSS(strategy.fastestSecs)})</strong> • Más lento: <strong class="text-zinc-300">${strategy.slowestLabel} (${formatSecondsToMMSS(strategy.slowestSecs)})</strong></span>` : ''}
+                                    </div>
+                                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                        ${rec.splits.map((sp, sIdx) => `
+                                            <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-xs">
+                                                <span class="text-zinc-400 font-semibold">${sp.label || `KM ${sIdx + 1}`}</span>
+                                                <span class="font-mono font-bold text-white">${formatSecondsToMMSS(sp.seconds)}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : '';
+
+                            return `
+                                <div class="transition-colors hover:bg-zinc-800/20">
+                                    <div onclick="${hasSplits ? `toggleRunSplitsExpand('${rec.id}')` : ''}" class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 ${hasSplits ? 'cursor-pointer' : ''}">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            ${selectedDist !== 'all'
+                                                ? `<span class="w-6 h-6 rounded-md ${idx === 0 ? 'bg-emerald-500 text-zinc-950 font-black' : 'bg-zinc-800 text-zinc-300 font-bold'} font-display text-xs flex items-center justify-center shrink-0">${idx + 1}</span>`
+                                                : `<div class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-display font-bold text-xs shrink-0">${formatRunDistanceLabel(rec.distanceMeters)}</div>`
+                                            }
+                                            <div class="min-w-0 space-y-0.5">
+                                                <div class="flex flex-wrap items-center gap-1.5">
+                                                    <span class="font-bold text-white text-sm sm:text-base">${ath ? ath.name : 'Atleta'}</span>
+                                                    ${isBest ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">★ PB</span>' : ''}
+                                                    ${strategyBadge}
+                                                    ${evolutionBadge}
+                                                </div>
+                                                <div class="text-[11px] text-zinc-400 flex flex-wrap items-center gap-1.5">
+                                                    <span>${formatDateES(rec.date)}</span>
+                                                    <span>•</span>
+                                                    <span>${rec.surface || 'Asfalto'}</span>
+                                                    ${rec.rpe ? `<span>• RPE ${rec.rpe}</span>` : ''}
+                                                    ${hasSplits ? `<span class="text-emerald-400 font-semibold">• ${rec.splits.length} parciales</span>` : ''}
+                                                </div>
+                                                ${rec.note ? `<div class="text-[11px] text-zinc-500 italic truncate">${rec.note}</div>` : ''}
+                                            </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            <div class="text-right mr-1">
+                                                <div class="font-display text-xl sm:text-2xl font-bold text-emerald-400 leading-none">${formatSecondsToMMSS(rec.totalSeconds)}</div>
+                                                <div class="text-[10px] font-mono font-bold text-zinc-300 mt-1">${paceStr} <span class="text-zinc-500">(${speedStr})</span></div>
+                                            </div>
+                                            ${canManage ? `
+                                            <button type="button" onclick="event.stopPropagation(); openEditRunModal('${rec.id}')" title="Editar carrera" class="p-1.5 text-zinc-400 hover:text-yellow-400 rounded-lg">
+                                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                                            </button>
+                                            <button type="button" onclick="event.stopPropagation(); deleteRunRecord('${rec.id}')" title="Eliminar carrera" class="p-1.5 text-zinc-600 hover:text-red-400 rounded-lg">
+                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                            </button>` : ''}
+                                            ${hasSplits ? `<i data-lucide="chevron-down" class="w-4 h-4 text-zinc-500 transition-transform ${isExpanded ? 'rotate-180 text-emerald-400' : ''}"></i>` : ''}
+                                        </div>
+                                    </div>
+                                    ${splitsDrawerHtml}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // Calcula ritmos objetivo de entrenamiento en Plani a partir del mejor test de 5K (o 1K/3K/10K) del atleta
+        function buildAthleteRunPaceZonesHtml(athleteId, block) {
+            const combinedText = `${block.title || ''} ${block.subtitle || ''} ${block.text || ''}`;
+            const isRunBlock = /(run|10k|5k|carrera|trote|easy run|progressive run)/i.test(combinedText);
+            if (!isRunBlock) return '';
+
+            if (!athleteId) {
+                return `
+                    <div class="mt-3 pt-3 border-t border-zinc-800/80 bg-zinc-950/90 border border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-emerald-400">🏃 Zonas de Ritmo Personalizadas (min/km)</span>
+                        <span class="text-[11px] text-amber-400/90">Selecciona tu nombre arriba para ver tus ritmos</span>
+                    </div>
+                `;
+            }
+
+            const ath = appState.athletes.find(a => a.id === athleteId);
+            const athRuns = (appState.runRecords || []).filter(r => r.athleteId === athleteId && Number(r.totalSeconds) > 0);
+            if (athRuns.length === 0) {
+                return `
+                    <div class="mt-3 pt-3 border-t border-zinc-800/80 bg-zinc-950/90 border border-emerald-500/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-emerald-300">🏃 Zonas de Ritmo: falta tu test de carrera</div>
+                            <div class="text-[11px] text-zinc-400">Registra un test de 5K o 1K para calcular tus ritmos objetivo RPE 7–10.</div>
+                        </div>
+                        <button type="button" onclick="switchTab('prs'); setPrsSubTab('run'); openAddRunModal({ athleteId: '${athleteId}' });" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs shrink-0">
+                            + Registrar test Run
+                        </button>
+                    </div>
+                `;
+            }
+
+            // Priorizar mejor 5K, luego 3K, 10K o 1K
+            const preferredDists = [5000, 3000, 10000, 1000];
+            let refRun = null;
+            for (const d of preferredDists) {
+                const matches = athRuns.filter(r => Number(r.distanceMeters) === d).sort((a, b) => a.totalSeconds - b.totalSeconds);
+                if (matches.length > 0) { refRun = matches[0]; break; }
+            }
+            if (!refRun) {
+                refRun = [...athRuns].sort((a, b) => (a.totalSeconds / a.distanceMeters) - (b.totalSeconds / b.distanceMeters))[0];
+            }
+
+            const baseSecPerKm = refRun.totalSeconds / (refRun.distanceMeters / 1000);
+            const fmtPace = (secKm) => formatRunPaceMinPerKm(secKm, 1000).replace(' /km', '');
+
+            const zones = [
+                { label: 'Rodaje Suave (RPE 6–7)', range: `${fmtPace(baseSecPerKm * 1.14)} – ${fmtPace(baseSecPerKm * 1.22)} /km`, color: 'text-sky-400' },
+                { label: 'Ritmo Controlado (RPE 7.5–8)', range: `${fmtPace(baseSecPerKm * 1.05)} – ${fmtPace(baseSecPerKm * 1.10)} /km`, color: 'text-emerald-400' },
+                { label: 'Umbral / Test 5K (RPE 8.5–9)', range: `${fmtPace(baseSecPerKm * 0.99)} – ${fmtPace(baseSecPerKm * 1.03)} /km`, color: 'text-yellow-400' },
+                { label: 'Series Cortas / Sprint (RPE 9.5–10)', range: `${fmtPace(baseSecPerKm * 0.90)} – ${fmtPace(baseSecPerKm * 0.96)} /km`, color: 'text-rose-400' }
+            ];
+
+            return `
+                <div class="mt-3 pt-3 border-t border-zinc-800/80">
+                    <div class="bg-zinc-950 border border-emerald-500/30 rounded-xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/80">
+                            <span class="text-xs sm:text-sm font-bold text-emerald-400">🏃 Ritmos Objetivo • ${ath ? ath.name : 'Atleta'}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 shrink-0">Base ${formatRunDistanceLabel(refRun.distanceMeters)}: ${fmtPace(baseSecPerKm)}/km</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            ${zones.map(z => `
+                                <div class="bg-zinc-900/90 border border-zinc-800/90 rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                                    <span class="text-zinc-300">${z.label}</span>
+                                    <span class="font-mono font-bold ${z.color} shrink-0">${z.range}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // --- CALCULADORA VISUAL DE DISCOS EN BARRA OLÍMPICA ---
+        let activeBarbellKg = 20;
+
+        function openBarbellPlatesModal(targetKg, movementName = '') {
+            const modal = document.getElementById('modal-barbell-plates');
+            const titleEl = document.getElementById('plates-modal-title');
+            const inpEl = document.getElementById('plates-target-kg');
+            if (!modal || !inpEl) return;
+
+            if (titleEl) {
+                titleEl.textContent = movementName ? `Discos • ${movementName}` : 'Carga en Barra';
+            }
+            inpEl.value = targetKg > 0 ? targetKg : 60;
+            setBarbellWeight(activeBarbellKg, false);
+            renderBarbellPlatesVisual();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeBarbellPlatesModal() {
+            document.getElementById('modal-barbell-plates')?.classList.add('hidden');
+        }
+
+        function setBarbellWeight(barKg, rerender = true) {
+            activeBarbellKg = barKg === 15 ? 15 : 20;
+            const b20 = document.getElementById('bar-btn-20');
+            const b15 = document.getElementById('bar-btn-15');
+            if (b20 && b15) {
+                b20.className = activeBarbellKg === 20
+                    ? 'py-1.5 rounded-lg text-xs font-bold bg-yellow-500 text-zinc-950 transition-all'
+                    : 'py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all';
+                b15.className = activeBarbellKg === 15
+                    ? 'py-1.5 rounded-lg text-xs font-bold bg-yellow-500 text-zinc-950 transition-all'
+                    : 'py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition-all';
+            }
+            if (rerender) renderBarbellPlatesVisual();
+        }
+
+        function renderBarbellPlatesVisual() {
+            const container = document.getElementById('plates-visual-container');
+            const targetKg = parseFloat(document.getElementById('plates-target-kg')?.value) || 0;
+            if (!container) return;
+
+            if (targetKg < activeBarbellKg) {
+                container.innerHTML = `<p class="text-xs text-amber-400 text-center py-3">El peso total (${targetKg} kg) es menor que el peso de la barra (${activeBarbellKg} kg).</p>`;
+                return;
+            }
+
+            const weightPerSide = Math.round(((targetKg - activeBarbellKg) / 2) * 100) / 100;
+            if (weightPerSide === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-3 space-y-1">
+                        <div class="font-display text-lg font-bold text-emerald-400">Solo barra vacía (${activeBarbellKg} kg)</div>
+                        <div class="text-xs text-zinc-400">0 kg por lado</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const availablePlates = [
+                { kg: 20, color: 'bg-blue-600 border-blue-400 text-white', h: 'h-24' },
+                { kg: 15, color: 'bg-yellow-400 border-yellow-200 text-zinc-950', h: 'h-20' },
+                { kg: 10, color: 'bg-emerald-600 border-emerald-400 text-white', h: 'h-16' },
+                { kg: 5, color: 'bg-zinc-100 border-white text-zinc-950', h: 'h-14' },
+                { kg: 2.5, color: 'bg-red-500 border-red-300 text-white', h: 'h-12' },
+                { kg: 2, color: 'bg-blue-500 border-blue-300 text-white', h: 'h-11' },
+                { kg: 1.5, color: 'bg-yellow-300 border-yellow-100 text-zinc-950', h: 'h-10' },
+                { kg: 1, color: 'bg-emerald-500 border-emerald-300 text-white', h: 'h-10' },
+                { kg: 0.5, color: 'bg-zinc-400 border-zinc-200 text-zinc-950', h: 'h-9' }
+            ];
+
+            let remaining = weightPerSide;
+            const chosenPlates = [];
+            for (const p of availablePlates) {
+                while (remaining + 0.001 >= p.kg) {
+                    chosenPlates.push(p);
+                    remaining = Math.round((remaining - p.kg) * 100) / 100;
+                }
+            }
+
+            // Agrupar conteo por disco
+            const summaryMap = new Map();
+            chosenPlates.forEach(p => {
+                summaryMap.set(p.kg, (summaryMap.get(p.kg) || 0) + 1);
+            });
+
+            const summaryBadges = Array.from(summaryMap.entries()).map(([kg, count]) =>
+                `<span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono font-bold text-white">${count} × <span class="text-yellow-400">${kg} kg</span></span>`
+            ).join('');
+
+            const visualPlatesHtml = chosenPlates.map(p =>
+                `<div class="w-4 sm:w-5 ${p.h} ${p.color} border rounded-sm flex items-center justify-center shadow-md shrink-0">
+                    <span class="text-[9px] font-black -rotate-90 whitespace-nowrap">${p.kg}</span>
+                </div>`
+            ).join('');
+
+            container.innerHTML = `
+                <div class="flex items-center justify-between text-xs border-b border-zinc-800 pb-2">
+                    <span class="text-zinc-400">Carga por cada lado:</span>
+                    <span class="font-mono font-extrabold text-emerald-400 text-sm">${weightPerSide} kg / lado</span>
+                </div>
+
+                <!-- Dibujo esquemático de manga de barra con discos -->
+                <div class="flex items-center justify-center py-3 overflow-x-auto">
+                    <div class="w-10 h-3 bg-zinc-500 rounded-l-sm shrink-0"></div>
+                    <div class="w-2.5 h-8 bg-zinc-400 rounded-sm shrink-0"></div>
+                    <div class="flex items-center gap-0.5 px-0.5">
+                        ${visualPlatesHtml}
+                    </div>
+                    <div class="w-6 h-4 bg-zinc-500 rounded-r-sm shrink-0"></div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-1.5 pt-1">
+                    ${summaryBadges}
+                </div>
+                ${remaining > 0 ? `<div class="text-[11px] text-amber-400 text-center">Resto no divisible con discos estándar: ${remaining} kg/lado</div>` : ''}
+            `;
+        }
+
+        // --- CONEXIÓN DIRECTA DE PLANI AL TIMER ---
+        function parsePlaniBlockToTimerConfig(block) {
+            const combined = `${block.title || ''}
+${block.subtitle || ''}
+${block.text || ''}`;
+
+            // 1. Detectar EMOM o "Every X minutes for Y minutes"
+            const everyMinMatch = combined.match(/every\s+(\d+)\s*min(?:ute)?s?\s+for\s+(\d+)\s*min/i);
+            if (everyMinMatch) {
+                const intervalMins = Math.max(1, parseInt(everyMinMatch[1], 10));
+                const totalMins = Math.max(intervalMins, parseInt(everyMinMatch[2], 10));
+                const rounds = Math.max(1, Math.round(totalMins / intervalMins));
+                return { mode: 'emom', rounds, workSec: intervalMins * 60, restSec: 0 };
+            }
+
+            const emomMatch = combined.match(/EMOM\s*(\d+)\s*['’m]?/i);
+            if (emomMatch) {
+                const mins = Math.max(1, parseInt(emomMatch[1], 10));
+                return { mode: 'emom', rounds: mins, workSec: 60, restSec: 0 };
+            }
+
+            // 2. Detectar TABATA
+            if (/tabata/i.test(combined)) {
+                return { mode: 'tabata', rounds: 8, workSec: 20, restSec: 10 };
+            }
+
+            // 3. Detectar AMRAP X min
+            const amrapMatch = combined.match(/AMRAP\s*(\d+)\s*['’m]?/i);
+            if (amrapMatch) {
+                const capMins = Math.max(1, parseInt(amrapMatch[1], 10));
+                return { mode: 'amrap', capMinutes: capMins };
+            }
+
+            // 4. Detectar Time Cap: X minutes (FOR TIME)
+            const capMatch = combined.match(/time\s*cap\s*:?\s*(\d+)\s*min/i);
+            const capMinutes = capMatch ? Math.max(1, parseInt(capMatch[1], 10)) : 15;
+            return { mode: 'fortime', capMinutes };
+        }
+
+        function launchPlaniBlockInTimer(dayId, blockIdx) {
+            const plan = appState.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN;
+            const day = (plan.days || []).find(d => d.id === dayId);
+            const block = day?.blocks?.[blockIdx];
+            if (!day || !block) return;
+
+            const cfg = parsePlaniBlockToTimerConfig(block);
+            timerState.linkedPlaniBlock = {
+                dayLabel: day.dayLabel || '',
+                code: block.code || 'WOD',
+                title: block.title || '',
+                subtitle: block.subtitle || '',
+                text: block.text || ''
+            };
+
+            closePlaniBlockDetailModal();
+            switchTab('timer');
+            setTimerMode(cfg.mode);
+
+            if (cfg.mode === 'fortime' || cfg.mode === 'amrap') {
+                const capInp = document.getElementById('timer-cap-minutes');
+                if (capInp) capInp.value = String(cfg.capMinutes || 15);
+            } else if (cfg.mode === 'emom' || cfg.mode === 'tabata') {
+                const rndInp = document.getElementById('timer-rounds-input');
+                if (rndInp) rndInp.value = String(cfg.rounds || 8);
+                setIntervalDurationSeconds('work', cfg.workSec || 60);
+                setIntervalDurationSeconds('rest', cfg.restSec || 0);
+            }
+
+            launchFullScreenTimer();
+        }
+
+        function launchActivePlaniModalInTimer() {
+            if (activePlaniModalRef && activePlaniModalRef.dayId) {
+                launchPlaniBlockInTimer(activePlaniModalRef.dayId, activePlaniModalRef.blockIdx);
+            }
+        }
+
         // --- PWA: MANIFIESTO DINÁMICO E INSTALACIÓN EN MÓVIL ---
         let deferredInstallPrompt = null;
 
@@ -5464,11 +6831,16 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 .join('');
         }
 
+        let activePlaniModalRef = { dayId: '', blockIdx: 0 };
+
         function openPlaniBlockDetailModal(dayId, blockIdx) {
             const plan = appState.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN;
             const day = (plan.days || []).find(d => d.id === dayId);
             const block = day?.blocks?.[blockIdx];
             if (!day || !block) return;
+            activePlaniModalRef = { dayId, blockIdx };
+            const pubWodBtn = document.getElementById('plani-modal-publish-wod-btn');
+            if (pubWodBtn) pubWodBtn.classList.toggle('hidden', !uiState.isCoachAuthenticated);
 
             document.getElementById('plani-modal-code').textContent = block.code || 'WOD';
             document.getElementById('plani-modal-day').textContent = day.dateLabel || day.dayLabel || '';
@@ -5736,10 +7108,11 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                                                 <span class="text-zinc-300">
                                                                     ${s.label ? `${s.label} <span class="text-zinc-500">@</span> ` : ''}<strong class="text-white font-semibold">${pctDisplay}</strong>
                                                                 </span>
-                                                                <span class="font-mono font-bold text-emerald-400 shrink-0 flex items-center gap-1.5">
-                                                                    <span class="text-zinc-500 text-xs">→</span>
+                                                                <button type="button" onclick="openBarbellPlatesModal(${parseFloat(kgMin) || 0}, '${(lift.movement || '').replace(/'/g, "\'")}')" title="Ver discos en barra" class="m3-pressable px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 font-mono font-bold text-emerald-400 shrink-0 flex items-center gap-1.5">
+                                                                    <span class="text-zinc-400 text-[11px]">→</span>
                                                                     <span>${kgDisplay}</span>
-                                                                </span>
+                                                                    <i data-lucide="disc" class="w-3.5 h-3.5 text-emerald-300"></i>
+                                                                </button>
                                                             </div>
                                                         `;
                                                     }).join('')}
@@ -5766,16 +7139,28 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                 </div>
                                 ${block.subtitle ? `<p class="text-xs font-semibold text-amber-400/90 mt-0.5">${block.subtitle}</p>` : ''}
                             </div>
-                            <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 group-hover:border-yellow-500/40 text-[11px] font-bold text-zinc-300 group-hover:text-yellow-400 transition-colors">
-                                <i data-lucide="sliders-horizontal" class="w-3 h-3 text-yellow-400"></i>
-                                <span>${hasExtraInfo ? 'Escalados y Tips' : 'Ver detalle'}</span>
-                            </span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${uiState.isCoachAuthenticated ? `
+                                <button type="button" onclick="event.stopPropagation(); publishPlaniBlockAsWod('${activeDay.id}', ${blockIdx})" title="Crear WOD puntuable en el Ranking con este bloque" class="m3-pressable inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[11px] font-bold text-emerald-300 transition-colors">
+                                    <i data-lucide="trophy" class="w-3 h-3 text-emerald-400"></i>
+                                    <span>Puntuar</span>
+                                </button>` : ''}
+                                <button type="button" onclick="event.stopPropagation(); launchPlaniBlockInTimer('${activeDay.id}', ${blockIdx})" title="Configurar y abrir este bloque en el Timer" class="m3-pressable inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-yellow-400/15 hover:bg-yellow-400/25 border border-yellow-400/35 text-[11px] font-bold text-yellow-300 transition-colors">
+                                    <i data-lucide="timer" class="w-3 h-3 text-yellow-400"></i>
+                                    <span>Timer</span>
+                                </button>
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 group-hover:border-yellow-500/40 text-[11px] font-bold text-zinc-300 group-hover:text-yellow-400 transition-colors">
+                                    <i data-lucide="sliders-horizontal" class="w-3 h-3 text-yellow-400"></i>
+                                    <span class="hidden sm:inline">${hasExtraInfo ? 'Escalados y Tips' : 'Detalle'}</span>
+                                </span>
+                            </div>
                         </div>
                         <div class="text-xs sm:text-sm text-zinc-300 leading-relaxed pt-1">
                             ${formattedText}
                         </div>
                         <div onclick="event.stopPropagation()">
                             ${liftsHtml}
+                            ${buildAthleteRunPaceZonesHtml(selectedAthId, block)}
                         </div>
                     </div>
                 `;
@@ -6346,8 +7731,20 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
 
             const modeNames = { fortime: 'FOR TIME', amrap: 'AMRAP', emom: 'EMOM', tabata: 'TABATA' };
             const modeLabel = modeNames[mode] || 'FOR TIME';
-            document.getElementById('fs-timer-mode-badge').textContent = modeLabel;
-            document.getElementById('fs-workout-title').textContent = modeLabel;
+            const linkedBlock = timerState.linkedPlaniBlock;
+            document.getElementById('fs-timer-mode-badge').textContent = linkedBlock ? `${linkedBlock.code}: ${linkedBlock.title}` : modeLabel;
+            document.getElementById('fs-workout-title').textContent = linkedBlock ? `${linkedBlock.dayLabel} • ${linkedBlock.code} - ${linkedBlock.title}` : modeLabel;
+
+            const recipeEl = document.getElementById('fs-active-wod-recipe');
+            if (recipeEl) {
+                if (linkedBlock && linkedBlock.text) {
+                    recipeEl.innerHTML = `<div class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400 mb-1">Pizarra del WOD</div>` + formatPlaniLinesHtml(linkedBlock.text);
+                    recipeEl.classList.remove('hidden');
+                } else {
+                    recipeEl.innerHTML = '';
+                    recipeEl.classList.add('hidden');
+                }
+            }
 
             const seriesInfoSuffix = timerState.totalSeries > 1
                 ? ` • ${timerState.totalSeries} series${timerState.seriesRestDuration > 0 ? ' (desc. ' + formatSecondsToMMSS(timerState.seriesRestDuration) + ')' : ' (sin descanso)'}`
@@ -6766,6 +8163,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
 
         function exitFullScreenTimer() {
             timerState.isRunning = false;
+            timerState.linkedPlaniBlock = null;
             timerState.isPaused = false;
             if (timerState.intervalId) clearInterval(timerState.intervalId);
             releaseScreenWakeLock();
@@ -6792,6 +8190,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 timeStr: timeFormatted,
                 humanDuration,
                 rounds: timerState.roundsCount,
+                roundSplitsSnapshot: Array.isArray(timerState.roundSplits) ? timerState.roundSplits.map(r => ({ ...r })) : [],
                 seriesLabel: seriesTag,
                 createdAt: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
                 assignedAthleteName: '',
@@ -7152,11 +8551,15 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.handleScannerScoreBlur = handleScannerScoreBlur;
         window.switchTab = switchTab;
         window.setRankingFilterType = setRankingFilterType;
+        window.setRankingCategoryFilter = setRankingCategoryFilter;
         window.renderRanking = renderRanking;
         window.toggleMonthWodsDrawer = toggleMonthWodsDrawer;
         window.jumpToDayFromRanking = jumpToDayFromRanking;
         window.toggleAthleteBreakdown = toggleAthleteBreakdown;
         window.openNewWodModal = openNewWodModal;
+        window.onSelectPlaniPresetForNewWod = onSelectPlaniPresetForNewWod;
+        window.publishPlaniBlockAsWod = publishPlaniBlockAsWod;
+        window.publishActivePlaniModalAsWod = publishActivePlaniModalAsWod;
         window.closeNewWodModal = closeNewWodModal;
         window.createNewWod = createNewWod;
         window.openWodDetail = openWodDetail;
@@ -7199,6 +8602,28 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.deletePersonalRecord = deletePersonalRecord;
         window.togglePrAthleteGroup = togglePrAthleteGroup;
         window.renderPrsView = renderPrsView;
+        window.setPrsSubTab = setPrsSubTab;
+        window.openAddRunModal = openAddRunModal;
+        window.openEditRunModal = openEditRunModal;
+        window.closeAddRunModal = closeAddRunModal;
+        window.selectRunPresetDistance = selectRunPresetDistance;
+        window.onRunFormMetricsChange = onRunFormMetricsChange;
+        window.autoGenerateKmSplitsInputs = autoGenerateKmSplitsInputs;
+        window.addSingleRunSplitRow = addSingleRunSplitRow;
+        window.removePendingRunSplitRow = removePendingRunSplitRow;
+        window.updatePendingRunSplitLabel = updatePendingRunSplitLabel;
+        window.updatePendingRunSplitTime = updatePendingRunSplitTime;
+        window.submitRunRecord = submitRunRecord;
+        window.deleteRunRecord = deleteRunRecord;
+        window.toggleRunSplitsExpand = toggleRunSplitsExpand;
+        window.renderRunView = renderRunView;
+        window.openSaveTimerAsRunModal = openSaveTimerAsRunModal;
+        window.openBarbellPlatesModal = openBarbellPlatesModal;
+        window.closeBarbellPlatesModal = closeBarbellPlatesModal;
+        window.setBarbellWeight = setBarbellWeight;
+        window.renderBarbellPlatesVisual = renderBarbellPlatesVisual;
+        window.launchPlaniBlockInTimer = launchPlaniBlockInTimer;
+        window.launchActivePlaniModalInTimer = launchActivePlaniModalInTimer;
         window.handleInstallPwaClick = handleInstallPwaClick;
         window.handleNotificationButtonClick = handleNotificationButtonClick;
         window.dismissLiveScoreBanner = dismissLiveScoreBanner;
