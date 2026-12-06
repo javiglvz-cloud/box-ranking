@@ -1165,8 +1165,14 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre del WOD</label>
-                    <input id="wod-name" type="text" required placeholder="Ej. Cindy, Fran, Isabel..." class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label class="block text-xs font-semibold text-zinc-400">Nombre del WOD (editable)</label>
+                        <div id="wod-name-style-chips" class="hidden flex items-center gap-1">
+                            <button type="button" onclick="applyNewWodNameStyle('board')" class="px-2 py-0.5 rounded-md bg-yellow-400/20 hover:bg-yellow-400/30 border border-yellow-400/40 text-[10px] font-bold text-yellow-300">Siglas Pizarra</button>
+                            <button type="button" onclick="applyNewWodNameStyle('title')" class="px-2 py-0.5 rounded-md bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-[10px] font-bold text-zinc-300">Título Bloque</button>
+                        </div>
+                    </div>
+                    <input id="wod-name" type="text" required placeholder="Ej. 5 PC + 10 BJO + 15 WB + MAX CAL ECHO" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white font-semibold rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-zinc-400 mb-1">Fecha</label>
@@ -1418,6 +1424,41 @@
                     Guardar Récord Personal
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL GRÁFICA DE EVOLUCIÓN DE RÉCORD PERSONAL (PR) -->
+    <div id="modal-pr-evolution" onclick="closePrEvolutionModal()" class="hidden fixed inset-0 z-[72] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div onclick="event.stopPropagation()" class="bg-[#16161b] border border-white/[0.1] rounded-[26px] max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400 flex items-center gap-1">
+                        <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+                        <span>Curva de Progresión</span>
+                    </span>
+                    <h3 id="pr-evo-title" class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white mt-0.5 truncate">Back Squat</h3>
+                    <p id="pr-evo-subtitle" class="text-xs font-semibold text-zinc-400 truncate">Atleta</p>
+                </div>
+                <button type="button" onclick="closePrEvolutionModal()" class="p-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Tarjetas KPI de evolución (Mejor Marca, Primera Marca, Ganancia Total) -->
+            <div id="pr-evo-stats-grid" class="grid grid-cols-3 gap-2"></div>
+
+            <!-- Gráfica SVG interactiva -->
+            <div id="pr-evo-chart-box" class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5"></div>
+
+            <!-- Historial cronológico detallado -->
+            <div class="space-y-1.5">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Historial de marcas</div>
+                <div id="pr-evo-history-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
+
+            <button type="button" onclick="closePrEvolutionModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
+                Cerrar
+            </button>
         </div>
     </div>
 
@@ -4192,6 +4233,8 @@
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('wod-date').value = today;
             document.getElementById('wod-name').value = '';
+            currentNewWodPresetData = null;
+            document.getElementById('wod-name-style-chips')?.classList.add('hidden');
 
             const presetSel = document.getElementById('wod-plani-preset-select');
             if (presetSel) {
@@ -4213,8 +4256,131 @@
             lucide.createIcons();
         }
 
+        function abbreviateCrossFitLine(line) {
+            let s = String(line || '').trim();
+            if (!s) return '';
+            // Ignorar notas entre paréntesis o encabezados de calentamiento
+            if (/^\(/.test(s) || /^(mobility|warm\s*up|strategy|estrategia|km\s*\d|intensidad)/i.test(s)) return '';
+
+            // Quitar viñetas, pesos "@ 60/40 kg", distancias "4.5 meters" o "60/50 cm"
+            s = s.replace(/^[•\-*]+\s*/, '')
+                 .replace(/@\s*[0-9.,/]+\s*(?:kg|lb|cm|m|meters?|cal)?/gi, '')
+                 .replace(/\b\d+(?:\/\d+)?\s*(?:cm|meters?|metros)\b/gi, '')
+                 .replace(/\bSYN\b/gi, '')
+                 .replace(/:+$/, '')
+                 .trim();
+
+            // Diccionario de siglas habituales de pizarra CrossFit (como "5 PC + 10 BJO + 15 WB + MAX CAL ECHO")
+            const replacements = [
+                [/\bPower\s+Clean(?:s)?\b/gi, 'PC'],
+                [/\bHang\s+Power\s+Clean(?:s)?\b/gi, 'HPC'],
+                [/\bSquat\s+Clean(?:s)?\b/gi, 'SC'],
+                [/\bClean\s*&\s*Jerk(?:s)?\b/gi, 'C&J'],
+                [/\bPower\s+Snatch(?:es)?\b/gi, 'PS'],
+                [/\bHang\s+Power\s+Snatch(?:es)?\b/gi, 'HPS'],
+                [/\bSquat\s+Snatch(?:es)?\b/gi, 'SS'],
+                [/\bSnatch(?:es)?\b/gi, 'SNATCH'],
+                [/\bShoulder\s+to\s+Overhead(?:s)?\b/gi, 'S2OH'],
+                [/\bPush\s+Jerk(?:s)?\b/gi, 'PJ'],
+                [/\bSplit\s+Jerk(?:s)?\b/gi, 'SJ'],
+                [/\bPush\s+Press(?:es)?\b/gi, 'PP'],
+                [/\bStrict\s+Press(?:es)?\b/gi, 'SP'],
+                [/\bBench\s+Press(?:es)?\b/gi, 'BP'],
+                [/\bBack\s+Squat(?:s)?\b/gi, 'BS'],
+                [/\bFront\s+Squat(?:s)?\b/gi, 'FS'],
+                [/\bOverhead\s+Squat(?:s)?\b/gi, 'OHS'],
+                [/\bAir\s+Squat(?:s)?\b/gi, 'AS'],
+                [/\bDeadlift(?:s)?\b/gi, 'DL'],
+                [/\bBox\s+Jump\s+Over(?:s)?\b/gi, 'BJO'],
+                [/\bBox\s+Jump(?:s)?\b/gi, 'BJ'],
+                [/\bWall\s+Ball(?:s)?\b/gi, 'WB'],
+                [/\bWall\s+Walk(?:s)?\b/gi, 'WW'],
+                [/\bToes\s+to\s+Bar(?:s)?\b/gi, 'T2B'],
+                [/\bChest[-\s]to[-\s]Bar(?:\s+Pull[-\s]Ups?)?\b/gi, 'C2B'],
+                [/\bBar\s+Muscle[-\s]Up(?:s)?\b/gi, 'BMU'],
+                [/\bRing\s+Muscle[-\s]Up(?:s)?\b/gi, 'RMU'],
+                [/\bStrict\s+HSPU\b/gi, 'STRICT HSPU'],
+                [/\bHandstand\s+Push[-\s]Up(?:s)?\b/gi, 'HSPU'],
+                [/\bHandstand\s+Walk\b/gi, 'HSW'],
+                [/\bPull[-\s]Up(?:s)?\b/gi, 'PU'],
+                [/\bPush[-\s]Up(?:s)?\b/gi, 'PUSH UPS'],
+                [/\bBurpees?\s+over\s+(?:the\s+)?Bar(?:bell)?\b/gi, 'BOB'],
+                [/\bLine\s+Facing\s+Burpee(?:s)?\b/gi, 'LFB'],
+                [/\bDouble[-\s]Under(?:s)?\b/gi, 'DU'],
+                [/\bSingle[-\s]Under(?:s)?\b/gi, 'SU'],
+                [/\bRope\s+Climb(?:s)?\b/gi, 'ROPE CLIMB'],
+                [/\bDual\s+DB\s+Devil\s+Press(?:es)?\b/gi, 'DB DEVIL PRESS'],
+                [/\bDual\s+DB\s+Thruster(?:s)?\b/gi, 'DB THRUSTER'],
+                [/\bSandbag\s+Clean(?:s)?\b/gi, 'SB CLEAN'],
+                [/\bSandbag\s+Carry\b/gi, 'SB CARRY'],
+                [/\bKettlebell\s+Swing(?:s)?\b/gi, 'KBS'],
+                [/\bSit[-\s]Up(?:s)?\b/gi, 'SIT UPS'],
+                [/\bShuttle\s+Run\b/gi, 'SHUTTLE RUN'],
+                [/\bcal\s+ECHO(?:\s+BIKE)?\b/gi, 'CAL ECHO'],
+                [/\bcal\s+Ski\s*Erg\b/gi, 'CAL SKI'],
+                [/\bcal\s+Bike\s*Erg\b/gi, 'CAL BIKE'],
+                [/\bRow\s+([0-9/]+)\s*cal\b/gi, '$1 CAL ROW']
+            ];
+
+            for (const [rx, abbr] of replacements) {
+                s = s.replace(rx, abbr);
+            }
+            return s.replace(/\s+/g, ' ').trim().toUpperCase();
+        }
+
+        function generateSmartBoardWodName(day, block) {
+            const rawText = String(block.text || '').trim();
+            if (!rawText) {
+                return (block.title || 'WOD').toUpperCase();
+            }
+
+            // Detectar si tiene esquema de repeticiones inicial tipo "21-15-9:" o "15-12-9-6-3:"
+            const repSchemeMatch = rawText.match(/^(\d+(?:-\d+){2,5})\s*:?/);
+            const repScheme = repSchemeMatch ? repSchemeMatch[1] : '';
+
+            // Quedar con el primer bloque antes de "THEN" para que sea corto y legible en la pizarra
+            const mainPart = rawText.split(/\bTHEN\b/i)[0];
+            const lines = mainPart
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(l => l && !/^\d+(?:-\d+){2,5}\s*:?$/.test(l) && !/^\d+\s+rounds?\s*:?$/i.test(l) && !/^min(?:utos)?\s+\d/i.test(l));
+
+            const parts = lines
+                .map(abbreviateCrossFitLine)
+                .filter(Boolean)
+                .slice(0, 5);
+
+            if (parts.length > 0) {
+                const joined = parts.join(' + ');
+                return repScheme ? `${repScheme}: ${joined}` : joined;
+            }
+
+            return (block.title || `WOD ${day.dayLabel}`).toUpperCase();
+        }
+
+        let currentNewWodPresetData = null;
+
+        function applyNewWodNameStyle(style) {
+            if (!currentNewWodPresetData) return;
+            const { day, block } = currentNewWodPresetData;
+            const nameInp = document.getElementById('wod-name');
+            if (!nameInp) return;
+
+            if (style === 'title') {
+                nameInp.value = (block.title || 'WOD').replace(/^Metcon$/i, `Metcon ${day.dayLabel}`);
+            } else {
+                nameInp.value = generateSmartBoardWodName(day, block);
+            }
+            nameInp.focus();
+        }
+
         function onSelectPlaniPresetForNewWod(refVal) {
-            if (!refVal || !refVal.includes('::')) return;
+            const styleChipsBox = document.getElementById('wod-name-style-chips');
+            if (!refVal || !refVal.includes('::')) {
+                currentNewWodPresetData = null;
+                if (styleChipsBox) styleChipsBox.classList.add('hidden');
+                return;
+            }
             const [dayId, idxStr] = refVal.split('::');
             const blockIdx = parseInt(idxStr, 10);
             const plan = appState.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN;
@@ -4222,8 +4388,11 @@
             const block = day?.blocks?.[blockIdx];
             if (!day || !block) return;
 
-            const cleanTitle = (block.title || 'WOD').replace(/^Metcon$/i, `Metcon ${day.dayLabel}`);
-            document.getElementById('wod-name').value = cleanTitle;
+            currentNewWodPresetData = { day, block };
+            if (styleChipsBox) styleChipsBox.classList.remove('hidden');
+
+            // Por defecto genera el formato compacto de pizarra ("5 PC + 10 BJO + 15 WB + MAX CAL ECHO")
+            document.getElementById('wod-name').value = generateSmartBoardWodName(day, block);
             document.getElementById('wod-date').value = inferDateFromPlaniDay(day);
 
             const inferredType = inferScoreTypeFromPlaniBlock(block);
@@ -4293,7 +4462,12 @@
                         <span>Tipo: <strong class="text-zinc-200">${typeText}</strong></span>
                         ${isDouble ? '<span class="bg-yellow-500 text-zinc-950 font-extrabold px-2 py-0.5 rounded text-[10px]">PUNTÚA x2</span>' : ''}
                     </div>
-                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide">${wod.name}</h2>
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white uppercase tracking-wide">${wod.name}</h2>
+                        <button type="button" onclick="promptRenameActiveWod('${wod.id}')" title="Editar nombre del WOD" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-yellow-400 shrink-0 transition-colors">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="flex items-center gap-2">
                     <label class="text-xs text-zinc-400 font-semibold">Multiplicador:</label>
@@ -4316,6 +4490,22 @@
                 openWodDetail(wodId);
                 showToast('Multiplicador actualizado en la nube');
             }
+        }
+
+        async function promptRenameActiveWod(wodId) {
+            const wod = appState.wods.find(w => w.id === wodId);
+            if (!wod) return;
+            const updatedName = window.prompt('Editar nombre del WOD:', wod.name);
+            if (updatedName === null) return;
+            const trimmed = updatedName.trim();
+            if (!trimmed) {
+                showToast('El nombre del WOD no puede estar vacío', 'error');
+                return;
+            }
+            wod.name = trimmed;
+            await saveState();
+            openWodDetail(wodId);
+            showToast('Nombre del WOD actualizado');
         }
 
         function renderWodAthleteInputs(wod) {
@@ -5568,6 +5758,205 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             renderPrsView();
         }
 
+
+        // --- GRÁFICA DE EVOLUCIÓN DE RÉCORDS PERSONALES (PRs) ---
+        function normalizePrMovementKey(movName) {
+            return String(movName || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[̀-ͯ]/g, '')
+                .replace(/\(1rm\)/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function getAthleteMovementHistory(athleteId, movementName) {
+            const targetKey = normalizePrMovementKey(movementName);
+            return (appState.personalRecords || [])
+                .filter(p => p.athleteId === athleteId && normalizePrMovementKey(p.movement) === targetKey && !isNaN(Number(p.value)))
+                .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        }
+
+        function openPrEvolutionModal(athleteId, encodedMovement) {
+            const movementName = decodeURIComponent(encodedMovement || '');
+            const ath = appState.athletes.find(a => a.id === athleteId);
+            const history = getAthleteMovementHistory(athleteId, movementName);
+            if (history.length === 0) return;
+
+            const isTime = history[0].type === 'time';
+            const unitSuffix = history[0].type === 'weight' ? ' kg' : (history[0].type === 'reps' ? ' reps' : '');
+
+            const firstItem = history[0];
+            const bestItem = [...history].sort((a, b) => isTime ? (a.value - b.value) : (b.value - a.value))[0];
+            const diffRaw = isTime ? (firstItem.value - bestItem.value) : (bestItem.value - firstItem.value);
+
+            let diffDisplay = '0';
+            let diffColor = 'text-zinc-400';
+            if (diffRaw > 0) {
+                diffColor = 'text-emerald-400';
+                if (isTime) {
+                    diffDisplay = `-${formatSecondsToMMSS(diffRaw)}`;
+                } else {
+                    const pct = firstItem.value > 0 ? Math.round((diffRaw / firstItem.value) * 100) : 0;
+                    diffDisplay = `+${Number.isInteger(diffRaw) ? diffRaw : diffRaw.toFixed(1)}${unitSuffix}${pct > 0 ? ` (+${pct}%)` : ''}`;
+                }
+            } else {
+                diffDisplay = history.length === 1 ? '1er registro' : 'Sin cambios';
+            }
+
+            document.getElementById('pr-evo-title').textContent = bestItem.movement || movementName;
+            document.getElementById('pr-evo-subtitle').textContent = `${ath ? ath.name : 'Atleta'} • ${history.length} registro${history.length === 1 ? '' : 's'}`;
+
+            document.getElementById('pr-evo-stats-grid').innerHTML = `
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-center">
+                    <div class="text-[10px] font-bold uppercase text-zinc-500">Inicial</div>
+                    <div class="font-display text-lg sm:text-xl font-bold text-zinc-200 mt-0.5">${formatScoreDisplay(firstItem.value, firstItem.type)}</div>
+                    <div class="text-[10px] text-zinc-500">${formatDateES(firstItem.date)}</div>
+                </div>
+                <div class="bg-zinc-950 border border-yellow-500/40 rounded-2xl p-3 text-center">
+                    <div class="text-[10px] font-bold uppercase text-yellow-400">Mejor PR</div>
+                    <div class="font-display text-lg sm:text-xl font-bold text-yellow-400 mt-0.5">${formatScoreDisplay(bestItem.value, bestItem.type)}</div>
+                    <div class="text-[10px] text-zinc-400">${formatDateES(bestItem.date)}</div>
+                </div>
+                <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3 text-center">
+                    <div class="text-[10px] font-bold uppercase text-zinc-500">Progreso</div>
+                    <div class="font-display text-lg sm:text-xl font-bold ${diffColor} mt-0.5">${diffDisplay}</div>
+                    <div class="text-[10px] text-zinc-500">${history.length} marcas</div>
+                </div>
+            `;
+
+            // Construir gráfica SVG limpia y responsiva
+            const chartBox = document.getElementById('pr-evo-chart-box');
+            if (history.length === 1) {
+                chartBox.innerHTML = `
+                    <div class="py-6 text-center space-y-1">
+                        <div class="text-xs font-semibold text-zinc-300">Primer registro guardado (${formatScoreDisplay(firstItem.value, firstItem.type)})</div>
+                        <p class="text-[11px] text-zinc-500">Cuando registres una segunda marca en este ejercicio verás aquí la curva de evolución.</p>
+                    </div>
+                `;
+            } else {
+                const W = 420;
+                const H = 175;
+                const padL = 44;
+                const padR = 22;
+                const padT = 24;
+                const padB = 30;
+                const plotW = W - padL - padR;
+                const plotH = H - padT - padB;
+
+                const vals = history.map(h => Number(h.value));
+                let minV = Math.min(...vals);
+                let maxV = Math.max(...vals);
+                if (minV === maxV) {
+                    minV = Math.max(0, minV - 5);
+                    maxV = maxV + 5;
+                } else {
+                    const margin = (maxV - minV) * 0.18;
+                    minV = Math.max(0, minV - margin);
+                    maxV = maxV + margin;
+                }
+
+                const pts = history.map((item, idx) => {
+                    const x = padL + (idx / (history.length - 1)) * plotW;
+                    const norm = (Number(item.value) - minV) / (maxV - minV);
+                    // En tiempo, menos segundos = más arriba en la gráfica
+                    const y = isTime
+                        ? (padT + norm * plotH)
+                        : (padT + plotH - norm * plotH);
+                    return { x, y, item };
+                });
+
+                const polyPoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+                const areaPath = `M ${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ` +
+                    pts.map(p => `L ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') +
+                    ` L ${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+                const topLabel = isTime ? formatSecondsToMMSS(minV) : `${Math.round(maxV)}${unitSuffix}`;
+                const botLabel = isTime ? formatSecondsToMMSS(maxV) : `${Math.round(minV)}${unitSuffix}`;
+
+                const dotsSvg = pts.map((p, idx) => {
+                    const isRecord = p.item.id === bestItem.id;
+                    const shortDate = (p.item.date || '').slice(5).split('-').reverse().join('/');
+                    const valLabel = isTime ? formatSecondsToMMSS(p.item.value) : `${p.item.value}`;
+                    return `
+                        <g>
+                            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isRecord ? 5.5 : 4}"
+                                fill="${isRecord ? '#facc15' : '#10b981'}" stroke="#09090b" stroke-width="2" />
+                            <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle"
+                                fill="${isRecord ? '#fef08a' : '#e4e4e7'}" font-size="10" font-weight="bold" font-family="monospace">
+                                ${valLabel}
+                            </text>
+                            ${(idx === 0 || idx === pts.length - 1 || pts.length <= 6) ? `
+                            <text x="${p.x.toFixed(1)}" y="${(H - 8).toFixed(1)}" text-anchor="middle"
+                                fill="#71717a" font-size="9" font-family="sans-serif">
+                                ${shortDate}
+                            </text>` : ''}
+                        </g>
+                    `;
+                }).join('');
+
+                chartBox.innerHTML = `
+                    <svg viewBox="0 0 ${W} ${H}" class="w-full h-44 overflow-visible select-none">
+                        <defs>
+                            <linearGradient id="prEvoGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#facc15" stop-opacity="0.32" />
+                                <stop offset="100%" stop-color="#facc15" stop-opacity="0.0" />
+                            </linearGradient>
+                        </defs>
+                        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#27272a" stroke-dasharray="3 3" />
+                        <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="#27272a" stroke-dasharray="3 3" />
+                        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#27272a" />
+
+                        <text x="${padL - 6}" y="${padT + 4}" text-anchor="end" fill="#71717a" font-size="9" font-family="monospace">${topLabel}</text>
+                        <text x="${padL - 6}" y="${padT + plotH + 3}" text-anchor="end" fill="#71717a" font-size="9" font-family="monospace">${botLabel}</text>
+
+                        <path d="${areaPath}" fill="url(#prEvoGrad)" />
+                        <polyline fill="none" stroke="#facc15" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}" />
+                        ${dotsSvg}
+                    </svg>
+                `;
+            }
+
+            // Historial cronológico (del más reciente al más antiguo)
+            const reversed = [...history].reverse();
+            document.getElementById('pr-evo-history-list').innerHTML = reversed.map((item, idx) => {
+                const prev = reversed[idx + 1];
+                let stepBadge = '';
+                if (prev) {
+                    const delta = isTime ? (prev.value - item.value) : (item.value - prev.value);
+                    if (delta > 0) {
+                        const txt = isTime ? `-${formatSecondsToMMSS(delta)}` : `+${Number.isInteger(delta) ? delta : delta.toFixed(1)}${unitSuffix}`;
+                        stepBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${txt}</span>`;
+                    } else if (delta < 0) {
+                        const absD = Math.abs(delta);
+                        const txt = isTime ? `+${formatSecondsToMMSS(absD)}` : `-${Number.isInteger(absD) ? absD : absD.toFixed(1)}${unitSuffix}`;
+                        stepBadge = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${txt}</span>`;
+                    }
+                }
+                const isBest = item.id === bestItem.id;
+                return `
+                    <div class="bg-zinc-950 border ${isBest ? 'border-yellow-500/40' : 'border-zinc-800/80'} rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <div class="font-semibold text-zinc-200 flex items-center gap-1.5">
+                                <span>${formatDateES(item.date)}</span>
+                                ${isBest ? '<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-yellow-500/20 text-yellow-400">★ PR</span>' : ''}
+                                ${stepBadge}
+                            </div>
+                            ${item.note ? `<div class="text-[11px] text-zinc-500 truncate">${item.note}</div>` : ''}
+                        </div>
+                        <span class="font-display text-base font-bold ${isBest ? 'text-yellow-400' : 'text-white'} shrink-0">${formatScoreDisplay(item.value, item.type)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('modal-pr-evolution').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closePrEvolutionModal() {
+            document.getElementById('modal-pr-evolution')?.classList.add('hidden');
+        }
+
         function renderPrsView() {
             const athFilterEl = document.getElementById('pr-filter-athlete');
             const movFilterEl = document.getElementById('pr-filter-movement');
@@ -5658,8 +6047,12 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                                     <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${ath ? ath.category : ''}</span>
                                                     ${isBest ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">★ PR</span>' : ''}
                                                 </div>
-                                                <div class="text-xs text-zinc-300 font-medium flex items-center gap-1.5">
-                                                    <span>${pr.movement}${pr.note ? ` <span class="text-zinc-500 font-normal">• ${pr.note}</span>` : ''}</span>
+                                                <div class="text-xs text-zinc-300 font-medium flex flex-wrap items-center gap-1.5">
+                                                    <button type="button" onclick="openPrEvolutionModal('${pr.athleteId}', '${encodeURIComponent(pr.movement)}')" title="Ver gráfica de evolución" class="inline-flex items-center gap-1 hover:text-yellow-400 transition-colors text-left">
+                                                        <span>${pr.movement}</span>
+                                                        <i data-lucide="trending-up" class="w-3.5 h-3.5 text-yellow-400 shrink-0"></i>
+                                                    </button>
+                                                    ${pr.note ? `<span class="text-zinc-500 font-normal">• ${pr.note}</span>` : ''}
                                                     ${pr.photoUrl ? `<button type="button" onclick="openPrPhotoViewer('${pr.id}')" title="Ver foto de este PR" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-yellow-500/15 text-yellow-400 text-[10px] font-bold"><i data-lucide="image" class="w-3 h-3"></i>Foto</button>` : ''}
                                                 </div>
                                                 <div class="text-[11px] text-zinc-500">${formatDateES(pr.date)}</div>
@@ -5759,7 +6152,10 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                             ${prPhotoThumb}
                                             <div class="min-w-0">
                                                 <div class="flex flex-wrap items-center gap-1.5">
-                                                    <span class="font-bold text-white text-xs sm:text-sm">${pr.movement}</span>
+                                                    <button type="button" onclick="openPrEvolutionModal('${pr.athleteId}', '${encodeURIComponent(pr.movement)}')" title="Ver gráfica de evolución" class="font-bold text-white hover:text-yellow-400 text-xs sm:text-sm inline-flex items-center gap-1 transition-colors text-left">
+                                                        <span>${pr.movement}</span>
+                                                        <i data-lucide="trending-up" class="w-3.5 h-3.5 text-yellow-400 shrink-0"></i>
+                                                    </button>
                                                     ${isBest ? '<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">★ PR</span>' : ''}
                                                 </div>
                                                 <div class="text-[11px] text-zinc-400 truncate">
@@ -8560,6 +8956,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.onSelectPlaniPresetForNewWod = onSelectPlaniPresetForNewWod;
         window.publishPlaniBlockAsWod = publishPlaniBlockAsWod;
         window.publishActivePlaniModalAsWod = publishActivePlaniModalAsWod;
+        window.applyNewWodNameStyle = applyNewWodNameStyle;
+        window.promptRenameActiveWod = promptRenameActiveWod;
         window.closeNewWodModal = closeNewWodModal;
         window.createNewWod = createNewWod;
         window.openWodDetail = openWodDetail;
@@ -8602,6 +9000,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.deletePersonalRecord = deletePersonalRecord;
         window.togglePrAthleteGroup = togglePrAthleteGroup;
         window.renderPrsView = renderPrsView;
+        window.openPrEvolutionModal = openPrEvolutionModal;
+        window.closePrEvolutionModal = closePrEvolutionModal;
         window.setPrsSubTab = setPrsSubTab;
         window.openAddRunModal = openAddRunModal;
         window.openEditRunModal = openEditRunModal;
