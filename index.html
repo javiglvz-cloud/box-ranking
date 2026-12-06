@@ -896,6 +896,18 @@
                     </button>
                 </div>
 
+                <!-- Banner del bloque cargado desde la Plani (editable antes de darle a COMENZAR) -->
+                <div id="timer-plani-loaded-banner" class="hidden bg-yellow-500/10 border border-yellow-500/40 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+                    <div class="min-w-0 space-y-1">
+                        <div class="flex items-center gap-1.5">
+                            <span id="timer-plani-banner-badge" class="px-2 py-0.5 rounded bg-yellow-400 text-zinc-950 font-display font-bold text-[10px] uppercase">WOD</span>
+                            <span id="timer-plani-banner-title" class="font-bold text-white text-xs sm:text-sm truncate">Bloque cargado</span>
+                        </div>
+                        <p id="timer-plani-banner-sub" class="text-[11px] text-yellow-200/90 leading-snug">Revisa el modo, rondas o tiempos abajo y pulsa COMENZAR cuando estés listo.</p>
+                    </div>
+                    <button type="button" onclick="clearLinkedPlaniFromTimer()" title="Desvincular bloque" class="text-xs text-zinc-400 hover:text-white px-2 py-1 rounded-lg bg-zinc-900/80 shrink-0">✕</button>
+                </div>
+
                 <!-- Selector de Modo (FOR TIME / AMRAP / EMOM / TABATA) -->
                 <div class="grid grid-cols-4 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
                     <button type="button" onclick="setTimerMode('fortime')" id="tmode-fortime" class="py-2 px-2 rounded-lg text-xs font-bold bg-yellow-500 text-zinc-950 transition-all">
@@ -918,52 +930,124 @@
 
                     <!-- Config FOR TIME / AMRAP -->
                     <div id="timer-cfg-cap" class="flex flex-col items-center justify-center gap-3">
-                        <div class="flex items-center justify-center gap-3">
-                            <span id="timer-cap-label" class="text-base sm:text-lg font-bold text-white">Límite de tiempo:</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="adjustTimerCap(-1)" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-lg">-</button>
-                                <input id="timer-cap-minutes" type="number" min="1" max="99" value="10" class="w-16 h-12 bg-zinc-900 border-2 border-yellow-500/70 rounded-xl text-center font-display text-2xl font-bold text-white focus:outline-none">
-                                <button type="button" onclick="adjustTimerCap(1)" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-lg">+</button>
+                        <!-- Vista Simple (FOR TIME o AMRAP único) -->
+                        <div id="timer-single-cap-box" class="flex flex-col items-center justify-center gap-3 w-full">
+                            <div class="flex items-center justify-center gap-3">
+                                <span id="timer-cap-label" class="text-base sm:text-lg font-bold text-white">Límite de tiempo:</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="adjustTimerCap(-1)" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-lg">-</button>
+                                    <input id="timer-cap-minutes" type="number" min="1" max="99" value="10" class="w-16 h-12 bg-zinc-900 border-2 border-yellow-500/70 rounded-xl text-center font-display text-2xl font-bold text-white focus:outline-none">
+                                    <button type="button" onclick="adjustTimerCap(1)" class="w-9 h-9 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-lg">+</button>
+                                </div>
+                                <span class="text-xs font-bold text-zinc-400">min</span>
                             </div>
-                            <span class="text-xs font-bold text-zinc-400">min</span>
+                            <div class="flex flex-wrap justify-center gap-1.5">
+                                <button type="button" onclick="setQuickTimerCap(2)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">2'</button>
+                                <button type="button" onclick="setQuickTimerCap(5)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">5'</button>
+                                <button type="button" onclick="setQuickTimerCap(10)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">10'</button>
+                                <button type="button" onclick="setQuickTimerCap(12)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">12'</button>
+                                <button type="button" onclick="setQuickTimerCap(15)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">15'</button>
+                                <button type="button" onclick="setQuickTimerCap(20)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">20'</button>
+                            </div>
+
+                            <!-- Botón "+ Añade varios AMRAP (opcional)" estilo SmartWOD (solo visible en modo AMRAP) -->
+                            <button type="button" id="btn-enable-multi-amrap" onclick="enableMultiAmrapMode()" class="hidden inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-zinc-300 hover:text-yellow-400 pt-1 transition-colors">
+                                <span class="w-5 h-5 rounded-full border border-zinc-600 flex items-center justify-center text-xs">+</span>
+                                <span>Añade varios AMRAP (opcional)</span>
+                            </button>
                         </div>
-                        <div class="flex flex-wrap justify-center gap-1.5">
-                            <button type="button" onclick="setQuickTimerCap(5)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">5'</button>
-                            <button type="button" onclick="setQuickTimerCap(10)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">10'</button>
-                            <button type="button" onclick="setQuickTimerCap(12)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">12'</button>
-                            <button type="button" onclick="setQuickTimerCap(15)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">15'</button>
-                            <button type="button" onclick="setQuickTimerCap(20)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">20'</button>
-                            <button type="button" onclick="setQuickTimerCap(30)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-semibold text-zinc-300">30'</button>
+
+                        <!-- Constructor Multi-AMRAP estilo SmartWOD (N x AMRAP con descansos individuales y Tiempo Total) -->
+                        <div id="timer-multi-amrap-box" class="hidden w-full max-w-md mx-auto bg-zinc-900/90 border border-zinc-700/80 rounded-2xl p-3.5 sm:p-4 space-y-3 text-left">
+                            <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">SERIES</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="multi-amrap-series-badge" class="text-xs font-bold text-yellow-400">2 Series</span>
+                                    <button type="button" onclick="disableMultiAmrapMode()" title="Volver a AMRAP único" class="text-[11px] text-zinc-400 hover:text-white px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800">1 AMRAP</button>
+                                </div>
+                            </div>
+
+                            <div id="multi-amrap-rows-list" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
+
+                            <button type="button" onclick="addMultiAmrapBlock()" class="w-full py-2 rounded-xl border border-dashed border-zinc-700 hover:border-yellow-500/70 text-xs sm:text-sm font-bold text-zinc-200 hover:text-yellow-400 flex items-center justify-center gap-1.5 transition-colors">
+                                <span class="w-5 h-5 rounded-full border border-zinc-500 flex items-center justify-center text-xs">+</span>
+                                <span>Añade otro AMRAP</span>
+                            </button>
+
+                            <div class="pt-2 border-t border-zinc-800 flex items-center justify-between">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-400">TIEMPO TOTAL:</span>
+                                <span id="multi-amrap-total-time" class="font-display text-xl font-bold text-yellow-400">04:30</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Config EMOM / TABATA -->
+                    <!-- Config EMOM estilo SmartWOD ("Cada X por Y (Nx)") -->
+                    <div id="timer-cfg-emom" class="hidden flex flex-col items-center justify-center gap-3.5 max-w-md mx-auto">
+                        <!-- Fila "Cada" -->
+                        <div class="flex items-center justify-center gap-3">
+                            <span class="text-lg sm:text-xl font-bold text-white w-14 text-right">Cada</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="adjustEmomEvery(-1)" class="w-9 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-lg">-</button>
+                                <input id="emom-every-display" type="text" inputmode="numeric" value="1" onchange="onEmomEveryManualInput(this.value)" onfocus="this.select()"
+                                    class="w-20 h-12 bg-zinc-900 border-2 border-yellow-500/70 rounded-xl text-center font-display text-2xl font-bold text-white focus:outline-none">
+                                <button type="button" onclick="adjustEmomEvery(1)" class="w-9 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-lg">+</button>
+                            </div>
+                            <span id="emom-every-unit" class="text-xs font-bold text-zinc-400 w-12 text-left">min</span>
+                        </div>
+
+                        <!-- Accesos rápidos para "Cada" (30s, 1', 1:30, 2', 3', 4', 5') -->
+                        <div class="flex flex-wrap justify-center gap-1.5">
+                            <button type="button" onclick="setEmomEverySeconds(30)" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-semibold text-zinc-300">30s</button>
+                            <button type="button" onclick="setEmomEverySeconds(60)" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-semibold text-zinc-300">1'</button>
+                            <button type="button" onclick="setEmomEverySeconds(90)" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-semibold text-zinc-300">1:30</button>
+                            <button type="button" onclick="setEmomEverySeconds(120)" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-semibold text-zinc-300">2'</button>
+                            <button type="button" onclick="setEmomEverySeconds(180)" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-semibold text-zinc-300">3'</button>
+                            <button type="button" onclick="setEmomEverySeconds(240)" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-semibold text-zinc-300">4'</button>
+                            <button type="button" onclick="setEmomEverySeconds(300)" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-semibold text-zinc-300">5'</button>
+                        </div>
+
+                        <!-- Fila "por" (duración total + selector de múltiplos "10 min (5x)") -->
+                        <div class="flex items-center justify-center gap-3">
+                            <span class="text-lg sm:text-xl font-bold text-white w-14 text-right">por</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="adjustEmomRounds(-1)" class="w-9 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-lg">-</button>
+                                <select id="emom-for-select" onchange="onEmomForSelectChange(this.value)"
+                                    class="h-12 min-w-[7.5rem] px-3 bg-zinc-900 border-2 border-yellow-500/70 rounded-xl text-center font-display text-lg sm:text-xl font-bold text-white focus:outline-none">
+                                    <option value="10">10 min (10x)</option>
+                                </select>
+                                <button type="button" onclick="adjustEmomRounds(1)" class="w-9 h-11 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-lg">+</button>
+                            </div>
+                            <span class="w-12"></span>
+                        </div>
+                    </div>
+
+                    <!-- Config TABATA (Rondas / Trabajo / Descanso) -->
                     <div id="timer-cfg-intervals" class="hidden grid grid-cols-3 gap-2 max-w-md mx-auto">
                         <div>
                             <label id="timer-rounds-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Rondas</label>
                             <div class="flex items-center gap-1">
                                 <button type="button" onclick="adjustIntervalRounds(-1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">-</button>
-                                <input id="timer-rounds-input" type="number" min="1" max="60" value="5" class="w-full min-w-0 h-10 bg-zinc-900 border border-zinc-700 rounded-xl text-center font-mono font-bold text-white text-sm sm:text-base focus:outline-none focus:border-yellow-500">
+                                <input id="timer-rounds-input" oninput="updateTimerStartButtonTotal()" type="number" min="1" max="60" value="8" class="w-full min-w-0 h-10 bg-zinc-900 border border-zinc-700 rounded-xl text-center font-mono font-bold text-white text-sm sm:text-base focus:outline-none focus:border-yellow-500">
                                 <button type="button" onclick="adjustIntervalRounds(1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">+</button>
                             </div>
                         </div>
                         <div>
-                            <label id="timer-work-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Cada (1 min)</label>
+                            <label id="timer-work-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Trabajo (seg)</label>
                             <div class="flex items-center gap-1">
                                 <button type="button" onclick="adjustIntervalDuration('work', -1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">-</button>
-                                <input id="timer-work-display" type="text" inputmode="numeric" value="1 min" onchange="onIntervalDurationManualInput('work', this.value)" onfocus="this.select()" class="w-full min-w-0 h-10 bg-zinc-900 border border-zinc-700 rounded-xl text-center font-mono font-bold text-white text-xs sm:text-sm focus:outline-none focus:border-yellow-500">
+                                <input id="timer-work-display" type="text" inputmode="numeric" value="20" onchange="onIntervalDurationManualInput('work', this.value)" onfocus="this.select()" class="w-full min-w-0 h-10 bg-zinc-900 border border-zinc-700 rounded-xl text-center font-mono font-bold text-white text-xs sm:text-sm focus:outline-none focus:border-yellow-500">
                                 <button type="button" onclick="adjustIntervalDuration('work', 1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">+</button>
                             </div>
-                            <input id="timer-work-sec" type="hidden" value="60">
+                            <input id="timer-work-sec" type="hidden" value="20">
                         </div>
                         <div>
                             <label id="timer-rest-label" class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Descanso (seg)</label>
                             <div class="flex items-center gap-1">
                                 <button type="button" onclick="adjustIntervalDuration('rest', -1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">-</button>
-                                <input id="timer-rest-display" type="text" inputmode="numeric" value="0" onchange="onIntervalDurationManualInput('rest', this.value)" onfocus="this.select()" class="w-full min-w-0 h-10 bg-zinc-900 border border-zinc-700 rounded-xl text-center font-mono font-bold text-white text-xs sm:text-sm focus:outline-none focus:border-yellow-500">
+                                <input id="timer-rest-display" type="text" inputmode="numeric" value="10" onchange="onIntervalDurationManualInput('rest', this.value)" onfocus="this.select()" class="w-full min-w-0 h-10 bg-zinc-900 border border-zinc-700 rounded-xl text-center font-mono font-bold text-white text-xs sm:text-sm focus:outline-none focus:border-yellow-500">
                                 <button type="button" onclick="adjustIntervalDuration('rest', 1)" class="w-7 h-10 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm shrink-0">+</button>
                             </div>
-                            <input id="timer-rest-sec" type="hidden" value="0">
+                            <input id="timer-rest-sec" type="hidden" value="10">
                         </div>
                     </div>
 
@@ -983,7 +1067,7 @@
                             <div class="flex items-center justify-center gap-3 pt-1">
                                 <div class="flex items-center gap-1.5">
                                     <button type="button" onclick="adjustTimerSeries(-1)" class="w-8 h-8 rounded-lg bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-white font-bold">-</button>
-                                    <input id="timer-series-count" type="number" min="1" max="20" value="2" class="w-14 h-11 bg-zinc-950 border-2 border-yellow-500/70 rounded-xl text-center font-display text-xl font-bold text-white focus:outline-none">
+                                    <input id="timer-series-count" oninput="updateTimerStartButtonTotal()" type="number" min="1" max="20" value="2" class="w-14 h-11 bg-zinc-950 border-2 border-yellow-500/70 rounded-xl text-center font-display text-xl font-bold text-white focus:outline-none">
                                     <button type="button" onclick="adjustTimerSeries(1)" class="w-8 h-8 rounded-lg bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-white font-bold">+</button>
                                 </div>
                                 <span class="text-base font-bold text-white w-24 text-left">Series</span>
@@ -992,9 +1076,9 @@
                             <!-- Fila Descansar entre series (0 = sin descanso) -->
                             <div class="flex items-center justify-center gap-3">
                                 <div class="flex items-center gap-1 bg-zinc-950 border-2 border-yellow-500/70 rounded-xl px-2 h-11">
-                                    <input id="timer-series-rest-min" type="number" min="0" max="30" value="1" title="Minutos de descanso" class="w-9 bg-transparent text-center font-display text-lg font-bold text-white focus:outline-none">
+                                    <input id="timer-series-rest-min" oninput="updateTimerStartButtonTotal()" type="number" min="0" max="30" value="1" title="Minutos de descanso" class="w-9 bg-transparent text-center font-display text-lg font-bold text-white focus:outline-none">
                                     <span class="text-zinc-500 font-bold">:</span>
-                                    <input id="timer-series-rest-sec" type="number" min="0" max="59" value="00" title="Segundos de descanso" class="w-9 bg-transparent text-center font-display text-lg font-bold text-white focus:outline-none">
+                                    <input id="timer-series-rest-sec" oninput="updateTimerStartButtonTotal()" type="number" min="0" max="59" value="00" title="Segundos de descanso" class="w-9 bg-transparent text-center font-display text-lg font-bold text-white focus:outline-none">
                                 </div>
                                 <div class="w-24 text-left">
                                     <span class="text-base font-bold text-white block leading-tight">Descansar</span>
@@ -1026,9 +1110,12 @@
                 </div>
 
                 <!-- Botón COMENZAR estilo SmartWOD -->
-                <button type="button" onclick="launchFullScreenTimer()" class="w-full bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-display text-xl font-bold uppercase tracking-wider py-4 rounded-2xl shadow-lg shadow-yellow-500/20 transition-all flex items-center justify-center gap-2">
-                    <i data-lucide="play" class="w-5 h-5 fill-zinc-950"></i>
-                    <span>COMENZAR</span>
+                <button type="button" onclick="launchFullScreenTimer()" class="w-full bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-display text-xl font-bold uppercase tracking-wider py-3.5 rounded-2xl shadow-lg shadow-yellow-500/20 transition-all flex flex-col items-center justify-center">
+                    <span class="flex items-center justify-center gap-2">
+                        <i data-lucide="play" class="w-5 h-5 fill-zinc-950"></i>
+                        <span>COMENZAR</span>
+                    </span>
+                    <span id="timer-start-total-sub" class="hidden font-sans text-[11px] font-bold tracking-normal normal-case opacity-90 -mt-0.5">Tiempo total: 04:00</span>
                 </button>
             </div>
 
@@ -1794,6 +1881,7 @@
                     <button type="button" onclick="toggleFsWorkoutDrawer()" class="text-xs text-zinc-400 hover:text-white px-2 py-1 rounded-lg bg-zinc-800 shrink-0">Ocultar</button>
                 </div>
                 <div id="fs-active-wod-recipe" class="hidden bg-zinc-950/90 border border-yellow-500/25 rounded-xl p-2.5 text-xs text-zinc-200 leading-relaxed space-y-0.5"></div>
+                <div id="fs-sequence-timeline" class="hidden space-y-1.5 pb-2 border-b border-zinc-800"></div>
                 <div id="fs-round-splits-list" class="space-y-1.5 text-xs font-mono">
                     <p class="text-zinc-500 font-sans italic text-center py-2">Pulsa "+ Ronda" o "Parcial" durante el WOD para ver el tiempo de cada ronda y la media.</p>
                 </div>
@@ -7243,41 +7331,261 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
 
         // --- CONEXIÓN DIRECTA DE PLANI AL TIMER ---
         function parsePlaniBlockToTimerConfig(block) {
-            const combined = `${block.title || ''}
-${block.subtitle || ''}
-${block.text || ''}`;
+            const combined = `${block.title || ''}\n${block.subtitle || ''}\n${block.text || ''}`;
 
-            // 1. Detectar EMOM o "Every X minutes for Y minutes"
-            const everyMinMatch = combined.match(/every\s+(\d+)\s*min(?:ute)?s?\s+for\s+(\d+)\s*min/i);
+            const parseDurationToken = (rawTok) => {
+                const s = String(rawTok || '').trim();
+                if (!s) return 0;
+                if (s.includes(':')) {
+                    const [m, sec] = s.split(':');
+                    return (parseInt(m, 10) || 0) * 60 + (parseInt(sec, 10) || 0);
+                }
+                const apo = s.match(/^(\d+)['’](\d{1,2})$/);
+                if (apo) return (parseInt(apo[1], 10) || 0) * 60 + (parseInt(apo[2], 10) || 0);
+                const secMatch = s.match(/^(\d+)\s*(?:sec(?:ond)?s?|seg(?:undo)?s?|")$/i);
+                if (secMatch) return parseInt(secMatch[1], 10) || 0;
+                const minMatch = s.match(/^(\d+)\s*(?:min(?:ute|uto)?s?|['’])$/i);
+                if (minMatch) return (parseInt(minMatch[1], 10) || 0) * 60;
+                const num = parseInt(s, 10) || 0;
+                // Si el texto original llevaba : o ' o min, ya entró arriba; si es número suelto <= 10 asumimos minutos salvo que sea >= 15
+                return num;
+            };
+
+            const extractRoundCount = (txt) => {
+                const m = txt.match(/\(\s*(\d+)\s*(?:rondas?|rounds?|sets?|series?)\s*\)/i)
+                    || txt.match(/\b(\d+)\s*(?:rondas?|rounds?|sets?|series?)\b/i);
+                return m ? Math.max(1, parseInt(m[1], 10)) : 0;
+            };
+
+            // 1. Detectar formatos explícitos ON / OFF (trabajo / descanso):
+            //    Ej: "40s ON / 20s OFF (8 rounds)", "1:30 ON / 0:30 OFF x 6", "3 min ON / 1 min OFF (4 sets)", "30" ON / 30" OFF"
+            const onOffMatch = combined.match(/(\d{1,2}:\d{2}|\d+['’]\d{1,2}|\d+\s*(?:min(?:ute|uto)?s?|sec(?:ond)?s?|seg(?:undo)?s?|['’"]))\s*(?:ON|work|trabajo)\s*[\/+\-–—y&,\s]+(\d{1,2}:\d{2}|\d+['’]\d{1,2}|\d+\s*(?:min(?:ute|uto)?s?|sec(?:ond)?s?|seg(?:undo)?s?|['’"]))\s*(?:OFF|rest|descanso)/i);
+            if (onOffMatch) {
+                const workSec = Math.max(5, parseDurationToken(onOffMatch[1]));
+                const restSec = Math.max(0, parseDurationToken(onOffMatch[2]));
+                let rounds = extractRoundCount(combined);
+                const totalForMins = combined.match(/(?:for|durante)\s+(\d+)\s*min/i);
+                if (!rounds && totalForMins && (workSec + restSec) > 0) {
+                    rounds = Math.max(1, Math.round((parseInt(totalForMins[1], 10) * 60) / (workSec + restSec)));
+                }
+                if (!rounds) rounds = 6;
+                return { mode: 'tabata', rounds, workSec, restSec };
+            }
+
+            // 2. Detectar "Work X / Rest Y" o "X work / Y rest" (ej. "Work 2:00 / Rest 1:00 x 5" o "2' work / 1' rest (4 rounds)")
+            const workRestMatch = combined.match(/(?:work|trabajo)\s*:?\s*(\d{1,2}:\d{2}|\d+['’]\d{1,2}|\d+\s*(?:min(?:ute|uto)?s?|sec(?:ond)?s?|seg(?:undo)?s?|['’"]))\s*[\/+\-–—,\s]+(?:rest|descanso)\s*:?\s*(\d{1,2}:\d{2}|\d+['’]\d{1,2}|\d+\s*(?:min(?:ute|uto)?s?|sec(?:ond)?s?|seg(?:undo)?s?|['’"]))/i);
+            if (workRestMatch) {
+                const workSec = Math.max(5, parseDurationToken(workRestMatch[1]));
+                const restSec = Math.max(0, parseDurationToken(workRestMatch[2]));
+                let rounds = extractRoundCount(combined);
+                const totalForMins = combined.match(/(?:for|durante)\s+(\d+)\s*min/i);
+                if (!rounds && totalForMins && (workSec + restSec) > 0) {
+                    rounds = Math.max(1, Math.round((parseInt(totalForMins[1], 10) * 60) / (workSec + restSec)));
+                }
+                if (!rounds) rounds = 5;
+                return { mode: 'tabata', rounds, workSec, restSec };
+            }
+
+            // 3. Detectar bloques partidos por tramos de tiempo exacto (mm:ss - mm:ss), incluyendo si uno de los tramos es REST / DESCANSO / OFF:
+            //    Ej: "0:00 - 1:30 ... y 1:30 - 3:00 ... (3 rounds)" -> 6 intervalos de 1:30
+            //    Ej: "0:00 - 2:00 ... y 2:00 - 3:00 REST (4 rounds)" -> 4 rondas de 2:00 trabajo + 1:00 descanso
+            const rangeRegex = /(\d{1,2}:\d{2})\s*[-–—a]\s*(\d{1,2}:\d{2})([^\n]*)/gi;
+            const rawRanges = [];
+            let mRange;
+            while ((mRange = rangeRegex.exec(combined)) !== null) {
+                const startS = parseDurationToken(mRange[1]);
+                const endS = parseDurationToken(mRange[2]);
+                const lineRest = mRange[3] || '';
+                if (endS > startS) {
+                    const isRestSeg = /\b(rest|descanso|off|pausa)\b/i.test(lineRest);
+                    rawRanges.push({ startS, endS, durS: endS - startS, isRestSeg });
+                }
+            }
+            if (rawRanges.length >= 2) {
+                const uniqueRanges = [];
+                rawRanges.forEach(r => {
+                    if (!uniqueRanges.some(u => u.startS === r.startS && u.endS === r.endS)) {
+                        uniqueRanges.push(r);
+                    }
+                });
+                uniqueRanges.sort((a, b) => a.startS - b.startS);
+
+                const oneRoundSec = uniqueRanges[uniqueRanges.length - 1].endS - uniqueRanges[0].startS;
+                let macroRounds = extractRoundCount(combined);
+                const totalForMins = combined.match(/(?:for|durante)\s+(\d+)\s*min/i);
+                if (!macroRounds && totalForMins && oneRoundSec > 0) {
+                    macroRounds = Math.max(1, Math.round((parseInt(totalForMins[1], 10) * 60) / oneRoundSec));
+                }
+                if (!macroRounds) macroRounds = 1;
+
+                // Caso A: Hay exactamente 2 tramos y el segundo es descanso (ej. 0:00-2:00 trabajo, 2:00-3:00 rest)
+                if (uniqueRanges.length === 2 && !uniqueRanges[0].isRestSeg && uniqueRanges[1].isRestSeg) {
+                    return {
+                        mode: 'tabata',
+                        rounds: macroRounds,
+                        workSec: Math.max(5, uniqueRanges[0].durS),
+                        restSec: Math.max(0, uniqueRanges[1].durS)
+                    };
+                }
+
+                // Caso B: Varios subtramos activos consecutivos (ej. 0:00-1:30 y 1:30-3:00 en 3 rondas = 6 intervalos de 1:30)
+                const subIntervalsPerRound = uniqueRanges.length;
+                const avgSubDurSec = Math.round(uniqueRanges.reduce((acc, r) => acc + r.durS, 0) / subIntervalsPerRound);
+                return {
+                    mode: 'emom',
+                    rounds: subIntervalsPerRound * macroRounds,
+                    workSec: Math.max(5, avgSubDurSec),
+                    restSec: 0
+                };
+            }
+
+            // 4. Detectar bloques tipo Viernes F:
+            //    "Every 2 minutes for 16 minutes (4 rounds)" con "(Rest 1')" dentro de cada bloque -> 8 bloques de 1 min trabajo + 1 min descanso!
+            const everyMinMatch = combined.match(/(?:every|cada)\s+(\d{1,2}:\d{2}|\d+\s*(?:min(?:ute|uto)?s?|sec(?:ond)?s?|seg(?:undo)?s?|['’]))\s*(?:for|durante)\s+(\d{1,2}:\d{2}|\d+\s*(?:min(?:ute|uto)?s?|['’]))/i);
             if (everyMinMatch) {
-                const intervalMins = Math.max(1, parseInt(everyMinMatch[1], 10));
-                const totalMins = Math.max(intervalMins, parseInt(everyMinMatch[2], 10));
+                const intervalSec = parseDurationToken(everyMinMatch[1]);
+                const totalSec = parseDurationToken(everyMinMatch[2]);
+                if (intervalSec > 0 && totalSec >= intervalSec) {
+                    const totalIntervals = Math.max(1, Math.round(totalSec / intervalSec));
+                    // Comprobar si dentro del bloque indica un descanso fijo por intervalo, ej. "(Rest 1')" o "Rest 30s"
+                    const innerRestMatch = combined.match(/\(\s*(?:rest|descanso)\s+(\d{1,2}:\d{2}|\d+\s*(?:min(?:ute|uto)?s?|sec(?:ond)?s?|seg(?:undo)?s?|['’"]))\s*\)/i)
+                        || combined.match(/\b(?:rest|descanso)\s+(\d+\s*(?:sec(?:ond)?s?|seg(?:undo)?s?|")|\d+\s*(?:min(?:ute|uto)?s?|['’]))/i);
+                    if (innerRestMatch) {
+                        const restSec = parseDurationToken(innerRestMatch[1]);
+                        if (restSec > 0 && restSec < intervalSec) {
+                            return {
+                                mode: 'tabata',
+                                rounds: totalIntervals,
+                                workSec: intervalSec - restSec,
+                                restSec
+                            };
+                        }
+                    }
+                    return { mode: 'emom', rounds: totalIntervals, workSec: intervalSec, restSec: 0 };
+                }
+            }
+
+            // 5. Detectar "Min 1-2: ... Min 3-4: ..." / "Minutos 1-3: ... Minutos 4-6: ..."
+            const minSpanRegex = /min(?:uto)?s?\s*(\d+)\s*[-–—]\s*(\d+)/gi;
+            const minSpans = [];
+            let mSpan;
+            while ((mSpan = minSpanRegex.exec(combined)) !== null) {
+                const sMin = parseInt(mSpan[1], 10);
+                const eMin = parseInt(mSpan[2], 10);
+                if (eMin >= sMin) {
+                    minSpans.push({ sMin, eMin, durMin: (eMin - sMin + 1) });
+                }
+            }
+            if (minSpans.length >= 2) {
+                const subDurSec = minSpans[0].durMin * 60;
+                const rCount = extractRoundCount(combined);
+                const totalIntervals = rCount > 0 ? (rCount * minSpans.length) : minSpans.length;
+                const innerRestMatch = combined.match(/\(\s*(?:rest|descanso)\s+(\d{1,2}:\d{2}|\d+\s*(?:min(?:ute|uto)?s?|sec(?:ond)?s?|seg(?:undo)?s?|['’"]))\s*\)/i);
+                if (innerRestMatch) {
+                    const restSec = parseDurationToken(innerRestMatch[1]);
+                    if (restSec > 0 && restSec < subDurSec) {
+                        return { mode: 'tabata', rounds: totalIntervals, workSec: subDurSec - restSec, restSec };
+                    }
+                }
+                return { mode: 'emom', rounds: totalIntervals, workSec: subDurSec, restSec: 0 };
+            }
+
+            // 6. Detectar "E2MOM 16'" / "E3MOM 15 min" / "E90s 12'"
+            const exmomMatch = combined.match(/\bE(\d+)(?:MOM|min|m|['’])\s*(\d+)\s*(?:min(?:ute|uto)?s?|['’m])?/i);
+            if (exmomMatch) {
+                const intervalMins = Math.max(1, parseInt(exmomMatch[1], 10));
+                const totalMins = Math.max(intervalMins, parseInt(exmomMatch[2], 10));
                 const rounds = Math.max(1, Math.round(totalMins / intervalMins));
                 return { mode: 'emom', rounds, workSec: intervalMins * 60, restSec: 0 };
             }
 
-            const emomMatch = combined.match(/EMOM\s*(\d+)\s*['’m]?/i);
-            if (emomMatch) {
-                const mins = Math.max(1, parseInt(emomMatch[1], 10));
-                return { mode: 'emom', rounds: mins, workSec: 60, restSec: 0 };
+            // 7. Detectar bloques con "Rest X minute/s" entre dos partes For Time (ej. Miércoles C: 30 C2B + 10 BMU, Rest 1 minute, 10 BMU + 30 C2B)
+            //    o "X rounds ... Rest Y between rounds"
+            const betweenRestMatch = combined.match(/\b(?:rest|descanso)\s+(\d{1,2}:\d{2}|\d+\s*(?:min(?:ute|uto)?s?|sec(?:ond)?s?|seg(?:undo)?s?|['’"]))(?:\s*(?:between|entre)\s*(?:rounds?|rondas?|sets?|series?))?/i);
+            const isMultiPartWithRest = /\bfor\s+time\b/i.test(combined) && betweenRestMatch && !/\(\s*rest/i.test(combined);
+
+            // 8. Detectar formatos tipo "10 minutes (5 rondas)" / "10 min (5 rounds)" o "(5 rondas) 10 min"
+            const minWithRoundsMatch = combined.match(/(\d+)\s*(?:min(?:ute|uto)?s?|['’])\s*\(\s*(\d+)\s*(?:rondas?|rounds?)\s*\)/i)
+                || combined.match(/\(\s*(\d+)\s*(?:rondas?|rounds?)\s*\)\s*(\d+)\s*(?:min(?:ute|uto)?s?|['’])/i);
+            if (minWithRoundsMatch) {
+                const firstIsMins = /(\d+)\s*(?:min(?:ute|uto)?s?|['’])\s*\(/i.test(minWithRoundsMatch[0]);
+                const totalMins = Math.max(1, parseInt(firstIsMins ? minWithRoundsMatch[1] : minWithRoundsMatch[2], 10));
+                const rounds = Math.max(1, parseInt(firstIsMins ? minWithRoundsMatch[2] : minWithRoundsMatch[1], 10));
+                const totalSecs = totalMins * 60;
+                if (!/\bfor\s+time\b/i.test(combined) && rounds > 1 && totalSecs % rounds === 0) {
+                    return { mode: 'emom', rounds, workSec: Math.round(totalSecs / rounds), restSec: 0 };
+                }
+                return { mode: 'fortime', capMinutes: totalMins };
             }
 
-            // 2. Detectar TABATA
-            if (/tabata/i.test(combined)) {
+            // 9. Detectar EMOM X' / EMOM X min (incluyendo multi-parte como "3 bloques EMOM 5' (Rest 1' entre partes)")
+            const emomMatch = combined.match(/\bEMOM\s*(\d+)\s*(?:min(?:ute|uto)?s?|['’m])?/i);
+            if (emomMatch) {
+                const mins = Math.max(1, parseInt(emomMatch[1], 10));
+                const multiPartsMatch = combined.match(/(\d+)\s*(?:bloques?|parts?|partes?|series?)\s*EMOM/i);
+                const seriesCount = multiPartsMatch ? Math.max(1, parseInt(multiPartsMatch[1], 10)) : 1;
+                const seriesRestSec = (seriesCount > 1 && betweenRestMatch) ? parseDurationToken(betweenRestMatch[1]) : 0;
+                return {
+                    mode: 'emom',
+                    rounds: mins,
+                    workSec: 60,
+                    restSec: 0,
+                    series: seriesCount,
+                    seriesRestSec
+                };
+            }
+
+            // 10. Detectar TABATA
+            if (/\btabata\b/i.test(combined)) {
                 return { mode: 'tabata', rounds: 8, workSec: 20, restSec: 10 };
             }
 
-            // 3. Detectar AMRAP X min
-            const amrapMatch = combined.match(/AMRAP\s*(\d+)\s*['’m]?/i);
+            // 11. Detectar Multi-AMRAP (ej. "3 x AMRAP 4' (Rest 2')", "5 x AMRAP 2'", "2x AMRAP 5 min con 2 min descanso")
+            const multiAmrapMatch = combined.match(/(\d+)\s*[x×]\s*AMRAP\s*(\d+)\s*(?:min(?:ute|uto)?s?|['’m])?/i)
+                || combined.match(/AMRAP\s*(\d+)\s*(?:min(?:ute|uto)?s?|['’m])?\s*[x×]\s*(\d+)/i);
+            if (multiAmrapMatch) {
+                const firstIsCount = /(\d+)\s*[x×]\s*AMRAP/i.test(multiAmrapMatch[0]);
+                const count = Math.max(2, Math.min(20, parseInt(firstIsCount ? multiAmrapMatch[1] : multiAmrapMatch[2], 10)));
+                const workMins = Math.max(1, parseInt(firstIsCount ? multiAmrapMatch[2] : multiAmrapMatch[1], 10));
+                const restMatch = combined.match(/(?:rest|descanso|desc\.)\s*:?\s*(\d{1,2}:\d{2}|\d+['’]\d{1,2}|\d+\s*(?:min(?:ute|uto)?s?|sec(?:ond)?s?|seg(?:undo)?s?|['’"]))/i);
+                const restSec = restMatch ? parseDurationToken(restMatch[1]) : 60;
+                const amrapBlocks = [];
+                for (let i = 0; i < count; i++) {
+                    amrapBlocks.push({ workMins, restSec: i < count - 1 ? restSec : 0 });
+                }
+                return { mode: 'amrap', capMinutes: workMins, amrapBlocks };
+            }
+
+            // 11b. Detectar AMRAP único X min / AMRAP X'
+            const amrapMatch = combined.match(/\bAMRAP\s*(\d+)\s*(?:min(?:ute|uto)?s?|['’m])?/i);
             if (amrapMatch) {
                 const capMins = Math.max(1, parseInt(amrapMatch[1], 10));
                 return { mode: 'amrap', capMinutes: capMins };
             }
 
-            // 4. Detectar Time Cap: X minutes (FOR TIME)
-            const capMatch = combined.match(/time\s*cap\s*:?\s*(\d+)\s*min/i);
+            // 12. Detectar Time Cap: X minutes / Cap X' / cualquier duración explícita en minutos (FOR TIME)
+            const capMatch = combined.match(/(?:time\s*)?cap\s*:?\s*(\d+)\s*(?:min(?:ute|uto)?s?|['’])/i)
+                || combined.match(/(\d+)\s*min(?:ute|uto)?s?\b/i);
             const capMinutes = capMatch ? Math.max(1, parseInt(capMatch[1], 10)) : 15;
+
+            if (isMultiPartWithRest) {
+                const restSec = parseDurationToken(betweenRestMatch[1]);
+                const explicitSets = extractRoundCount(combined);
+                const seriesCount = explicitSets > 1 ? explicitSets : 2;
+                return {
+                    mode: 'fortime',
+                    capMinutes,
+                    series: seriesCount,
+                    seriesRestSec: restSec
+                };
+            }
+
             return { mode: 'fortime', capMinutes };
+        }
+
+        function clearLinkedPlaniFromTimer() {
+            timerState.linkedPlaniBlock = null;
+            document.getElementById('timer-plani-loaded-banner')?.classList.add('hidden');
         }
 
         function launchPlaniBlockInTimer(dayId, blockIdx) {
@@ -7299,17 +7607,48 @@ ${block.text || ''}`;
             switchTab('timer');
             setTimerMode(cfg.mode);
 
-            if (cfg.mode === 'fortime' || cfg.mode === 'amrap') {
-                const capInp = document.getElementById('timer-cap-minutes');
-                if (capInp) capInp.value = String(cfg.capMinutes || 15);
-            } else if (cfg.mode === 'emom' || cfg.mode === 'tabata') {
-                const rndInp = document.getElementById('timer-rounds-input');
-                if (rndInp) rndInp.value = String(cfg.rounds || 8);
-                setIntervalDurationSeconds('work', cfg.workSec || 60);
-                setIntervalDurationSeconds('rest', cfg.restSec || 0);
+            // Rellenar también los valores de respaldo por si el usuario cambia entre FOR TIME / AMRAP / EMOM / TABATA
+            const capInp = document.getElementById('timer-cap-minutes');
+            if (capInp) capInp.value = String(cfg.capMinutes || (cfg.rounds && cfg.workSec ? Math.max(1, Math.round((cfg.rounds * (cfg.workSec + (cfg.restSec || 0))) / 60)) : 15));
+            if (cfg.mode === 'amrap' && Array.isArray(cfg.amrapBlocks) && cfg.amrapBlocks.length >= 2) {
+                enableMultiAmrapMode(cfg.amrapBlocks);
+            } else {
+                disableMultiAmrapMode();
             }
 
-            launchFullScreenTimer();
+            if (cfg.mode === 'emom') {
+                emomConfig.everySec = cfg.workSec || 60;
+                emomConfig.rounds = cfg.rounds || 10;
+                syncEmomSetupUI();
+            } else if (cfg.mode === 'tabata') {
+                const rndInp = document.getElementById('timer-rounds-input');
+                if (rndInp) rndInp.value = String(cfg.rounds || 8);
+                setIntervalDurationSeconds('work', cfg.workSec || 20);
+                setIntervalDurationSeconds('rest', cfg.restSec || 10);
+            }
+
+            // Aplicar series y descanso entre series si el bloque lo incluye (ej. Rest 1' entre bloques)
+            if (cfg.series && cfg.series > 1 && (cfg.mode === 'fortime' || cfg.mode === 'emom')) {
+                toggleTimerSeriesBox(true);
+                const serInp = document.getElementById('timer-series-count');
+                if (serInp) serInp.value = String(cfg.series);
+                const rSecTotal = Math.max(0, Number(cfg.seriesRestSec) || 0);
+                setQuickSeriesRest(Math.floor(rSecTotal / 60), rSecTotal % 60);
+            } else {
+                toggleTimerSeriesBox(false);
+            }
+
+            // Mostrar aviso con el bloque cargado para que el usuario revise/modifique antes de pulsar COMENZAR
+            const banner = document.getElementById('timer-plani-loaded-banner');
+            if (banner) {
+                document.getElementById('timer-plani-banner-badge').textContent = `${day.dayLabel} • ${block.code || 'WOD'}`;
+                document.getElementById('timer-plani-banner-title').textContent = block.title || 'Bloque de Plani';
+                document.getElementById('timer-plani-banner-sub').textContent = `${block.subtitle ? block.subtitle + ' • ' : ''}Ajusta modo, rondas o tiempos si lo prefieres y pulsa COMENZAR.`;
+                banner.classList.remove('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Configuración cargada en el Timer. Revísala y pulsa COMENZAR.', 'info');
         }
 
         function launchActivePlaniModalInTimer() {
@@ -7317,9 +7656,6 @@ ${block.text || ''}`;
                 launchPlaniBlockInTimer(activePlaniModalRef.dayId, activePlaniModalRef.blockIdx);
             }
         }
-
-        // --- PWA: MANIFIESTO DINÁMICO E INSTALACIÓN EN MÓVIL ---
-        let deferredInstallPrompt = null;
 
         function initPwaSupport() {
             const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#eab308"/><g transform="translate(96,96) scale(13.33)" fill="none" stroke="#09090b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></g></svg>`;
@@ -7930,6 +8266,15 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             currentSeries: 1,
             seriesRestDuration: 0,
             seriesRestRemaining: 0,
+            // Multi-AMRAP (secuencia de bloques AMRAP con descansos individuales estilo SmartWOD)
+            isMultiAmrap: false,
+            amrapBlocks: [
+                { workMins: 2, restSec: 30 },
+                { workMins: 2, restSec: 0 }
+            ],
+            sequenceSteps: [], // [{ kind: 'work'|'rest', label: 'AMRAP, 2 min', durationSec: 120, amrapIndex: 1 }]
+            currentStepIndex: 0,
+            stepRemaining: 120,
             // Para EMOM / TABATA
             totalRounds: 10,
             currentRound: 1,
@@ -7940,6 +8285,161 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             splits: [],
             activeSplitToSave: null
         };
+
+        function formatHumanRestBadge(secs) {
+            const s = Math.max(0, Math.round(Number(secs) || 0));
+            if (s === 0) return '0 seg';
+            if (s < 60) return `${s} seg`;
+            if (s % 60 === 0) {
+                const m = s / 60;
+                return `${m} min`;
+            }
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')} min`;
+        }
+
+        function computeMultiAmrapTotalSeconds(blocks) {
+            if (!Array.isArray(blocks) || blocks.length === 0) return 0;
+            let total = 0;
+            blocks.forEach((b, idx) => {
+                total += Math.max(1, Number(b.workMins) || 1) * 60;
+                if (idx < blocks.length - 1) {
+                    total += Math.max(0, Number(b.restSec) || 0);
+                }
+            });
+            return total;
+        }
+
+        function renderMultiAmrapBuilder() {
+            const listEl = document.getElementById('multi-amrap-rows-list');
+            const badgeEl = document.getElementById('multi-amrap-series-badge');
+            const totalEl = document.getElementById('multi-amrap-total-time');
+            const descEl = document.getElementById('timer-mode-desc');
+            if (!listEl) return;
+
+            const blocks = timerState.amrapBlocks;
+            if (badgeEl) badgeEl.textContent = `${blocks.length} Series`;
+            if (descEl && timerState.mode === 'amrap' && timerState.isMultiAmrap) {
+                descEl.textContent = `${blocks.length} × AMRAP • El mayor número posible de rondas en`;
+            }
+
+            listEl.innerHTML = blocks.map((blk, idx) => {
+                const isLast = idx === blocks.length - 1;
+                const restSec = Math.max(0, Number(blk.restSec) || 0);
+                const restDisplay = restSec === 0
+                    ? '00:00'
+                    : (restSec < 60
+                        ? `00:${String(restSec).padStart(2, '0')}`
+                        : (restSec % 60 === 0
+                            ? String(restSec / 60)
+                            : `${String(Math.floor(restSec / 60)).padStart(2, '0')}:${String(restSec % 60).padStart(2, '0')}`));
+                const restUnitTxt = restSec < 60 ? 'seg descansar' : 'min descansar';
+
+                return `
+                    <div class="bg-zinc-950 border border-zinc-800 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                            <span class="w-5 text-xs font-bold text-zinc-500 text-center shrink-0">${idx + 1}</span>
+                            <input type="number" min="1" max="99" value="${blk.workMins}"
+                                onchange="updateMultiAmrapBlockWork(${idx}, this.value)"
+                                class="w-12 h-9 bg-zinc-900 border-2 border-yellow-500/70 rounded-lg text-center font-display text-base font-bold text-white focus:outline-none">
+                            <span class="text-xs font-bold text-zinc-300">min</span>
+                            ${!isLast ? `
+                                <input type="text" inputmode="numeric" value="${restDisplay}"
+                                    onchange="updateMultiAmrapBlockRest(${idx}, this.value)"
+                                    onfocus="this.select()"
+                                    title="Descanso tras AMRAP ${idx + 1} (ej. 30, 00:45, 1:15 o 2 min)"
+                                    class="w-16 h-9 bg-zinc-900 border border-zinc-600 focus:border-yellow-500 rounded-lg text-center font-mono text-xs font-bold text-white focus:outline-none ml-1">
+                                <span class="text-[11px] font-semibold text-zinc-400">${restUnitTxt}</span>
+                            ` : ''}
+                        </div>
+                        ${blocks.length > 2 ? `
+                        <button type="button" onclick="removeMultiAmrapBlock(${idx})" title="Eliminar serie" class="p-1.5 text-zinc-500 hover:text-red-400 shrink-0">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>` : '<span class="w-6 shrink-0"></span>'}
+                    </div>
+                `;
+            }).join('');
+
+            if (totalEl) {
+                totalEl.textContent = formatSecondsToMMSS(computeMultiAmrapTotalSeconds(blocks));
+            }
+            lucide.createIcons();
+        }
+
+        function enableMultiAmrapMode(customBlocks = null) {
+            timerState.isMultiAmrap = true;
+            if (Array.isArray(customBlocks) && customBlocks.length >= 2) {
+                timerState.amrapBlocks = customBlocks.map(b => ({
+                    workMins: Math.max(1, Number(b.workMins) || 2),
+                    restSec: Math.max(0, Number(b.restSec) || 0)
+                }));
+            } else {
+                const baseMins = Math.max(1, parseInt(document.getElementById('timer-cap-minutes')?.value, 10) || 2);
+                if (!Array.isArray(timerState.amrapBlocks) || timerState.amrapBlocks.length < 2) {
+                    timerState.amrapBlocks = [
+                        { workMins: baseMins, restSec: 30 },
+                        { workMins: baseMins, restSec: 0 }
+                    ];
+                }
+            }
+            document.getElementById('timer-single-cap-box')?.classList.add('hidden');
+            document.getElementById('timer-multi-amrap-box')?.classList.remove('hidden');
+            renderMultiAmrapBuilder();
+        }
+
+        function disableMultiAmrapMode() {
+            timerState.isMultiAmrap = false;
+            document.getElementById('timer-multi-amrap-box')?.classList.add('hidden');
+            document.getElementById('timer-single-cap-box')?.classList.remove('hidden');
+            const desc = document.getElementById('timer-mode-desc');
+            if (desc && timerState.mode === 'amrap') {
+                desc.textContent = 'El mayor número posible de rondas en';
+            }
+        }
+
+        function addMultiAmrapBlock() {
+            const last = timerState.amrapBlocks[timerState.amrapBlocks.length - 1] || { workMins: 2, restSec: 30 };
+            if (timerState.amrapBlocks.length >= 1 && (Number(last.restSec) || 0) === 0) {
+                const prevRest = timerState.amrapBlocks.length >= 2
+                    ? (Number(timerState.amrapBlocks[timerState.amrapBlocks.length - 2].restSec) || 30)
+                    : 30;
+                last.restSec = prevRest;
+            }
+            timerState.amrapBlocks.push({ workMins: last.workMins || 2, restSec: 0 });
+            renderMultiAmrapBuilder();
+        }
+
+        function removeMultiAmrapBlock(idx) {
+            if (timerState.amrapBlocks.length <= 2) {
+                disableMultiAmrapMode();
+                return;
+            }
+            timerState.amrapBlocks.splice(idx, 1);
+            renderMultiAmrapBuilder();
+        }
+
+        function updateMultiAmrapBlockWork(idx, val) {
+            if (!timerState.amrapBlocks[idx]) return;
+            timerState.amrapBlocks[idx].workMins = Math.max(1, Math.min(99, parseInt(val, 10) || 1));
+            renderMultiAmrapBuilder();
+        }
+
+        function updateMultiAmrapBlockRest(idx, rawVal) {
+            if (!timerState.amrapBlocks[idx]) return;
+            const s = String(rawVal || '').trim().toLowerCase();
+            let secs = 0;
+            if (s.includes(':')) {
+                const [m, sec] = s.split(':');
+                secs = (parseInt(m, 10) || 0) * 60 + (parseInt(sec, 10) || 0);
+            } else {
+                const num = parseInt(s.replace(/[^0-9]/g, ''), 10) || 0;
+                // Si escribe un número pequeño <= 10 (ej. "1" o "2"), SmartWOD lo interpreta como minutos; si >= 15 (ej. "30" o "45"), como segundos
+                secs = (num > 0 && num <= 10) ? num * 60 : num;
+            }
+            timerState.amrapBlocks[idx].restSec = Math.max(0, Math.min(3600, secs));
+            renderMultiAmrapBuilder();
+        }
 
         function toggleTimerSeriesBox(show) {
             const box = document.getElementById('timer-series-box');
@@ -7956,6 +8456,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 btn.classList.remove('hidden');
                 document.getElementById('timer-series-count').value = 1;
             }
+            updateTimerStartButtonTotal();
             lucide.createIcons();
         }
 
@@ -7964,6 +8465,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             if (!inp) return;
             const curr = parseInt(inp.value, 10) || 1;
             inp.value = Math.max(1, Math.min(20, curr + delta));
+            updateTimerStartButtonTotal();
         }
 
         function setQuickSeriesRest(mins, secs) {
@@ -7971,6 +8473,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             const sInp = document.getElementById('timer-series-rest-sec');
             if (mInp) mInp.value = mins;
             if (sInp) sInp.value = String(secs).padStart(2, '0');
+            updateTimerStartButtonTotal();
         }
 
         let sharedAudioCtx = null;
@@ -8049,36 +8552,50 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             const capLabel = document.getElementById('timer-cap-label');
             const seriesWrapper = document.getElementById('timer-series-wrapper');
 
+            const btnMultiAmrap = document.getElementById('btn-enable-multi-amrap');
             if (mode === 'fortime') {
                 desc.textContent = 'Lo más rápido posible por tiempo (cuenta ascendente)';
                 capLabel.textContent = 'Límite de tiempo:';
                 capBox.classList.remove('hidden');
                 intBox.classList.add('hidden');
+                document.getElementById('timer-cfg-emom')?.classList.add('hidden');
+                document.getElementById('timer-single-cap-box')?.classList.remove('hidden');
+                document.getElementById('timer-multi-amrap-box')?.classList.add('hidden');
+                if (btnMultiAmrap) btnMultiAmrap.classList.add('hidden');
                 if (seriesWrapper) seriesWrapper.classList.remove('hidden');
             } else if (mode === 'amrap') {
-                desc.textContent = 'Máximas rondas y repeticiones (cuenta atrás)';
+                desc.textContent = 'El mayor número posible de rondas en';
                 capLabel.textContent = 'Duración AMRAP:';
                 capBox.classList.remove('hidden');
                 intBox.classList.add('hidden');
+                document.getElementById('timer-cfg-emom')?.classList.add('hidden');
+                if (btnMultiAmrap) btnMultiAmrap.classList.remove('hidden');
                 if (seriesWrapper) seriesWrapper.classList.add('hidden');
                 toggleTimerSeriesBox(false);
+                if (timerState.isMultiAmrap) {
+                    document.getElementById('timer-single-cap-box')?.classList.add('hidden');
+                    document.getElementById('timer-multi-amrap-box')?.classList.remove('hidden');
+                    renderMultiAmrapBuilder();
+                } else {
+                    document.getElementById('timer-single-cap-box')?.classList.remove('hidden');
+                    document.getElementById('timer-multi-amrap-box')?.classList.add('hidden');
+                }
             } else if (mode === 'emom') {
-                desc.textContent = 'Cada minuto (o intervalo) en el minuto';
                 capBox.classList.add('hidden');
+                intBox.classList.add('hidden');
+                document.getElementById('timer-cfg-emom')?.classList.remove('hidden');
+                if (seriesWrapper) seriesWrapper.classList.remove('hidden');
+                syncEmomSetupUI();
+            } else if (mode === 'tabata') {
+                desc.textContent = 'Configura tu temporizador Tabata';
+                capBox.classList.add('hidden');
+                document.getElementById('timer-cfg-emom')?.classList.add('hidden');
                 intBox.classList.remove('hidden');
                 if (seriesWrapper) seriesWrapper.classList.remove('hidden');
-                document.getElementById('timer-rounds-input').value = 5;
-                setIntervalDurationSeconds('work', 60);
-                setIntervalDurationSeconds('rest', 0);
-            } else if (mode === 'tabata') {
-                desc.textContent = 'Intervalos de alta intensidad trabajo / descanso';
-                capBox.classList.add('hidden');
-                intBox.classList.remove('hidden');
-                if (seriesWrapper) seriesWrapper.classList.add('hidden');
-                toggleTimerSeriesBox(false);
                 document.getElementById('timer-rounds-input').value = 8;
                 setIntervalDurationSeconds('work', 20);
                 setIntervalDurationSeconds('rest', 10);
+                updateTimerStartButtonTotal();
             }
         }
 
@@ -8098,7 +8615,154 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             return `${baseTitle} (mm:ss)`;
         }
 
-        function setIntervalDurationSeconds(kind, rawSecs) {
+        let emomConfig = {
+            everySec: 60,
+            rounds: 10
+        };
+
+        function formatEmomDurationShort(totalSecs) {
+            const s = Math.max(5, Math.round(Number(totalSecs) || 60));
+            if (s < 60) return `${s} seg`;
+            if (s % 60 === 0) return `${s / 60} min`;
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
+        function formatEmomEveryPhrase(totalSecs) {
+            const s = Math.max(5, Math.round(Number(totalSecs) || 60));
+            if (s === 60) return 'Cada minuto';
+            if (s < 60) return `Cada ${s} segundos`;
+            if (s % 60 === 0) return `Cada ${s / 60} minutos`;
+            return `Cada ${formatSecondsToMMSS(s)} min`;
+        }
+
+        function syncEmomSetupUI() {
+            const everySec = Math.max(10, Math.min(1800, Number(emomConfig.everySec) || 60));
+            const rounds = Math.max(1, Math.min(60, Number(emomConfig.rounds) || 10));
+            emomConfig.everySec = everySec;
+            emomConfig.rounds = rounds;
+
+            const totalSec = everySec * rounds;
+            const desc = document.getElementById('timer-mode-desc');
+            if (desc && timerState.mode === 'emom') {
+                const totalPhrase = totalSec % 60 === 0
+                    ? `${totalSec / 60} ${totalSec === 60 ? 'minuto' : 'minutos'}`
+                    : formatSecondsToMMSS(totalSec);
+                desc.textContent = `${formatEmomEveryPhrase(everySec)} por ${totalPhrase}`;
+            }
+
+            const dispEl = document.getElementById('emom-every-display');
+            const unitEl = document.getElementById('emom-every-unit');
+            if (dispEl && unitEl) {
+                if (everySec < 60) {
+                    dispEl.value = String(everySec);
+                    unitEl.textContent = 'seg';
+                } else if (everySec % 60 === 0) {
+                    dispEl.value = String(everySec / 60);
+                    unitEl.textContent = 'min';
+                } else {
+                    dispEl.value = formatSecondsToMMSS(everySec);
+                    unitEl.textContent = 'mm:ss';
+                }
+            }
+
+            const selEl = document.getElementById('emom-for-select');
+            if (selEl) {
+                const maxOpt = Math.max(30, rounds + 5);
+                const opts = [];
+                for (let r = 1; r <= maxOpt; r++) {
+                    const tot = r * everySec;
+                    const label = `${formatEmomDurationShort(tot)} (${r}x)`;
+                    opts.push(`<option value="${r}" ${r === rounds ? 'selected' : ''}>${label}</option>`);
+                }
+                selEl.innerHTML = opts.join('');
+            }
+
+            // Sincronizar también con los inputs subyacentes usados por launchFullScreenTimer
+            const rndInp = document.getElementById('timer-rounds-input');
+            if (rndInp) rndInp.value = String(rounds);
+            setIntervalDurationSeconds('work', everySec);
+            setIntervalDurationSeconds('rest', 0);
+            updateTimerStartButtonTotal();
+        }
+
+        function setEmomEverySeconds(secs) {
+            emomConfig.everySec = Math.max(10, Math.min(1800, Math.round(Number(secs) || 60)));
+            syncEmomSetupUI();
+        }
+
+        function adjustEmomEvery(deltaSteps) {
+            const curr = emomConfig.everySec || 60;
+            // Si >= 60s y múltiplo de 60s, sube/baja de 1 en 1 minuto (1 -> 2 -> 3... como en SmartWOD); si < 60s o con segundos, de 15s en 15s
+            if (curr > 60 || (curr === 60 && deltaSteps > 0)) {
+                const step = (curr % 60 === 0) ? 60 : 15;
+                emomConfig.everySec = Math.max(15, Math.min(1800, curr + deltaSteps * step));
+            } else {
+                emomConfig.everySec = Math.max(15, Math.min(1800, curr + deltaSteps * 15));
+            }
+            syncEmomSetupUI();
+        }
+
+        function onEmomEveryManualInput(rawVal) {
+            const s = String(rawVal || '').trim().toLowerCase();
+            let secs = 60;
+            if (s.includes(':')) {
+                const [m, sec] = s.split(':');
+                secs = (parseInt(m, 10) || 0) * 60 + (parseInt(sec, 10) || 0);
+            } else if (/s|seg/.test(s)) {
+                secs = parseInt(s.replace(/[^0-9]/g, ''), 10) || 30;
+            } else {
+                const num = parseInt(s.replace(/[^0-9]/g, ''), 10) || 1;
+                // En SmartWOD, escribir "1", "2", "3"... en "Cada" significa minutos; si escribe >= 15 (ej. "30" o "45"), segundos
+                secs = (num >= 15) ? num : num * 60;
+            }
+            emomConfig.everySec = Math.max(10, Math.min(1800, secs));
+            syncEmomSetupUI();
+        }
+
+        function adjustEmomRounds(delta) {
+            emomConfig.rounds = Math.max(1, Math.min(60, (emomConfig.rounds || 10) + delta));
+            syncEmomSetupUI();
+        }
+
+        function onEmomForSelectChange(val) {
+            emomConfig.rounds = Math.max(1, Math.min(60, parseInt(val, 10) || 10));
+            syncEmomSetupUI();
+        }
+
+                function updateTimerStartButtonTotal() {
+            const subEl = document.getElementById('timer-start-total-sub');
+            if (!subEl) return;
+            const mode = timerState.mode;
+            const seriesBoxOpen = !document.getElementById('timer-series-box')?.classList.contains('hidden');
+            const seriesCount = seriesBoxOpen ? Math.max(1, parseInt(document.getElementById('timer-series-count')?.value, 10) || 1) : 1;
+            const sRestMin = parseInt(document.getElementById('timer-series-rest-min')?.value, 10) || 0;
+            const sRestSec = parseInt(document.getElementById('timer-series-rest-sec')?.value, 10) || 0;
+            const seriesRestTotal = seriesBoxOpen ? Math.max(0, sRestMin * 60 + sRestSec) : 0;
+
+            if (mode === 'tabata') {
+                const rounds = Math.max(1, parseInt(document.getElementById('timer-rounds-input')?.value, 10) || 8);
+                const workSec = Math.max(5, parseInt(document.getElementById('timer-work-sec')?.value, 10) || 20);
+                const restSec = Math.max(0, parseInt(document.getElementById('timer-rest-sec')?.value, 10) || 10);
+                // En SmartWOD Tabata, cada serie dura rounds * workSec + (rounds - 1) * restSec, más seriesRestTotal entre series
+                const oneSeriesSec = (rounds * workSec) + (Math.max(0, rounds - 1) * restSec);
+                const grandTotal = (seriesCount * oneSeriesSec) + (Math.max(0, seriesCount - 1) * seriesRestTotal);
+                subEl.textContent = `Tiempo total: ${formatSecondsToMMSS(grandTotal)}`;
+                subEl.classList.remove('hidden');
+            } else if ((mode === 'emom' || mode === 'fortime') && seriesCount > 1) {
+                const baseSec = mode === 'emom'
+                    ? (Number(emomConfig.everySec) || 60) * (Number(emomConfig.rounds) || 10)
+                    : (Math.max(1, parseInt(document.getElementById('timer-cap-minutes')?.value, 10) || 10) * 60);
+                const grandTotal = (seriesCount * baseSec) + (Math.max(0, seriesCount - 1) * seriesRestTotal);
+                subEl.textContent = `Tiempo total: ${formatSecondsToMMSS(grandTotal)}`;
+                subEl.classList.remove('hidden');
+            } else {
+                subEl.classList.add('hidden');
+            }
+        }
+
+                function setIntervalDurationSeconds(kind, rawSecs) {
             const minVal = kind === 'work' ? 5 : 0;
             const clamped = Math.max(minVal, Math.min(3600, Math.round(Number(rawSecs) || 0)));
             const hiddenEl = document.getElementById(kind === 'work' ? 'timer-work-sec' : 'timer-rest-sec');
@@ -8111,6 +8775,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             if (hiddenEl) hiddenEl.value = String(clamped);
             if (displayEl) displayEl.value = formatIntervalDurationSmart(clamped);
             if (labelEl) labelEl.textContent = getIntervalDurationUnitLabel(baseTitle, clamped);
+            updateTimerStartButtonTotal();
         }
 
         function adjustIntervalRounds(delta) {
@@ -8118,6 +8783,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             if (!inp) return;
             const curr = parseInt(inp.value, 10) || 1;
             inp.value = Math.max(1, Math.min(60, curr + delta));
+            updateTimerStartButtonTotal();
         }
 
         function adjustIntervalDuration(kind, delta) {
@@ -8275,6 +8941,173 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             if (clockEl) clockEl.classList.remove('hidden');
         }
 
+        function buildAmrapSequenceSteps(blocks) {
+            const steps = [];
+            blocks.forEach((b, idx) => {
+                const wMins = Math.max(1, Number(b.workMins) || 2);
+                steps.push({
+                    kind: 'work',
+                    amrapNumber: idx + 1,
+                    totalAmraps: blocks.length,
+                    label: `AMRAP, ${wMins} min`,
+                    subLabel: `${wMins} ${wMins === 1 ? 'minuto' : 'minutos'}`,
+                    durationSec: wMins * 60
+                });
+                if (idx < blocks.length - 1) {
+                    const rSec = Math.max(0, Number(b.restSec) || 0);
+                    if (rSec > 0) {
+                        const restTxt = rSec < 60
+                            ? `${rSec} segundos`
+                            : (rSec % 60 === 0
+                                ? `${rSec / 60} ${rSec === 60 ? 'minuto' : 'minutos'}`
+                                : `${formatSecondsToMMSS(rSec)} min`);
+                        steps.push({
+                            kind: 'rest',
+                            amrapNumber: idx + 1,
+                            totalAmraps: blocks.length,
+                            label: `DESCANSO, ${restTxt}`,
+                            subLabel: `Descanso • ${restTxt}`,
+                            durationSec: rSec
+                        });
+                    }
+                }
+            });
+            return steps;
+        }
+
+        function buildGeneralWorkoutTimelineSteps() {
+            // Si es Multi-AMRAP, usar su secuencia exacta
+            if (timerState.mode === 'amrap' && Array.isArray(timerState.sequenceSteps) && timerState.sequenceSteps.length > 0) {
+                return {
+                    header: `${timerState.amrapBlocks.length} x AMRAP`,
+                    steps: timerState.sequenceSteps
+                };
+            }
+            const steps = [];
+            const mode = timerState.mode;
+            const totalSeries = Math.max(1, Number(timerState.totalSeries) || 1);
+            const sRest = Math.max(0, Number(timerState.seriesRestDuration) || 0);
+            const restLabelTxt = sRest < 60
+                ? `${sRest} segundos`
+                : (sRest % 60 === 0 ? `${sRest / 60} ${sRest === 60 ? 'minuto' : 'minutos'}` : `${formatSecondsToMMSS(sRest)} min`);
+
+            const modeHeaderMap = {
+                fortime: totalSeries > 1 ? `${totalSeries} x FOR TIME` : 'FOR TIME',
+                amrap: totalSeries > 1 ? `${totalSeries} x AMRAP` : 'AMRAP',
+                emom: totalSeries > 1 ? `${totalSeries} x EMOM` : 'EMOM',
+                tabata: totalSeries > 1 ? `${totalSeries} x TABATA` : 'TABATA'
+            };
+
+            for (let s = 1; s <= totalSeries; s++) {
+                if (mode === 'fortime') {
+                    const mins = Math.round(timerState.capSeconds / 60);
+                    steps.push({
+                        kind: 'work',
+                        seriesIndex: s,
+                        label: `FOR TIME, límite de tiempo: ${mins} min`
+                    });
+                } else if (mode === 'amrap') {
+                    const mins = Math.round(timerState.capSeconds / 60);
+                    steps.push({
+                        kind: 'work',
+                        seriesIndex: s,
+                        label: `AMRAP, ${mins} min`
+                    });
+                } else if (mode === 'emom') {
+                    const everyTxt = formatEmomDurationShort(timerState.workDuration);
+                    const totalMinsNum = (timerState.workDuration * timerState.totalRounds) / 60;
+                    const durPhrase = Number.isInteger(totalMinsNum)
+                        ? `${totalMinsNum} ${totalMinsNum === 1 ? 'minuto' : 'minutos'}`
+                        : formatSecondsToMMSS(timerState.workDuration * timerState.totalRounds);
+                    steps.push({
+                        kind: 'work',
+                        seriesIndex: s,
+                        label: `Cada ${everyTxt} durante ${durPhrase}`
+                    });
+                } else if (mode === 'tabata') {
+                    steps.push({
+                        kind: 'work',
+                        seriesIndex: s,
+                        label: `TABATA, ${timerState.totalRounds} x ${timerState.workDuration}s / ${timerState.restDuration}s`
+                    });
+                }
+
+                if (s < totalSeries && sRest > 0) {
+                    steps.push({
+                        kind: 'rest',
+                        seriesIndex: s,
+                        label: `DESCANSO, ${restLabelTxt}`
+                    });
+                }
+            }
+            return {
+                header: modeHeaderMap[mode] || 'ENTRENAMIENTO',
+                steps
+            };
+        }
+
+        function getActiveTimelineStepIndex(steps) {
+            if (!steps || steps.length === 0) return -1;
+            if (timerState.phase === 'done') return steps.length;
+            if (timerState.phase === 'ready' || timerState.phase === 'prep') return -1;
+            if (timerState.mode === 'amrap' && Array.isArray(timerState.sequenceSteps) && timerState.sequenceSteps.length > 0) {
+                return timerState.currentStepIndex;
+            }
+            const curS = Math.max(1, Number(timerState.currentSeries) || 1);
+            const isSeriesRest = timerState.phase === 'series_rest';
+            return steps.findIndex(st => st.seriesIndex === curS && (isSeriesRest ? st.kind === 'rest' : st.kind === 'work'));
+        }
+
+        function renderFsSequenceTimeline() {
+            const box = document.getElementById('fs-sequence-timeline');
+            if (!box) return;
+            const { header, steps } = buildGeneralWorkoutTimelineSteps();
+            if (!steps || steps.length === 0) {
+                box.innerHTML = '';
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            const activeIdx = getActiveTimelineStepIndex(steps);
+            const isAllDone = timerState.phase === 'done';
+
+            box.innerHTML = `
+                <div class="font-display text-sm sm:text-base font-bold text-white mb-2">${header}</div>
+                <div class="relative pl-1 space-y-2.5">
+                    ${steps.map((st, idx) => {
+                        const isDone = idx < activeIdx;
+                        const isCurrent = idx === activeIdx;
+                        const isWork = st.kind === 'work';
+
+                        let circleHtml = '';
+                        if (isDone) {
+                            circleHtml = `<span class="w-5 h-5 rounded-full ${isWork ? 'bg-yellow-400 text-zinc-950' : 'bg-zinc-600 text-white'} flex items-center justify-center text-[11px] font-black shrink-0">✓</span>`;
+                        } else if (isCurrent) {
+                            circleHtml = `<span class="w-5 h-5 rounded-full border-2 ${isWork ? 'border-yellow-400 bg-yellow-400/20' : 'border-rose-400 bg-rose-400/20'} flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full ${isWork ? 'bg-yellow-400' : 'bg-rose-400'}"></span></span>`;
+                        } else {
+                            circleHtml = `<span class="w-5 h-5 rounded-full border-2 ${isWork ? 'border-yellow-500/45' : 'border-zinc-700'} shrink-0"></span>`;
+                        }
+
+                        const textClass = isCurrent
+                            ? (isWork ? 'text-white font-extrabold' : 'text-rose-300 font-extrabold')
+                            : (isDone ? 'text-zinc-500 font-semibold' : 'text-zinc-300 font-semibold');
+
+                        return `
+                            <div class="relative flex items-center gap-3 text-xs">
+                                <span class="absolute left-[13px] top-5 w-0.5 h-4 ${isDone ? 'bg-yellow-500/60' : 'bg-zinc-800'}"></span>
+                                ${circleHtml}
+                                <span class="${textClass}">${st.label}</span>
+                            </div>
+                        `;
+                    }).join('')}
+                    <div class="relative flex items-center gap-3 text-xs pt-0.5">
+                        <span class="w-5 h-5 rounded-full ${isAllDone ? 'bg-emerald-400 text-zinc-950' : 'text-zinc-400'} flex items-center justify-center text-xs font-black shrink-0">✓</span>
+                        <span class="${isAllDone ? 'text-emerald-400 font-bold' : 'text-zinc-500 font-semibold'}">${isAllDone ? 'Entrenamiento completado' : ''}</span>
+                    </div>
+                </div>
+            `;
+        }
+
         function launchFullScreenTimer() {
             // Desbloquear audio tras interacción del usuario
             playTimerBeep(520, 80);
@@ -8304,21 +9137,39 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             timerState.capSeconds = capMins * 60;
             timerState.roundsCount = 0;
             timerState.roundSplits = [];
+            timerState.sequenceSteps = [];
+            timerState.currentStepIndex = 0;
 
-            timerState.totalSeries = (mode === 'fortime' || mode === 'emom') ? Math.max(1, rawSeries) : 1;
-            timerState.currentSeries = 1;
-            timerState.seriesRestDuration = (mode === 'fortime' || mode === 'emom') ? totalSeriesRestSecs : 0;
+            const useMultiAmrap = (mode === 'amrap' && timerState.isMultiAmrap && Array.isArray(timerState.amrapBlocks) && timerState.amrapBlocks.length >= 2);
+            if (useMultiAmrap) {
+                timerState.sequenceSteps = buildAmrapSequenceSteps(timerState.amrapBlocks);
+                timerState.currentStepIndex = 0;
+                timerState.stepRemaining = timerState.sequenceSteps[0]?.durationSec || 120;
+                timerState.totalSeries = timerState.amrapBlocks.length;
+                timerState.currentSeries = 1;
+            } else {
+                timerState.totalSeries = (mode === 'fortime' || mode === 'emom' || mode === 'tabata') ? Math.max(1, rawSeries) : 1;
+                timerState.currentSeries = 1;
+            }
+
+            timerState.seriesRestDuration = (mode === 'fortime' || mode === 'emom' || mode === 'tabata') ? totalSeriesRestSecs : 0;
             timerState.seriesRestRemaining = timerState.seriesRestDuration;
 
-            if (mode === 'emom' || mode === 'tabata') {
-                timerState.totalRounds = Math.max(1, parseInt(document.getElementById('timer-rounds-input')?.value, 10) || 5);
-                timerState.workDuration = Math.max(5, parseInt(document.getElementById('timer-work-sec')?.value, 10) || 60);
-                timerState.restDuration = Math.max(0, parseInt(document.getElementById('timer-rest-sec')?.value, 10) || 0);
+            if (mode === 'emom') {
+                timerState.totalRounds = Math.max(1, Number(emomConfig.rounds) || 10);
+                timerState.workDuration = Math.max(5, Number(emomConfig.everySec) || 60);
+                timerState.restDuration = 0;
+                timerState.currentRound = 1;
+                timerState.phaseRemaining = timerState.workDuration;
+            } else if (mode === 'tabata') {
+                timerState.totalRounds = Math.max(1, parseInt(document.getElementById('timer-rounds-input')?.value, 10) || 8);
+                timerState.workDuration = Math.max(5, parseInt(document.getElementById('timer-work-sec')?.value, 10) || 20);
+                timerState.restDuration = Math.max(0, parseInt(document.getElementById('timer-rest-sec')?.value, 10) || 10);
                 timerState.currentRound = 1;
                 timerState.phaseRemaining = timerState.workDuration;
             }
 
-            const modeNames = { fortime: 'FOR TIME', amrap: 'AMRAP', emom: 'EMOM', tabata: 'TABATA' };
+            const modeNames = { fortime: 'FOR TIME', amrap: useMultiAmrap ? `${timerState.amrapBlocks.length} × AMRAP` : 'AMRAP', emom: 'EMOM', tabata: 'TABATA' };
             const modeLabel = modeNames[mode] || 'FOR TIME';
             const linkedBlock = timerState.linkedPlaniBlock;
             document.getElementById('fs-timer-mode-badge').textContent = linkedBlock ? `${linkedBlock.code}: ${linkedBlock.title}` : modeLabel;
@@ -8339,7 +9190,10 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 ? ` • ${timerState.totalSeries} series${timerState.seriesRestDuration > 0 ? ' (desc. ' + formatSecondsToMMSS(timerState.seriesRestDuration) + ')' : ' (sin descanso)'}`
                 : '';
 
-            if (mode === 'fortime' || mode === 'amrap') {
+            if (useMultiAmrap) {
+                const totSec = computeMultiAmrapTotalSeconds(timerState.amrapBlocks);
+                document.getElementById('fs-timer-subtitle').textContent = `${timerState.amrapBlocks.length} series AMRAP • Tiempo total: ${formatSecondsToMMSS(totSec)}`;
+            } else if (mode === 'fortime' || mode === 'amrap') {
                 document.getElementById('fs-timer-subtitle').textContent = `Límite de tiempo: ${capMins} min${seriesInfoSuffix}`;
             } else {
                 document.getElementById('fs-timer-subtitle').textContent = `${timerState.totalRounds} rondas • ${timerState.workDuration}s trabajo${timerState.restDuration > 0 ? ' / ' + timerState.restDuration + 's desc.' : ''}${seriesInfoSuffix}`;
@@ -8357,11 +9211,12 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 }
             }
 
+            renderFsSequenceTimeline();
             renderFsRoundSplitsList();
             document.getElementById('fs-workout-drawer')?.classList.add('hidden');
             const topLbl = document.getElementById('fs-top-rounds-toggle-label');
             const topChev = document.getElementById('fs-top-rounds-chevron');
-            if (topLbl) topLbl.textContent = 'Ver tiempos de ronda';
+            if (topLbl) topLbl.textContent = 'Ver entrenamiento';
             if (topChev) topChev.classList.remove('rotate-180');
 
             document.getElementById('fs-rounds-count').textContent = '0';
@@ -8414,17 +9269,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         }
 
         function syncLandscapeImmersiveMode() {
-            const overlayEl = document.getElementById('fullscreen-timer-overlay');
-            if (!overlayEl || overlayEl.classList.contains('hidden')) {
-                exitImmersiveFullscreenSafe();
-                return;
-            }
-            const isLandscape = window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
-            if (isLandscape) {
-                enterImmersiveFullscreenSafe();
-            } else {
-                exitImmersiveFullscreenSafe();
-            }
+            // El overlay ya ocupa 100vw x 100dvh a pantalla completa vía CSS sin disparar el aviso del sistema de requestFullscreen()
+            exitImmersiveFullscreenSafe();
         }
 
         window.addEventListener('orientationchange', () => setTimeout(syncLandscapeImmersiveMode, 120));
@@ -8506,13 +9352,63 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 } else if (timerState.prepRemaining <= 0) {
                     timerState.phase = 'work';
                     playTimerBeep(1046, 450);
-                    speakSpanish(timerState.totalSeries > 1 ? '¡Serie 1, tiempo!' : '¡Tiempo!');
+                    if (timerState.sequenceSteps && timerState.sequenceSteps.length > 0) {
+                        speakSpanish('¡AMRAP 1, tiempo!');
+                    } else {
+                        speakSpanish(timerState.totalSeries > 1 ? '¡Serie 1, tiempo!' : '¡Tiempo!');
+                    }
+                    renderFsSequenceTimeline();
                 }
                 updateFullScreenTimerDisplay();
                 return;
             }
 
             if (timerState.phase === 'done') return;
+
+            // Ejecución secuencial Multi-AMRAP (trabajo + descansos individuales por serie)
+            if (timerState.mode === 'amrap' && timerState.sequenceSteps && timerState.sequenceSteps.length > 0) {
+                timerState.elapsedSeconds += 1;
+                timerState.totalWorkoutSeconds += 1;
+                timerState.stepRemaining -= 1;
+
+                const currStep = timerState.sequenceSteps[timerState.currentStepIndex];
+                if (currStep && currStep.kind === 'work' && timerState.stepRemaining === 60 && currStep.durationSec > 60) {
+                    speakSpanish('Último minuto');
+                } else if (timerState.stepRemaining === 10 && currStep && currStep.kind === 'work') {
+                    speakSpanish('Diez segundos');
+                } else if (timerState.stepRemaining === 3 || timerState.stepRemaining === 2 || timerState.stepRemaining === 1) {
+                    playTimerBeep(660, 140);
+                }
+
+                if (timerState.stepRemaining <= 0) {
+                    if (timerState.currentStepIndex + 1 < timerState.sequenceSteps.length) {
+                        timerState.currentStepIndex += 1;
+                        const nextStep = timerState.sequenceSteps[timerState.currentStepIndex];
+                        timerState.stepRemaining = nextStep.durationSec;
+                        timerState.phase = nextStep.kind === 'rest' ? 'rest' : 'work';
+                        timerState.currentSeries = nextStep.amrapNumber;
+                        const serCurEl = document.getElementById('fs-series-current');
+                        if (serCurEl) serCurEl.textContent = String(timerState.currentSeries);
+
+                        if (nextStep.kind === 'rest') {
+                            playTimerBeep(520, 400);
+                            speakSpanish(`Descanso, ${formatHumanRestBadge(nextStep.durationSec)}`);
+                        } else {
+                            playTimerBeep(1046, 450);
+                            speakSpanish(`¡AMRAP ${nextStep.amrapNumber}, tiempo!`);
+                        }
+                        renderFsSequenceTimeline();
+                    } else {
+                        timerState.phase = 'done';
+                        playTimerBeep(1046, 700);
+                        speakSpanish('¡Entrenamiento terminado!');
+                        clearInterval(timerState.intervalId);
+                        renderFsSequenceTimeline();
+                    }
+                }
+                updateFullScreenTimerDisplay();
+                return;
+            }
 
             // Descanso entre series (FOR TIME o EMOM con múltiples series y descanso > 0)
             if (timerState.phase === 'series_rest') {
@@ -8533,6 +9429,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                     timerState.phaseRemaining = timerState.workDuration;
                     playTimerBeep(1046, 450);
                     speakSpanish(`¡Serie ${timerState.currentSeries}!`);
+                    renderFsSequenceTimeline();
                 }
                 updateFullScreenTimerDisplay();
                 return;
@@ -8559,6 +9456,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                             timerState.seriesRestRemaining = timerState.seriesRestDuration;
                             playTimerBeep(520, 400);
                             speakSpanish(`Fin de serie ${timerState.currentSeries}. Descanso`);
+                            renderFsSequenceTimeline();
                         } else {
                             // Descanso = 0: pasa directo a la siguiente serie
                             timerState.currentSeries += 1;
@@ -8593,12 +9491,13 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                     } else {
                         if (timerState.currentRound >= timerState.totalRounds) {
                             // Fin de las rondas de la serie actual
-                            if (mode === 'emom' && timerState.currentSeries < timerState.totalSeries) {
+                            if ((mode === 'emom' || mode === 'tabata') && timerState.currentSeries < timerState.totalSeries) {
                                 if (timerState.seriesRestDuration > 0) {
                                     timerState.phase = 'series_rest';
                                     timerState.seriesRestRemaining = timerState.seriesRestDuration;
                                     playTimerBeep(520, 400);
                                     speakSpanish(`Fin de serie ${timerState.currentSeries}. Descanso`);
+                                    renderFsSequenceTimeline();
                                 } else {
                                     // Descanso = 0: arranca inmediatamente la siguiente serie
                                     timerState.currentSeries += 1;
@@ -8660,6 +9559,34 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 return;
             }
 
+            // Vista en pantalla completa para Multi-AMRAP (estilo captura 2: etiqueta "2 minutos" / "DESCANSO" + cuenta atrás)
+            if (timerState.mode === 'amrap' && timerState.sequenceSteps && timerState.sequenceSteps.length > 0) {
+                const currStep = timerState.sequenceSteps[timerState.currentStepIndex] || timerState.sequenceSteps[timerState.sequenceSteps.length - 1];
+                const isRest = currStep.kind === 'rest';
+                const rem = Math.max(0, timerState.stepRemaining);
+
+                if (timerState.phase === 'done') {
+                    phaseEl.textContent = 'FINALIZADO';
+                    phaseEl.className = 'text-xs sm:text-sm font-bold uppercase tracking-widest text-yellow-400 mb-1';
+                    clockEl.textContent = '00:00';
+                    clockEl.className = 'font-display text-7xl sm:text-8xl font-bold tracking-tight text-yellow-400 leading-none';
+                    ringEl.style.stroke = '#eab308';
+                    ringEl.style.strokeDashoffset = String(circumference);
+                    return;
+                }
+
+                phaseEl.textContent = isRest
+                    ? `${currStep.subLabel}`
+                    : `AMRAP ${currStep.amrapNumber}/${currStep.totalAmraps} • ${currStep.subLabel}`;
+                phaseEl.className = `text-xs sm:text-sm font-bold uppercase tracking-widest ${isRest ? 'text-rose-400' : 'text-amber-400'} mb-1`;
+                clockEl.textContent = formatSecondsToMMSS(rem);
+                clockEl.className = `font-display text-7xl sm:text-8xl font-bold tracking-tight ${isRest ? 'text-rose-400' : 'text-amber-400'} leading-none`;
+                const ratio = Math.min(1, rem / Math.max(1, currStep.durationSec));
+                ringEl.style.stroke = isRest ? '#fb7185' : '#f59e0b';
+                ringEl.style.strokeDashoffset = String(circumference * (1 - ratio));
+                return;
+            }
+
             const mode = timerState.mode;
             const seriesPrefix = timerState.totalSeries > 1 ? `SERIE ${timerState.currentSeries}/${timerState.totalSeries} • ` : '';
             let displaySecs = timerState.elapsedSeconds;
@@ -8674,12 +9601,13 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 clockEl.className = 'font-display text-7xl sm:text-8xl font-bold tracking-tight text-yellow-400 leading-none';
             } else if (mode === 'amrap') {
                 const rem = Math.max(0, timerState.capSeconds - timerState.elapsedSeconds);
-                phaseEl.textContent = timerState.phase === 'done' ? 'FINALIZADO' : 'TIEMPO RESTANTE';
-                phaseEl.className = 'text-xs sm:text-sm font-bold uppercase tracking-widest text-sky-400 mb-1';
+                const amrapMins = Math.round(timerState.capSeconds / 60);
+                phaseEl.textContent = timerState.phase === 'done' ? 'FINALIZADO' : `${amrapMins} ${amrapMins === 1 ? 'MINUTO' : 'MINUTOS'}`;
+                phaseEl.className = 'text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-400 mb-1';
                 displaySecs = rem;
                 ratio = Math.min(1, rem / timerState.capSeconds);
-                ringEl.style.stroke = '#38bdf8';
-                clockEl.className = 'font-display text-7xl sm:text-8xl font-bold tracking-tight text-sky-400 leading-none';
+                ringEl.style.stroke = '#f59e0b';
+                clockEl.className = 'font-display text-7xl sm:text-8xl font-bold tracking-tight text-amber-400 leading-none';
             } else {
                 const isRest = timerState.phase === 'rest';
                 phaseEl.textContent = timerState.phase === 'done'
@@ -8736,6 +9664,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             }
             renderFsRoundSplitsList();
             playTimerBeep(740, 90);
+            speakSpanish(`Ronda ${timerState.roundsCount}`);
         }
 
         function toggleFsWorkoutDrawer() {
@@ -8745,7 +9674,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             if (!drawer) return;
             const willOpen = drawer.classList.contains('hidden');
             drawer.classList.toggle('hidden');
-            if (topLbl) topLbl.textContent = willOpen ? 'Ocultar tiempos' : 'Ver tiempos de ronda';
+            if (topLbl) topLbl.textContent = willOpen ? 'Oculta el entrenamiento' : 'Ver entrenamiento';
             if (topChev) topChev.classList.toggle('rotate-180', willOpen);
             if (willOpen) renderFsRoundSplitsList();
         }
@@ -8795,7 +9724,11 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             }
 
             // Registrar también la ronda en el desglose de rondas
+            // Incrementar ronda silenciosamente para que solo cante el tiempo del parcial
+            const prevVoice = timerState.voiceEnabled;
+            timerState.voiceEnabled = false;
             incrementFsRounds();
+            timerState.voiceEnabled = prevVoice;
 
             const splitObj = buildCurrentSplitObject();
             playTimerBeep(980, 220);
@@ -9219,6 +10152,18 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.setBarbellWeight = setBarbellWeight;
         window.renderBarbellPlatesVisual = renderBarbellPlatesVisual;
         window.launchPlaniBlockInTimer = launchPlaniBlockInTimer;
+        window.clearLinkedPlaniFromTimer = clearLinkedPlaniFromTimer;
+        window.enableMultiAmrapMode = enableMultiAmrapMode;
+        window.disableMultiAmrapMode = disableMultiAmrapMode;
+        window.addMultiAmrapBlock = addMultiAmrapBlock;
+        window.removeMultiAmrapBlock = removeMultiAmrapBlock;
+        window.updateMultiAmrapBlockWork = updateMultiAmrapBlockWork;
+        window.updateMultiAmrapBlockRest = updateMultiAmrapBlockRest;
+        window.setEmomEverySeconds = setEmomEverySeconds;
+        window.adjustEmomEvery = adjustEmomEvery;
+        window.onEmomEveryManualInput = onEmomEveryManualInput;
+        window.adjustEmomRounds = adjustEmomRounds;
+        window.onEmomForSelectChange = onEmomForSelectChange;
         window.launchActivePlaniModalInTimer = launchActivePlaniModalInTimer;
         window.handleInstallPwaClick = handleInstallPwaClick;
         window.handleNotificationButtonClick = handleNotificationButtonClick;
