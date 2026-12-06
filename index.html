@@ -313,6 +313,9 @@
             #fullscreen-timer-overlay {
                 padding: 0.35rem 0.85rem 0.45rem 0.85rem !important;
             }
+            #fs-top-bar {
+                display: none !important;
+            }
             #fs-ring-svg {
                 display: none !important;
             }
@@ -325,7 +328,7 @@
             #fs-workout-drawer:not(.hidden) {
                 width: 42% !important;
                 max-width: 24rem !important;
-                max-height: 74dvh !important;
+                max-height: 76dvh !important;
                 margin-bottom: 0 !important;
                 flex-shrink: 0 !important;
             }
@@ -338,14 +341,14 @@
                 width: 100% !important;
             }
             #fs-main-clock {
-                font-size: clamp(7.2rem, 56dvh, 17.5rem) !important;
+                font-size: clamp(7.5rem, 62dvh, 18.5rem) !important;
                 line-height: 0.84 !important;
                 letter-spacing: -0.01em !important;
                 text-align: center !important;
                 width: 100% !important;
             }
             #fs-workout-drawer:not(.hidden) ~ #fs-clock-wrapper #fs-main-clock {
-                font-size: clamp(4.8rem, 40dvh, 10.5rem) !important;
+                font-size: clamp(4.8rem, 42dvh, 11rem) !important;
             }
             #fs-ready-play-state > div {
                 width: 5.5rem !important;
@@ -358,18 +361,12 @@
                 max-width: 100% !important;
                 padding-top: 0.1rem !important;
             }
-            #fs-workout-btn {
-                display: none !important;
-            }
             #fs-bottom-controls-row {
-                justify-content: center !important;
-                position: relative !important;
+                justify-content: space-between !important;
             }
             #fs-add-round-btn {
-                position: absolute !important;
-                right: 0 !important;
-                width: 3.4rem !important;
-                height: 3.4rem !important;
+                width: 3.1rem !important;
+                height: 3.1rem !important;
             }
         }
     </style>
@@ -1845,8 +1842,8 @@
 
     <!-- PANTALLA COMPLETA DEL TEMPORIZADOR SMARTWOD (Vertical y Horizontal TV) -->
     <div id="fullscreen-timer-overlay" class="hidden fixed inset-0 z-50 bg-black text-white flex flex-col justify-between overflow-hidden select-none">
-        <!-- Barra superior reloj -->
-        <div class="grid grid-cols-3 items-center gap-2 shrink-0 w-full">
+        <!-- Barra superior reloj (oculta automáticamente en horizontal para vista TV limpia) -->
+        <div id="fs-top-bar" class="grid grid-cols-3 items-center gap-2 shrink-0 w-full">
             <div class="flex justify-start">
                 <button type="button" onclick="exitFullScreenTimer()" class="px-3 py-2 rounded-xl bg-zinc-900/90 border border-zinc-800 text-zinc-300 hover:text-white flex items-center gap-1 text-xs font-bold">
                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
@@ -1855,11 +1852,7 @@
             </div>
 
             <div class="text-center min-w-0 flex flex-col items-center">
-                <div id="fs-timer-mode-badge" class="font-display text-sm sm:text-lg font-bold uppercase tracking-widest text-yellow-400 leading-tight">FOR TIME</div>
-                <button type="button" onclick="toggleFsWorkoutDrawer()" id="fs-top-rounds-toggle" class="mt-0.5 inline-flex items-center gap-1 text-[11px] sm:text-xs text-zinc-300 hover:text-yellow-400 font-semibold truncate">
-                    <span id="fs-top-rounds-toggle-label">Ver tiempos de ronda</span>
-                    <i id="fs-top-rounds-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform"></i>
-                </button>
+                <div id="fs-timer-mode-badge" class="font-display text-base sm:text-lg font-bold uppercase tracking-widest text-yellow-400 leading-tight truncate max-w-full">FOR TIME</div>
             </div>
 
             <div class="flex justify-end">
@@ -1936,42 +1929,41 @@
 
         </div>
 
-        <!-- Barra inferior: Tiempos Ronda | Parcial + Deslizar para TERMINAR | + Ronda -->
+        <!-- Barra inferior ergonómica: [Entrenamiento] (izquierda) | [TERMINAR ->] (centro compacto) | [PARCIAL] + [+ Ronda] (derecha) -->
         <div id="fs-bottom-bar" class="max-w-3xl w-full mx-auto shrink-0 pt-1">
-            <div id="fs-bottom-controls-row" class="flex items-center justify-between gap-2 sm:gap-3">
-                <!-- Botón Tiempos Ronda (oculto en horizontal para centrar controles) -->
-                <button id="fs-workout-btn" type="button" onclick="toggleFsWorkoutDrawer()" class="px-3 py-3 rounded-2xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 hover:text-white flex items-center gap-1.5 shrink-0">
-                    <i data-lucide="list-ordered" class="w-4 h-4 text-yellow-400"></i>
-                    <span>Rondas</span>
+            <div id="fs-bottom-controls-row" class="flex items-center justify-between gap-1.5 sm:gap-2.5">
+                <!-- Izquierda: Botón Entrenamiento (abre/cierra estructura y tiempos de ronda) -->
+                <button id="fs-workout-btn" type="button" onclick="toggleFsWorkoutDrawer()" title="Ver / ocultar entrenamiento y rondas" class="px-2.5 sm:px-3.5 h-12 sm:h-13 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-zinc-200 hover:text-white flex items-center justify-center gap-1.5 shrink-0 transition-all">
+                    <i data-lucide="list-ordered" class="w-4 h-4 text-yellow-400 shrink-0"></i>
+                    <span id="fs-bottom-workout-label" class="font-display text-[11px] sm:text-xs font-bold uppercase tracking-wider">Entreno</span>
                 </button>
 
-                <!-- Controles centrales: Botón Parcial + Deslizador TERMINAR estilo SmartWOD -->
-                <div class="flex-1 flex items-center justify-center gap-2 max-w-md mx-auto">
-                    <button id="fs-split-btn" type="button" onclick="recordTimerSplitAndSpeak()" title="Registrar parcial de un atleta sin parar el reloj" class="px-3.5 sm:px-4 h-12 sm:h-14 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-yellow-500/50 text-yellow-400 font-display text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shrink-0 transition-all">
-                        <i data-lucide="flag" class="w-4 h-4"></i>
-                        <span>PARCIAL</span>
-                    </button>
-
-                    <!-- Barra deslizante TERMINAR (funciona tanto en marcha como en Pause) -->
-                    <div id="fs-slide-track" class="relative flex-1 h-12 sm:h-14 rounded-full bg-zinc-800/95 border border-zinc-700 overflow-hidden flex items-center justify-center shadow-inner">
-                        <div id="fs-slide-fill" class="absolute inset-y-0 left-0 w-12 sm:w-14 bg-yellow-400/25 rounded-full pointer-events-none"></div>
-                        <span id="fs-slide-label" class="font-display text-xs sm:text-sm font-bold uppercase tracking-widest text-zinc-300 pl-8 pr-3 pointer-events-none select-none">
-                            TERMINAR
-                        </span>
-                        <div id="fs-slide-thumb" role="button" tabindex="0" aria-label="Desliza para terminar" class="absolute left-1 top-1 bottom-1 w-10 sm:w-12 rounded-full bg-yellow-400 text-zinc-950 flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing">
-                            <svg class="w-5 h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                <polyline points="12 5 19 12 12 19"></polyline>
-                            </svg>
-                        </div>
+                <!-- Centro: Deslizador TERMINAR más compacto -->
+                <div id="fs-slide-track" class="relative w-36 sm:w-48 h-12 sm:h-13 rounded-full bg-zinc-800/95 border border-zinc-700 overflow-hidden flex items-center justify-center shadow-inner shrink">
+                    <div id="fs-slide-fill" class="absolute inset-y-0 left-0 w-11 sm:w-12 bg-yellow-400/25 rounded-full pointer-events-none"></div>
+                    <span id="fs-slide-label" class="font-display text-[11px] sm:text-xs font-bold uppercase tracking-widest text-zinc-300 pl-9 pr-2 pointer-events-none select-none">
+                        TERMINAR
+                    </span>
+                    <div id="fs-slide-thumb" role="button" tabindex="0" aria-label="Desliza para terminar" class="absolute left-1 top-1 bottom-1 w-10 sm:w-11 rounded-full bg-yellow-400 text-zinc-950 flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
                     </div>
                 </div>
 
-                <!-- Botón + Contador de rondas estilo SmartWOD -->
-                <button id="fs-add-round-btn" type="button" onclick="incrementFsRounds()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border-2 border-zinc-700 flex flex-col items-center justify-center text-white shrink-0" title="Sumar ronda (+1)">
-                    <i data-lucide="plus" class="w-5 h-5 text-yellow-400"></i>
-                    <span class="text-[9px] font-bold uppercase text-zinc-400 -mt-0.5">Ronda</span>
-                </button>
+                <!-- Derecha: Botón PARCIAL + Botón + Ronda -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button id="fs-split-btn" type="button" onclick="recordTimerSplitAndSpeak()" title="Registrar parcial de un atleta sin parar el reloj" class="px-3 sm:px-4 h-12 sm:h-13 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-yellow-500/50 text-yellow-400 font-display text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1 shrink-0 transition-all">
+                        <i data-lucide="flag" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                        <span>PARCIAL</span>
+                    </button>
+
+                    <button id="fs-add-round-btn" type="button" onclick="incrementFsRounds()" class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border-2 border-zinc-700 flex flex-col items-center justify-center text-white shrink-0" title="Sumar ronda (+1)">
+                        <i data-lucide="plus" class="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400"></i>
+                        <span class="text-[8px] sm:text-[9px] font-bold uppercase text-zinc-400 -mt-0.5">Ronda</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -9214,10 +9206,10 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             renderFsSequenceTimeline();
             renderFsRoundSplitsList();
             document.getElementById('fs-workout-drawer')?.classList.add('hidden');
-            const topLbl = document.getElementById('fs-top-rounds-toggle-label');
-            const topChev = document.getElementById('fs-top-rounds-chevron');
-            if (topLbl) topLbl.textContent = 'Ver entrenamiento';
-            if (topChev) topChev.classList.remove('rotate-180');
+            const botLbl = document.getElementById('fs-bottom-workout-label');
+            const botBtn = document.getElementById('fs-workout-btn');
+            if (botLbl) botLbl.textContent = 'Entreno';
+            if (botBtn) botBtn.className = 'px-2.5 sm:px-3.5 h-12 sm:h-13 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-zinc-200 hover:text-white flex items-center justify-center gap-1.5 shrink-0 transition-all';
 
             document.getElementById('fs-rounds-count').textContent = '0';
             document.getElementById('fs-last-round-hint')?.classList.add('hidden');
@@ -9669,14 +9661,21 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
 
         function toggleFsWorkoutDrawer() {
             const drawer = document.getElementById('fs-workout-drawer');
-            const topLbl = document.getElementById('fs-top-rounds-toggle-label');
-            const topChev = document.getElementById('fs-top-rounds-chevron');
+            const btn = document.getElementById('fs-workout-btn');
+            const lbl = document.getElementById('fs-bottom-workout-label');
             if (!drawer) return;
             const willOpen = drawer.classList.contains('hidden');
             drawer.classList.toggle('hidden');
-            if (topLbl) topLbl.textContent = willOpen ? 'Oculta el entrenamiento' : 'Ver entrenamiento';
-            if (topChev) topChev.classList.toggle('rotate-180', willOpen);
-            if (willOpen) renderFsRoundSplitsList();
+            if (lbl) lbl.textContent = willOpen ? 'Ocultar' : 'Entreno';
+            if (btn) {
+                btn.className = willOpen
+                    ? 'px-2.5 sm:px-3.5 h-12 sm:h-13 rounded-full bg-yellow-400/20 border border-yellow-400/60 text-yellow-300 flex items-center justify-center gap-1.5 shrink-0 transition-all'
+                    : 'px-2.5 sm:px-3.5 h-12 sm:h-13 rounded-full bg-zinc-900 hover:bg-zinc-800 active:scale-95 border border-zinc-700 text-zinc-200 hover:text-white flex items-center justify-center gap-1.5 shrink-0 transition-all';
+            }
+            if (willOpen) {
+                renderFsSequenceTimeline();
+                renderFsRoundSplitsList();
+            }
         }
 
         function exitFullScreenTimer() {
