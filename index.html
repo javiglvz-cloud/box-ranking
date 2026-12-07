@@ -537,9 +537,15 @@
             <div id="leader-card-container"></div>
 
             <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm overflow-hidden">
-                <div class="px-4 sm:px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between">
-                    <h2 class="font-display text-lg font-bold uppercase tracking-wide text-white">Tabla General</h2>
-                    <span class="text-[11px] text-zinc-400">Toca un atleta para ver su desglose</span>
+                <div class="px-4 sm:px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="font-display text-lg font-bold uppercase tracking-wide text-white">Tabla General</h2>
+                        <span class="text-[11px] text-zinc-400 block">Toca un atleta para ver su desglose</span>
+                    </div>
+                    <button type="button" onclick="openDirectWodScoreModal()" class="m3-pressable inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-xs shadow transition-all shrink-0">
+                        <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                        <span>Subir mi marca</span>
+                    </button>
                 </div>
                 <div id="ranking-list" class="divide-y divide-zinc-800/70"></div>
             </div>
@@ -2033,6 +2039,71 @@
                     </div>
                     <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
                         Subir al WOD
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- MODAL SUBIR / EDITAR MI MARCA EN UN WOD (CON PIN PERSONAL DE ATLETA) -->
+    <div id="modal-direct-wod-score" class="hidden fixed inset-0 z-[62] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-[#16161b] border border-white/[0.08] rounded-[24px] shadow-2xl max-w-md w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 space-y-4 my-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-white flex items-center gap-2">
+                    <i data-lucide="trophy" class="w-5 h-5 text-yellow-400"></i>
+                    <span>Subir Marca al WOD</span>
+                </h3>
+                <button type="button" onclick="closeDirectWodScoreModal()" class="text-zinc-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitDirectWodScore(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">1. Selecciona el WOD</label>
+                    <select id="direct-wod-select" required onchange="onDirectWodSelectChange()" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none">
+                        <option value="">Selecciona un WOD...</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">2. Atleta</label>
+                    <select id="direct-wod-athlete-select" required onchange="onDirectWodSelectChange()" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none">
+                        <option value="">Selecciona tu nombre...</option>
+                    </select>
+                </div>
+
+                <!-- Entrada Tiempo (mm:ss + reps restantes si CAP) -->
+                <div id="direct-wod-time-box" class="space-y-2.5">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-400 mb-1">Tiempo (mm : ss)</label>
+                            <div class="flex items-center gap-1.5">
+                                <input id="direct-wod-time-min" type="number" min="0" max="999" placeholder="08" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white text-center font-mono font-bold rounded-xl py-2.5 text-sm focus:outline-none">
+                                <span class="text-zinc-500 font-bold">:</span>
+                                <input id="direct-wod-time-sec" type="number" min="0" max="59" placeholder="45" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white text-center font-mono font-bold rounded-xl py-2.5 text-sm focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-400 mb-1">Reps restantes (si CAP)</label>
+                            <input id="direct-wod-missing-reps" type="number" min="0" placeholder="0" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white text-center font-mono font-bold rounded-xl px-3 py-2.5 text-sm focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Entrada Numérica (Reps o Peso kg) -->
+                <div id="direct-wod-num-box" class="hidden">
+                    <label id="direct-wod-num-label" class="block text-xs font-semibold text-zinc-400 mb-1">Marca</label>
+                    <input id="direct-wod-num-input" type="number" step="any" min="0" placeholder="0" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white text-center font-mono font-bold rounded-xl px-3.5 py-2.5 text-base focus:outline-none">
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="closeDirectWodScoreModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm transition-all">
+                        Publicar Marca
                     </button>
                 </div>
             </form>
@@ -9889,6 +9960,10 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         }
 
         function openSaveSplitModal(splitObj) {
+            if (!uiState.isCoachAuthenticated && !uiState.authenticatedAthleteId) {
+                openAthleteLoginModal(uiState.selectedPlaniAthleteId || '', () => openSaveSplitModal(splitObj));
+                return;
+            }
             if (splitObj.originalSeconds === undefined) {
                 splitObj.originalSeconds = splitObj.seconds || 0;
             }
@@ -9913,12 +9988,19 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
                 }
             }
 
-            // Rellenar Atletas (preseleccionar el de la plani si ya estaba elegido)
+            // Rellenar Atletas: si no es Coach, bloquear al atleta identificado con PIN
             const athSelect = document.getElementById('split-athlete-select');
-            athSelect.innerHTML = '<option value="">Selecciona atleta...</option>' +
-                appState.athletes.map(a => `<option value="${a.id}">${a.name} (${a.category})</option>`).join('');
-            if (uiState.selectedPlaniAthleteId && appState.athletes.some(a => a.id === uiState.selectedPlaniAthleteId)) {
-                athSelect.value = uiState.selectedPlaniAthleteId;
+            if (!uiState.isCoachAuthenticated && uiState.authenticatedAthleteId) {
+                const myAth = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
+                athSelect.innerHTML = myAth ? `<option value="${myAth.id}" selected>${myAth.name} (${myAth.category})</option>` : '';
+                athSelect.disabled = true;
+            } else {
+                athSelect.disabled = false;
+                athSelect.innerHTML = '<option value="">Selecciona atleta...</option>' +
+                    appState.athletes.map(a => `<option value="${a.id}">${a.name} (${a.category})</option>`).join('');
+                if (uiState.selectedPlaniAthleteId && appState.athletes.some(a => a.id === uiState.selectedPlaniAthleteId)) {
+                    athSelect.value = uiState.selectedPlaniAthleteId;
+                }
             }
 
             onSplitWodSelectChange();
@@ -9953,6 +10035,144 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             }
         }
 
+
+        function openDirectWodScoreModal(preselectedWodId = '') {
+            if (!uiState.isCoachAuthenticated && !uiState.authenticatedAthleteId) {
+                openAthleteLoginModal(uiState.selectedPlaniAthleteId || '', () => openDirectWodScoreModal(preselectedWodId));
+                return;
+            }
+            if (!Array.isArray(appState.wods) || appState.wods.length === 0) {
+                showToast('Aún no hay WODs creados para registrar marcas', 'info');
+                return;
+            }
+
+            const wodSel = document.getElementById('direct-wod-select');
+            const athSel = document.getElementById('direct-wod-athlete-select');
+            if (!wodSel || !athSel) return;
+
+            const sortedWods = [...appState.wods].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            wodSel.innerHTML = sortedWods.map(w => `<option value="${w.id}">${formatDateES(w.date)} • ${w.name}</option>`).join('');
+
+            if (preselectedWodId && sortedWods.some(w => w.id === preselectedWodId)) {
+                wodSel.value = preselectedWodId;
+            } else if (uiState.rankingFilterType === 'day' && uiState.selectedDay) {
+                const dayMatch = sortedWods.find(w => w.date === uiState.selectedDay);
+                if (dayMatch) wodSel.value = dayMatch.id;
+            } else if (uiState.selectedMonth) {
+                const monthMatch = sortedWods.find(w => (w.date || '').startsWith(uiState.selectedMonth));
+                if (monthMatch) wodSel.value = monthMatch.id;
+            }
+
+            if (!uiState.isCoachAuthenticated && uiState.authenticatedAthleteId) {
+                const myAth = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
+                athSel.innerHTML = myAth ? `<option value="${myAth.id}" selected>${myAth.name} (${myAth.category})</option>` : '';
+                athSel.disabled = true;
+            } else {
+                athSel.disabled = false;
+                athSel.innerHTML = '<option value="">Selecciona atleta...</option>' +
+                    appState.athletes.map(a => `<option value="${a.id}">${a.name} (${a.category})</option>`).join('');
+                if (uiState.selectedPlaniAthleteId && appState.athletes.some(a => a.id === uiState.selectedPlaniAthleteId)) {
+                    athSel.value = uiState.selectedPlaniAthleteId;
+                }
+            }
+
+            onDirectWodSelectChange();
+            document.getElementById('modal-direct-wod-score').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function onDirectWodSelectChange() {
+            const wodId = document.getElementById('direct-wod-select')?.value;
+            const athId = document.getElementById('direct-wod-athlete-select')?.value;
+            const wod = appState.wods.find(w => w.id === wodId);
+            const timeBox = document.getElementById('direct-wod-time-box');
+            const numBox = document.getElementById('direct-wod-num-box');
+            const numLbl = document.getElementById('direct-wod-num-label');
+            const numInp = document.getElementById('direct-wod-num-input');
+            const minInp = document.getElementById('direct-wod-time-min');
+            const secInp = document.getElementById('direct-wod-time-sec');
+            const mrInp = document.getElementById('direct-wod-missing-reps');
+            if (!wod || !timeBox || !numBox) return;
+
+            const existingVal = (athId && wod.results) ? wod.results[athId] : null;
+
+            if (wod.type === 'time') {
+                timeBox.classList.remove('hidden');
+                numBox.classList.add('hidden');
+                const entry = extractTimeEntry(existingVal);
+                if (entry) {
+                    minInp.value = entry.time > 0 ? Math.floor(entry.time / 60) : '';
+                    secInp.value = entry.time > 0 ? String(Math.round(entry.time % 60)).padStart(2, '0') : '';
+                    mrInp.value = entry.missingReps > 0 ? entry.missingReps : '';
+                } else {
+                    minInp.value = '';
+                    secInp.value = '';
+                    mrInp.value = '';
+                }
+            } else {
+                timeBox.classList.add('hidden');
+                numBox.classList.remove('hidden');
+                numLbl.textContent = wod.type === 'weight' ? 'Peso levantado (kg)' : 'Repeticiones / Rondas';
+                numInp.placeholder = wod.type === 'weight' ? 'Ej. 95' : 'Ej. 165';
+                numInp.value = (existingVal !== null && existingVal !== undefined) ? existingVal : '';
+            }
+        }
+
+        function closeDirectWodScoreModal() {
+            document.getElementById('modal-direct-wod-score')?.classList.add('hidden');
+        }
+
+        async function submitDirectWodScore(event) {
+            event.preventDefault();
+            const wodId = document.getElementById('direct-wod-select').value;
+            const athleteId = document.getElementById('direct-wod-athlete-select').value;
+            const wod = appState.wods.find(w => w.id === wodId);
+            const ath = appState.athletes.find(a => a.id === athleteId);
+            if (!wod || !ath) {
+                showToast('Selecciona un WOD y un atleta válidos', 'error');
+                return;
+            }
+            if (!canManageAthleteRecords(athleteId)) {
+                showToast('Solo puedes subir marcas con tu propio perfil y PIN personal', 'error');
+                return;
+            }
+
+            if (!wod.results || typeof wod.results !== 'object') {
+                wod.results = {};
+            }
+
+            if (wod.type === 'time') {
+                const mVal = document.getElementById('direct-wod-time-min').value.trim();
+                const sVal = document.getElementById('direct-wod-time-sec').value.trim();
+                const missingReps = parseInt(document.getElementById('direct-wod-missing-reps').value, 10) || 0;
+                const hasTime = (mVal !== '' || sVal !== '');
+                const secs = hasTime ? ((parseInt(mVal, 10) || 0) * 60) + (parseInt(sVal, 10) || 0) : 0;
+
+                if (!hasTime && missingReps <= 0) {
+                    showToast('Introduce un tiempo válido o las reps restantes', 'error');
+                    return;
+                }
+                if (missingReps > 0) {
+                    wod.results[athleteId] = { time: secs, missingReps };
+                } else {
+                    wod.results[athleteId] = secs;
+                }
+            } else {
+                const rawNum = document.getElementById('direct-wod-num-input').value.trim();
+                if (rawNum === '' || isNaN(parseFloat(rawNum))) {
+                    showToast('Introduce una marca numérica válida', 'error');
+                    return;
+                }
+                wod.results[athleteId] = parseFloat(rawNum);
+            }
+
+            recordWodUploadNotificationEvent(ath.name, wod.name, formatScoreDisplay(wod.results[athleteId], wod.type));
+            closeDirectWodScoreModal();
+            await saveState();
+            renderAll();
+            showToast(`¡Marca de ${ath.name} publicada en "${wod.name}"!`);
+        }
+
         function closeSaveSplitModal() {
             document.getElementById('modal-save-split').classList.add('hidden');
             renderTimerSplitsHistory();
@@ -9970,6 +10190,10 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
             const ath = appState.athletes.find(a => a.id === athleteId);
             if (!wod || !ath) {
                 showToast('Selecciona un WOD y un atleta válidos', 'error');
+                return;
+            }
+            if (!canManageAthleteRecords(athleteId)) {
+                showToast('Solo puedes registrar marcas con tu propio perfil y PIN personal', 'error');
                 return;
             }
 
@@ -10163,6 +10387,10 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.onEmomEveryManualInput = onEmomEveryManualInput;
         window.adjustEmomRounds = adjustEmomRounds;
         window.onEmomForSelectChange = onEmomForSelectChange;
+        window.openDirectWodScoreModal = openDirectWodScoreModal;
+        window.onDirectWodSelectChange = onDirectWodSelectChange;
+        window.closeDirectWodScoreModal = closeDirectWodScoreModal;
+        window.submitDirectWodScore = submitDirectWodScore;
         window.launchActivePlaniModalInTimer = launchActivePlaniModalInTimer;
         window.handleInstallPwaClick = handleInstallPwaClick;
         window.handleNotificationButtonClick = handleNotificationButtonClick;
