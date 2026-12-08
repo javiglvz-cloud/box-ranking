@@ -291,6 +291,22 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
 
+
+        /* Ajuste de área segura (Notch / Dynamic Island) en iPhone al instalar como App */
+        @supports (padding-top: env(safe-area-inset-top)) {
+            header {
+                padding-top: env(safe-area-inset-top);
+            }
+            #live-score-banner {
+                top: calc(env(safe-area-inset-top) + 3.75rem);
+            }
+        }
+        @media all and (display-mode: standalone) {
+            #btn-install-pwa {
+                display: none !important;
+            }
+        }
+
         /* Pantalla completa real (100vh / 100dvh) cubriendo toda la pantalla incluida zona cámara (notch) */
         #fullscreen-timer-overlay {
             position: fixed;
@@ -7747,6 +7763,10 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 document.head.appendChild(linkEl);
             } catch (e) {
                 console.warn('No se pudo generar manifest dinámico:', e);
+            }
+
+            if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+                document.getElementById('btn-install-pwa')?.classList.add('hidden');
             }
 
             window.addEventListener('beforeinstallprompt', (e) => {
