@@ -2868,14 +2868,20 @@
             }
         }
 
+        const shownLiveEventIds = new Set();
+
         function showLiveScoreNotification(ev) {
             if (!ev || !ev.id) return;
+            if (shownLiveEventIds.has(ev.id)) return;
+            shownLiveEventIds.add(ev.id);
+
             const athleteName = ev.athleteName || 'Un atleta';
             const wodName = ev.wodName || 'WOD';
             const scoreLabel = ev.scoreLabel ? ' (' + ev.scoreLabel + ')' : '';
             const title = athleteName + ' ha subido un tiempo';
             const body = athleteName + ' ha registrado su marca' + scoreLabel + ' en "' + wodName + '".';
 
+            // 1. Aviso visual dentro de la app + sonido
             const banner = document.getElementById('live-score-banner');
             const titleEl = document.getElementById('live-banner-title');
             const bodyEl = document.getElementById('live-banner-body');
@@ -2893,9 +2899,13 @@
             playTimerBeep(880, 140);
             setTimeout(() => playTimerBeep(1174, 180), 150);
 
-            if ('Notification' in window && Notification.permission === 'granted') {
+            // 2. Evitar notificación duplicada en Android:
+            // Si Web Push (FCM) está registrado, el Service Worker ya envía la notificación oficial con el icono amarillo de Box Ranking.
+            // Solo lanzamos Notification local como respaldo si NO hay token FCM y la app está en segundo plano.
+            const hasFcmPush = Boolean(localStorage.getItem(FCM_TOKEN_STORAGE_KEY));
+            if (!hasFcmPush && document.visibilityState !== 'visible' && 'Notification' in window && Notification.permission === 'granted') {
                 try {
-                    const notif = new Notification('BOX RANKING • ' + title, {
+                    const notif = new Notification('🏋️ ' + title, {
                         body,
                         tag: 'box-wod-upload-' + ev.id
                     });
