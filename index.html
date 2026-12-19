@@ -649,6 +649,10 @@
                         <option value="Scaled">Scaled</option>
                         <option value="Master">Master</option>
                     </select>
+                    <select id="new-athlete-gender" title="Sexo (para compensación x1,09 en bicis)" class="bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none">
+                        <option value="M">♂ Chico</option>
+                        <option value="F">♀ Chica</option>
+                    </select>
                     <button type="submit" class="bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold text-sm px-5 py-2.5 rounded-xl transition-all shrink-0">
                         Añadir
                     </button>
@@ -688,6 +692,26 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 sm:p-5 space-y-3">
+                <div>
+                    <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">Bonus Semanal de Constancia (L, M, X, V)</h3>
+                    <p class="text-xs text-zinc-400">Puntos extra automáticos cada semana (excluyendo Jueves y Sábado) para los atletas que completen los días clave en modo <strong>Full (100%)</strong>.</p>
+                </div>
+                <form onsubmit="updateWeeklyBonusSettings(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">4/4 días Full (pts)</label>
+                        <input id="setting-weekly-bonus-4" type="number" min="0" max="20" step="0.5" value="2" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-yellow-400 font-mono font-bold rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">3/4 días Full (pts)</label>
+                        <input id="setting-weekly-bonus-3" type="number" min="0" max="20" step="0.5" value="1" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-sky-400 font-mono font-bold rounded-xl px-3.5 py-2.5 text-sm focus:outline-none">
+                    </div>
+                    <button type="submit" class="bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold text-sm px-5 py-2.5 rounded-xl transition-all">
+                        Guardar Bonus
+                    </button>
+                </form>
             </div>
 
             <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 sm:p-5 space-y-3">
@@ -892,6 +916,9 @@
                 <!-- Selector de días de la semana disponibles -->
                 <div id="plani-days-tabs" class="flex gap-1.5 overflow-x-auto pb-1 pt-1 border-t border-zinc-800/80"></div>
             </div>
+
+            <!-- Panel Individual de Recuperación y Sueño (Readiness AI) -->
+            <div id="plani-readiness-card-container"></div>
 
             <!-- Contenido del día seleccionado -->
             <div id="plani-day-content" class="space-y-4"></div>
@@ -1313,6 +1340,10 @@
                         </label>
                     </div>
                 </div>
+                <label class="cursor-pointer flex items-center gap-2.5 bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-zinc-300">
+                    <input id="wod-female-bike-boost" type="checkbox" class="w-4 h-4 accent-yellow-400 rounded shrink-0">
+                    <span><strong>Compensación bici chicas (×1,09):</strong> multiplica por 1,09 las calorías/reps de las atletas femeninas para comparar de tú a tú con los chicos.</span>
+                </label>
                 <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-sm transition-all">
                     Crear y Cargar Marcas
                 </button>
@@ -1381,13 +1412,22 @@
                     <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre</label>
                     <input id="edit-athlete-name" type="text" required class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2 text-sm focus:outline-none">
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Categoría</label>
-                    <select id="edit-athlete-category" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2 text-sm font-semibold focus:outline-none">
-                        <option value="RX">RX</option>
-                        <option value="Scaled">Scaled</option>
-                        <option value="Master">Master</option>
-                    </select>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Categoría</label>
+                        <select id="edit-athlete-category" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2 text-sm font-semibold focus:outline-none">
+                            <option value="RX">RX</option>
+                            <option value="Scaled">Scaled</option>
+                            <option value="Master">Master</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Sexo (Bici x1,09)</label>
+                        <select id="edit-athlete-gender" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2 text-sm font-semibold focus:outline-none">
+                            <option value="M">♂ Chico</option>
+                            <option value="F">♀ Chica</option>
+                        </select>
+                    </div>
                 </div>
                 <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-sm transition-all">
                     Guardar Cambios
@@ -2114,6 +2154,23 @@
                     <input id="direct-wod-num-input" type="number" step="any" min="0" placeholder="0" class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white text-center font-mono font-bold rounded-xl px-3.5 py-2.5 text-base focus:outline-none">
                 </div>
 
+                <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 space-y-1.5">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">¿Cuánto de la planificación has completado?</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <label class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-lg py-2 px-1.5 text-center text-[11px] font-bold text-zinc-300 has-[:checked]:border-emerald-500 has-[:checked]:text-emerald-400 has-[:checked]:bg-emerald-500/10">
+                            <input type="radio" name="direct-wod-plan-status" value="full" checked class="sr-only">
+                            ✓ Full (100%)
+                        </label>
+                        <label class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-lg py-2 px-1.5 text-center text-[11px] font-bold text-zinc-300 has-[:checked]:border-sky-500 has-[:checked]:text-sky-300 has-[:checked]:bg-sky-500/10">
+                            <input type="radio" name="direct-wod-plan-status" value="mid" class="sr-only">
+                            Parcial (85%)
+                        </label>
+                        <label class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-lg py-2 px-1.5 text-center text-[11px] font-bold text-zinc-300 has-[:checked]:border-amber-500 has-[:checked]:text-amber-400 has-[:checked]:bg-amber-500/10">
+                            <input type="radio" name="direct-wod-plan-status" value="partial" class="sr-only">
+                            Solo WOD (70%)
+                        </label>
+                    </div>
+                </div>
                 <div class="flex items-center gap-2 pt-1">
                     <button type="button" onclick="closeDirectWodScoreModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
                         Cancelar
@@ -2623,6 +2680,7 @@
             wods: [],
             personalRecords: [],
             runRecords: [],
+            readinessRecords: [],
             weeklyPlan: DEFAULT_COMPETITOR_WEEK_PLAN,
             lastWodUploadEvent: null,
             settings: {
@@ -2680,17 +2738,27 @@
                 athletes: Array.isArray(raw?.athletes) ? raw.athletes.map(a => ({
                     ...a,
                     pin: a?.pin ? String(a.pin) : '',
-                    avatarUrl: a?.avatarUrl ? String(a.avatarUrl) : ''
+                    avatarUrl: a?.avatarUrl ? String(a.avatarUrl) : '',
+                    gender: a?.gender === 'F' ? 'F' : (a?.gender === 'M' ? 'M' : '')
                 })) : [],
-                wods: Array.isArray(raw?.wods) ? raw.wods.map(w => ({ ...w, results: (w && typeof w.results === 'object' && w.results !== null) ? w.results : {} })) : [],
+                wods: Array.isArray(raw?.wods) ? raw.wods.map(w => ({
+                    ...w,
+                    results: (w && typeof w.results === 'object' && w.results !== null) ? w.results : {},
+                    planStatus: (w && typeof w.planStatus === 'object' && w.planStatus !== null) ? w.planStatus : {},
+                    femaleBikeBoost: Boolean(w?.femaleBikeBoost)
+                })) : [],
                 personalRecords: Array.isArray(raw?.personalRecords) ? raw.personalRecords : [],
                 runRecords: Array.isArray(raw?.runRecords) ? raw.runRecords : [],
+                readinessRecords: Array.isArray(raw?.readinessRecords) ? raw.readinessRecords : [],
                 weeklyPlan: validPlan,
                 lastWodUploadEvent: (raw?.lastWodUploadEvent && typeof raw.lastWodUploadEvent === 'object') ? raw.lastWodUploadEvent : null,
                 settings: {
                     scoringSystem: raw?.settings?.scoringSystem === 'fixed' ? 'fixed' : 'participants',
                     coachPin: raw?.settings?.coachPin ? String(raw.settings.coachPin) : '1234',
-                    geminiApiKey: raw?.settings?.geminiApiKey ? String(raw.settings.geminiApiKey) : ''
+                    geminiApiKey: raw?.settings?.geminiApiKey ? String(raw.settings.geminiApiKey) : '',
+                    partialWodFactor: (raw?.settings?.partialWodFactor !== undefined && !isNaN(Number(raw.settings.partialWodFactor))) ? Math.max(0.1, Math.min(1, Number(raw.settings.partialWodFactor))) : 0.7,
+                    weeklyBonus4Days: (raw?.settings?.weeklyBonus4Days !== undefined && !isNaN(Number(raw.settings.weeklyBonus4Days))) ? Math.max(0, Number(raw.settings.weeklyBonus4Days)) : 2,
+                    weeklyBonus3Days: (raw?.settings?.weeklyBonus3Days !== undefined && !isNaN(Number(raw.settings.weeklyBonus3Days))) ? Math.max(0, Number(raw.settings.weeklyBonus3Days)) : 1
                 }
             };
         }
@@ -3022,6 +3090,7 @@
                 set(ref(db, `${RTDB_PATH}/wods`), stateObj.wods),
                 set(ref(db, `${RTDB_PATH}/personalRecords`), stateObj.personalRecords || []),
                 set(ref(db, `${RTDB_PATH}/runRecords`), stateObj.runRecords || []),
+                set(ref(db, `${RTDB_PATH}/readinessRecords`), stateObj.readinessRecords || []),
                 set(ref(db, `${RTDB_PATH}/weeklyPlan`), stateObj.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN),
                 set(ref(db, `${RTDB_PATH}/lastWodUploadEvent`), stateObj.lastWodUploadEvent || null),
                 set(ref(db, `${RTDB_PATH}/settings`), stateObj.settings),
@@ -3779,10 +3848,18 @@
         function calculateWodScores(wod) {
             const isDouble = Number(wod.multiplier) === 2;
             const effectiveMultiplier = isDouble ? 2 : 1;
+            const useFemaleBoost = Boolean(wod.femaleBikeBoost) && wod.type !== 'time';
+            const partialFactor = (appState.settings?.partialWodFactor !== undefined && !isNaN(Number(appState.settings.partialWodFactor)))
+                ? Number(appState.settings.partialWodFactor)
+                : 0.7;
 
             const entries = [];
             for (const [athleteId, rawVal] of Object.entries(wod.results || {})) {
-                if (!appState.athletes.some(a => a.id === athleteId)) continue;
+                const athObj = appState.athletes.find(a => a.id === athleteId);
+                if (!athObj) continue;
+                const planStatusVal = wod.planStatus?.[athleteId] || 'full';
+                const isPartial = planStatusVal === 'partial';
+                const isMid = planStatusVal === 'mid';
                 if (wod.type === 'time') {
                     const parsed = extractTimeEntry(rawVal);
                     if (parsed) {
@@ -3790,14 +3867,27 @@
                             athleteId,
                             value: rawVal,
                             sortTime: parsed.time,
-                            missingReps: parsed.missingReps
+                            missingReps: parsed.missingReps,
+                            planStatus: planStatusVal,
+                            isPartial,
+                            isMid,
+                            femaleBoosted: false
                         });
                     }
                 } else {
                     if (rawVal !== null && rawVal !== undefined && rawVal !== '' && !isNaN(Number(rawVal))) {
+                        const rawNum = Number(rawVal);
+                        const isFemale = athObj.gender === 'F';
+                        const femaleBoosted = useFemaleBoost && isFemale;
+                        const compValue = femaleBoosted ? Math.round(rawNum * 1.09 * 100) / 100 : rawNum;
                         entries.push({
                             athleteId,
-                            value: Number(rawVal)
+                            value: rawNum,
+                            compValue,
+                            femaleBoosted,
+                            planStatus: planStatusVal,
+                            isPartial,
+                            isMid
                         });
                     }
                 }
@@ -3805,17 +3895,15 @@
 
             entries.sort((a, b) => {
                 if (wod.type === 'time') {
-                    // Quien termina (missingReps === 0) siempre queda por delante de quien no termina (missingReps > 0)
                     const aCapped = a.missingReps > 0 ? 1 : 0;
                     const bCapped = b.missingReps > 0 ? 1 : 0;
                     if (aCapped !== bCapped) return aCapped - bCapped;
                     if (aCapped === 1) {
-                        // Entre los que no terminan, gana quien tenga MENOS reps restantes
                         if (a.missingReps !== b.missingReps) return a.missingReps - b.missingReps;
                     }
                     return a.sortTime - b.sortTime;
                 } else {
-                    return b.value - a.value;
+                    return b.compValue - a.compValue;
                 }
             });
 
@@ -3823,7 +3911,7 @@
                 if (wod.type === 'time') {
                     return a.missingReps === b.missingReps && a.sortTime === b.sortTime;
                 }
-                return a.value === b.value;
+                return Math.abs(a.compValue - b.compValue) < 0.001;
             };
 
             const N = entries.length;
@@ -3844,11 +3932,20 @@
                     basePoints = idx < FIXED_POINTS_SCALE.length ? FIXED_POINTS_SCALE[idx] : 10;
                 }
 
-                const finalPoints = basePoints * effectiveMultiplier;
+                const rawFinal = basePoints * effectiveMultiplier;
+                const statusFactor = entries[i].isPartial ? partialFactor : (entries[i].isMid ? 0.85 : 1);
+                const finalPoints = statusFactor < 1
+                    ? Math.round(rawFinal * statusFactor * 10) / 10
+                    : rawFinal;
 
                 scoredResults[entries[i].athleteId] = {
                     rank: currentRank,
                     value: entries[i].value,
+                    compValue: entries[i].compValue,
+                    femaleBoosted: entries[i].femaleBoosted,
+                    planStatus: entries[i].planStatus,
+                    isPartial: entries[i].isPartial,
+                    isMid: entries[i].isMid,
                     basePoints,
                     multiplier: effectiveMultiplier,
                     points: finalPoints,
@@ -3993,11 +4090,75 @@
                             value: res.value,
                             rank: res.rank,
                             points: res.points,
-                            multiplier: cw.effectiveMultiplier
+                            multiplier: cw.effectiveMultiplier,
+                            femaleBoosted: Boolean(res.femaleBoosted),
+                            compValue: res.compValue,
+                            planStatus: res.planStatus || 'full',
+                            isPartial: Boolean(res.isPartial),
+                            isMid: Boolean(res.isMid)
                         });
                     }
                 });
             });
+
+            // --- BONUS SEMANAL DE CONSTANCIA (Lunes, Martes, Miércoles y Viernes en Full 100%) ---
+            // Excluye Jueves (4), Sábado (6) y Domingo (0)
+            const bonus4 = (appState.settings?.weeklyBonus4Days !== undefined && !isNaN(Number(appState.settings.weeklyBonus4Days))) ? Number(appState.settings.weeklyBonus4Days) : 2;
+            const bonus3 = (appState.settings?.weeklyBonus3Days !== undefined && !isNaN(Number(appState.settings.weeklyBonus3Days))) ? Number(appState.settings.weeklyBonus3Days) : 1;
+            if (filteredWods.length > 1 && (bonus4 > 0 || bonus3 > 0)) {
+                const keyDows = new Set([1, 2, 3, 5]); // 1=Lun, 2=Mar, 3=Mié, 5=Vie
+                const getMondayKey = (dateStr) => {
+                    const [y, m, d] = dateStr.split('-').map(Number);
+                    const dt = new Date(y, m - 1, d);
+                    const dow = dt.getDay();
+                    const diffToMon = dow === 0 ? -6 : 1 - dow;
+                    const mon = new Date(y, m - 1, d + diffToMon);
+                    return `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, '0')}-${String(mon.getDate()).padStart(2, '0')}`;
+                };
+
+                // Mapear weekKey -> athleteId -> Set of completed Full key days
+                const weeklyFullDays = {};
+                filteredWods.forEach(w => {
+                    if (!w.date) return;
+                    const [y, m, d] = w.date.split('-').map(Number);
+                    const dow = new Date(y, m - 1, d).getDay();
+                    if (!keyDows.has(dow)) return;
+                    const wk = getMondayKey(w.date);
+                    if (!weeklyFullDays[wk]) weeklyFullDays[wk] = {};
+                    Object.keys(w.results || {}).forEach(athId => {
+                        if (!athleteStats[athId]) return;
+                        const status = w.planStatus?.[athId] || 'full';
+                        if (status !== 'full') return;
+                        if (!weeklyFullDays[wk][athId]) weeklyFullDays[wk][athId] = new Set();
+                        weeklyFullDays[wk][athId].add(dow);
+                    });
+                });
+
+                Object.entries(weeklyFullDays).forEach(([wk, athMap]) => {
+                    const [, mm, dd] = wk.split('-');
+                    const wkLabel = `${parseInt(dd, 10)}/${parseInt(mm, 10)}`;
+                    Object.entries(athMap).forEach(([athId, daySet]) => {
+                        const cnt = daySet.size;
+                        const pts = cnt >= 4 ? bonus4 : (cnt === 3 ? bonus3 : 0);
+                        if (pts > 0 && athleteStats[athId]) {
+                            athleteStats[athId].totalPoints = Math.round((athleteStats[athId].totalPoints + pts) * 10) / 10;
+                            athleteStats[athId].breakdown.push({
+                                wodName: cnt >= 4 ? `Bonus Semana Full (sem. ${wkLabel})` : `Bonus Constancia 3/4 (sem. ${wkLabel})`,
+                                wodDate: wk,
+                                wodType: 'bonus',
+                                value: `${cnt}/4 días`,
+                                rank: '-',
+                                points: pts,
+                                multiplier: 1,
+                                isBonus: true,
+                                isPartial: false,
+                                isMid: false,
+                                femaleBoosted: false
+                            });
+                        }
+                    });
+                });
+            }
 
             // Desempate: 1º Puntos totales, 2º Más victorias (1º), 3º Más 2º puestos
             const leaderboard = Object.values(athleteStats).sort((a, b) => {
@@ -4267,12 +4428,14 @@
                         ${item.breakdown.map(b => `
                             <div class="bg-zinc-950 border border-zinc-800/80 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
                                 <div>
-                                    <div class="font-semibold text-zinc-200 flex items-center gap-1.5">
+                                    <div class="font-semibold text-zinc-200 flex flex-wrap items-center gap-1.5">
                                         <span>${b.wodName}</span>
                                         ${b.multiplier > 1 ? '<span class="text-[10px] bg-yellow-500/20 text-yellow-400 px-1.5 rounded font-bold">x2</span>' : ''}
+                                        ${b.isPartial ? '<span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 rounded font-bold">Solo WOD 70%</span>' : (b.isMid ? '<span class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 rounded font-bold">Parcial 85%</span>' : '')}
+                                        ${b.femaleBoosted ? '<span class="text-[10px] bg-pink-500/20 text-pink-300 px-1.5 rounded font-bold">×1,09</span>' : ''}
                                     </div>
                                     <div class="text-zinc-500 text-[11px] mt-0.5">
-                                        Marca: <span class="text-zinc-300 font-medium">${formatScoreDisplay(b.value, b.wodType)}</span> • Puesto #${b.rank}
+                                        ${b.isBonus ? `<span class="text-emerald-400 font-semibold">🔥 ${b.value} clave (L, M, X, V)</span>` : `Marca: <span class="text-zinc-300 font-medium">${formatScoreDisplay(b.value, b.wodType)}${b.femaleBoosted && b.compValue ? ` (${b.compValue} comp.)` : ''}</span> • Puesto #${b.rank}`}
                                     </div>
                                 </div>
                                 <div class="font-display font-bold text-sm text-yellow-400">
@@ -4641,12 +4804,15 @@
 
             if (!name || !date) return;
 
+            const femaleBikeBoost = Boolean(document.getElementById('wod-female-bike-boost')?.checked);
             const newWod = {
                 id: 'wod_' + Date.now(),
                 name,
                 date,
                 type,
                 multiplier,
+                femaleBikeBoost,
+                planStatus: {},
                 results: {}
             };
 
@@ -4690,6 +4856,10 @@
                         <option value="1" ${Number(wod.multiplier) === 1 ? 'selected' : ''}>Normal (x1)</option>
                         <option value="2" ${Number(wod.multiplier) === 2 ? 'selected' : ''}>Doble (x2)</option>
                     </select>
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-950 border border-zinc-700 text-[11px] font-bold text-pink-300 shrink-0" title="Multiplicar calorías/reps de chicas por 1,09">
+                        <input type="checkbox" ${wod.femaleBikeBoost ? 'checked' : ''} onchange="toggleWodFemaleBikeBoost('${wod.id}', this.checked)" class="w-3.5 h-3.5 accent-pink-400">
+                        <span>♀ ×1,09</span>
+                    </label>
                 </div>
             `;
 
@@ -4705,6 +4875,32 @@
                 openWodDetail(wodId);
                 showToast('Multiplicador actualizado en la nube');
             }
+        }
+
+        async function toggleWodFemaleBikeBoost(wodId, isEnabled) {
+            const wod = appState.wods.find(w => w.id === wodId);
+            if (wod) {
+                wod.femaleBikeBoost = Boolean(isEnabled);
+                await saveState();
+                openWodDetail(wodId);
+                showToast(isEnabled ? 'Compensación ♀ ×1,09 activada' : 'Compensación ♀ ×1,09 desactivada');
+            }
+        }
+
+        async function toggleAthleteWodPlanStatus(wodId, athId) {
+            const wod = appState.wods.find(w => w.id === wodId);
+            if (!wod) return;
+            if (!wod.planStatus || typeof wod.planStatus !== 'object') wod.planStatus = {};
+            const curr = wod.planStatus[athId] || 'full';
+            if (curr === 'full') {
+                wod.planStatus[athId] = 'mid';
+            } else if (curr === 'mid') {
+                wod.planStatus[athId] = 'partial';
+            } else {
+                delete wod.planStatus[athId];
+            }
+            await saveState();
+            renderWodAthleteInputs(wod);
         }
 
         async function promptRenameActiveWod(wodId) {
@@ -4769,10 +4965,21 @@
                     `;
                 }
 
+                const athPlanStatus = wod.planStatus?.[ath.id] || 'full';
+                const statusBadgeLabel = athPlanStatus === 'partial' ? 'Solo WOD 70%' : (athPlanStatus === 'mid' ? 'Parcial 85%' : 'Full 100%');
+                const statusBadgeCls = athPlanStatus === 'partial'
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    : (athPlanStatus === 'mid' ? 'bg-sky-500/20 text-sky-300 border-sky-500/40' : 'bg-zinc-900 text-zinc-400 border-zinc-700 hover:text-emerald-400');
+                const genderIcon = ath.gender === 'F' ? '<span class="text-pink-400 font-bold ml-1">♀</span>' : '';
                 return `
                     <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-800/20">
-                        <div>
-                            <div class="font-bold text-white text-sm">${ath.name}</div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                                <span>${ath.name}${genderIcon}</span>
+                                <button type="button" onclick="toggleAthleteWodPlanStatus('${wod.id}', '${ath.id}')" title="Toca para alternar: Full (100%) → Parcial (85%) → Solo WOD (70%)" class="px-2 py-0.5 rounded-md text-[10px] font-bold border transition-all ${statusBadgeCls}">
+                                    ${statusBadgeLabel}
+                                </button>
+                            </div>
                             <div class="text-[11px] text-zinc-500">${ath.category}</div>
                         </div>
                         ${inputHtml}
@@ -5434,6 +5641,10 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
 
             const apiKeyInput = document.getElementById('gemini-api-key-input');
             if (apiKeyInput && appState.settings.geminiApiKey) apiKeyInput.value = appState.settings.geminiApiKey;
+            const b4Inp = document.getElementById('setting-weekly-bonus-4');
+            const b3Inp = document.getElementById('setting-weekly-bonus-3');
+            if (b4Inp) b4Inp.value = appState.settings.weeklyBonus4Days ?? 2;
+            if (b3Inp) b3Inp.value = appState.settings.weeklyBonus3Days ?? 1;
 
             const sys = appState.settings.scoringSystem;
             const cardPart = document.getElementById('card-scoring-participants');
@@ -5466,13 +5677,15 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             event.preventDefault();
             const nameInput = document.getElementById('new-athlete-name');
             const catSelect = document.getElementById('new-athlete-category');
+            const genSelect = document.getElementById('new-athlete-gender');
             const name = nameInput.value.trim();
             if (!name) return;
 
             appState.athletes.push({
                 id: 'ath_' + Date.now(),
                 name,
-                category: catSelect.value
+                category: catSelect.value,
+                gender: genSelect ? genSelect.value : 'M'
             });
 
             await saveState();
@@ -5487,6 +5700,8 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             document.getElementById('edit-athlete-id').value = ath.id;
             document.getElementById('edit-athlete-name').value = ath.name;
             document.getElementById('edit-athlete-category').value = ath.category;
+            const genEl = document.getElementById('edit-athlete-gender');
+            if (genEl) genEl.value = ath.gender === 'F' ? 'F' : 'M';
             document.getElementById('modal-edit-athlete').classList.remove('hidden');
         }
 
@@ -5499,10 +5714,12 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             const id = document.getElementById('edit-athlete-id').value;
             const name = document.getElementById('edit-athlete-name').value.trim();
             const category = document.getElementById('edit-athlete-category').value;
+            const gender = document.getElementById('edit-athlete-gender')?.value || 'M';
             const ath = appState.athletes.find(a => a.id === id);
             if (ath && name) {
                 ath.name = name;
                 ath.category = category;
+                ath.gender = gender;
                 await saveState();
                 closeEditAthleteModal();
                 renderAthletesAndSettings();
@@ -5537,6 +5754,17 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             await saveState();
             renderAthletesAndSettings();
             showToast(`Sistema actualizado: ${system === 'participants' ? 'Según Participantes' : 'Escala Fija'}`);
+        }
+
+        async function updateWeeklyBonusSettings(event) {
+            event.preventDefault();
+            const b4 = parseFloat(document.getElementById('setting-weekly-bonus-4')?.value);
+            const b3 = parseFloat(document.getElementById('setting-weekly-bonus-3')?.value);
+            appState.settings.weeklyBonus4Days = isNaN(b4) ? 2 : Math.max(0, b4);
+            appState.settings.weeklyBonus3Days = isNaN(b3) ? 1 : Math.max(0, b3);
+            await saveState();
+            renderRanking();
+            showToast(`Bonus semanal actualizado: +${appState.settings.weeklyBonus4Days} (4/4) / +${appState.settings.weeklyBonus3Days} (3/4)`);
         }
 
         function confirmClearAllData() {
@@ -5587,6 +5815,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                         athletes: parsed.athletes,
                         wods: parsed.wods,
                         personalRecords: Array.isArray(parsed.personalRecords) ? parsed.personalRecords : (appState.personalRecords || []),
+                        readinessRecords: Array.isArray(parsed.readinessRecords) ? parsed.readinessRecords : (appState.readinessRecords || []),
                         settings: {
                             scoringSystem: parsed.settings?.scoringSystem || 'participants',
                             coachPin: parsed.settings?.coachPin || appState.settings.coachPin || '1234',
@@ -7801,6 +8030,655 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
         }
 
 
+
+        // --- CHECK-IN DE SUEÑO, RECUPERACIÓN (READINESS) Y CONSEJO IA INDIVIDUAL ---
+        let readinessUiState = {
+            isFormOpen: false,
+            isHistoryOpen: false,
+            isGeneratingAi: false,
+            draftSleepHours: 7.5,
+            draftSleepQuality: 4,
+            draftSoreness: 2, // 1 = fresco, 5 = muy cargado
+            draftEnergy: 4,   // 1 = agotado, 5 = a tope
+            draftNote: ''
+        };
+
+        function computeReadinessScore(sleepHours, sleepQuality, soreness, energy) {
+            const h = Math.max(3, Math.min(11, Number(sleepHours) || 7));
+            // Sueño óptimo entre 7.5 y 9h (hasta 40 pts)
+            let sleepPts = 0;
+            if (h >= 7.5 && h <= 9.5) sleepPts = 40;
+            else if (h >= 7) sleepPts = 36;
+            else if (h >= 6.5) sleepPts = 30;
+            else if (h >= 6) sleepPts = 24;
+            else if (h >= 5) sleepPts = 15;
+            else sleepPts = 8;
+
+            // Calidad sueño (1-5 -> hasta 20 pts)
+            const qualPts = ((Math.max(1, Math.min(5, Number(sleepQuality) || 3)) - 1) / 4) * 20;
+            // Frescura muscular (inverso de agujetas 1-5 -> hasta 20 pts)
+            const freshPts = ((5 - Math.max(1, Math.min(5, Number(soreness) || 3))) / 4) * 20;
+            // Energía / estrés mental (1-5 -> hasta 20 pts)
+            const energyPts = ((Math.max(1, Math.min(5, Number(energy) || 3)) - 1) / 4) * 20;
+
+            return Math.round(Math.max(10, Math.min(100, sleepPts + qualPts + freshPts + energyPts)));
+        }
+
+        function getReadinessStatusMeta(score) {
+            if (score >= 75) {
+                return {
+                    label: 'ÓPTIMO • DÍA DE APRETAR',
+                    shortLabel: 'Óptimo',
+                    badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+                    ringColor: '#10b981',
+                    textColor: 'text-emerald-400',
+                    bgGradient: 'from-emerald-500/15 via-[#16161b] to-[#16161b]'
+                };
+            }
+            if (score >= 50) {
+                return {
+                    label: 'MODERADO • RITMO CONTROLADO',
+                    shortLabel: 'Moderado',
+                    badgeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+                    ringColor: '#f59e0b',
+                    textColor: 'text-amber-400',
+                    bgGradient: 'from-amber-500/15 via-[#16161b] to-[#16161b]'
+                };
+            }
+            return {
+                label: 'FATIGA ALTA • PRIORIZA TÉCNICA',
+                shortLabel: 'Fatiga',
+                badgeCls: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+                ringColor: '#f43f5e',
+                textColor: 'text-rose-400',
+                bgGradient: 'from-rose-500/15 via-[#16161b] to-[#16161b]'
+            };
+        }
+
+        function generateLocalTacticalReadinessAdvice(record, dayObj) {
+            const score = record.score;
+            const h = Number(record.sleepHours) || 7;
+            const soreness = Number(record.soreness) || 2;
+            const energy = Number(record.energy) || 3;
+            const blocks = Array.isArray(dayObj?.blocks) ? dayObj.blocks : [];
+            const dayText = blocks.map(b => `${b.title} ${b.subtitle} ${b.text}`).join(' ').toLowerCase();
+
+            const hasStrength = /1rm|rm|squat|deadlift|snatch|clean|jerk|bench|press/i.test(dayText);
+            const hasMetcon = /metcon|for time|amrap|emom|conditioning|rounds/i.test(dayText);
+            const hasGymnastics = /hspu|muscle|toes to bar|t2b|pull-up|rope|chest-to-bar/i.test(dayText);
+
+            const tips = [];
+
+            if (score >= 75) {
+                tips.push(`Con ${h}h de sueño y un ${score}% de recuperación, hoy tienes luz verde fisiológica para buscar intensidad alta.`);
+                if (hasStrength) tips.push('En la parte de fuerza/halterofilia puedes subir hasta el rango alto porcentual previsto si las series de aproximación salen fluidas.');
+                if (hasMetcon) tips.push('En el Metcon sal a un ritmo agresivo pero sostenible desde la primera ronda y aprieta en el último tercio.');
+            } else if (score >= 50) {
+                tips.push(`Tu recuperación está al ${score}% (${h}h de sueño). Evita salir al 100% en frío: alarga 3-4 minutos la movilidad y las series de aproximación.`);
+                if (hasStrength) tips.push('En fuerza quédate en el rango conservador de los porcentajes (o repite peso técnico) sin buscar fallos musculares.');
+                if (hasMetcon) tips.push('En el WOD divide las series desde el principio para no disparar el lactato antes de mitad de entrenamiento.');
+            } else {
+                tips.push(`Recuperación baja (${score}%, ${h}h de sueño${soreness >= 4 ? ' y fatiga muscular alta' : ''}). Hoy el objetivo inteligente es estimular sin vaciar el sistema nervioso.`);
+                if (hasStrength) tips.push('Reduce un 10-15% las cargas de fuerza y prioriza velocidad y técnica limpia.');
+                if (hasMetcon || hasGymnastics) tips.push('Elige una opción de escalado cómoda (Nivel 1 o 2) y trabaja a RPE 6-7 continuo sin ir al fallo.');
+            }
+
+            if (record.note) {
+                tips.push(`Nota registrada ("${record.note}"): adapta el rango de movimiento o carga si notas molestia aguda.`);
+            }
+
+            return tips.join(' ');
+        }
+
+        async function generateAiReadinessAdviceForRecord(record, dayObj, athName) {
+            const apiKey = (appState.settings?.geminiApiKey || '').trim();
+            if (!apiKey) {
+                return generateLocalTacticalReadinessAdvice(record, dayObj);
+            }
+
+            const blocksSummary = (dayObj?.blocks || [])
+                .map(b => `- ${b.code || ''} ${b.title} (${b.subtitle || ''}): ${(b.text || '').replace(/\n/g, ' | ')}`)
+                .join('\n');
+
+            const prompt = `Eres un entrenador experto de CrossFit y ciencias del deporte.
+Atleta: ${athName}
+Datos de hoy:
+- Horas dormidas: ${record.sleepHours}h
+- Calidad del sueño: ${record.sleepQuality}/5
+- Fatiga muscular/agujetas: ${record.soreness}/5 (1=fresco, 5=muy cargado)
+- Energía mental: ${record.energy}/5
+- Puntuación de recuperación calculada: ${record.score}/100
+- Nota del atleta: ${record.note || 'Ninguna'}
+
+Entrenamiento programado para hoy (${dayObj?.dayLabel || 'Hoy'}):
+${blocksSummary || 'Entrenamiento general de CrossFit'}
+
+Escribe en español un consejo táctico directo, práctico y personalizado (máximo 45-55 palabras, sin saludos ni rodeos) explicando cómo afrontar exactamente los bloques de hoy (pesos/porcentajes, ritmo, división de series o escalado) según su descanso y fatiga.`;
+
+            const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+            for (const model of modelsToTry) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ role: 'user', parts: [{ text: prompt }] }]
+                        })
+                    });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                        if (txt) return txt;
+                    }
+                } catch (e) {
+                    console.warn('Fallback a motor táctico local:', e);
+                }
+            }
+            return generateLocalTacticalReadinessAdvice(record, dayObj);
+        }
+
+        function openReadinessCheckinForm(athleteId) {
+            if (!uiState.isCoachAuthenticated && !uiState.authenticatedAthleteId) {
+                openAthleteLoginModal(athleteId || '', (loggedId) => {
+                    uiState.selectedPlaniAthleteId = loggedId;
+                    openReadinessCheckinForm(loggedId);
+                });
+                return;
+            }
+            const targetAthId = (!uiState.isCoachAuthenticated && uiState.authenticatedAthleteId)
+                ? uiState.authenticatedAthleteId
+                : (athleteId || uiState.selectedPlaniAthleteId);
+
+            if (!targetAthId) {
+                showToast('Selecciona primero tu nombre en el desplegable superior', 'info');
+                return;
+            }
+            if (!canManageAthleteRecords(targetAthId)) {
+                showToast('Solo puedes registrar el descanso en tu propio perfil con tu PIN', 'error');
+                return;
+            }
+
+            const todayStr = getTodayLocalDateStr();
+            const existingToday = (appState.readinessRecords || []).find(r => r.athleteId === targetAthId && r.date === todayStr);
+            if (existingToday) {
+                readinessUiState.draftSleepHours = Number(existingToday.sleepHours) || 7.5;
+                readinessUiState.draftSleepQuality = Number(existingToday.sleepQuality) || 4;
+                readinessUiState.draftSoreness = Number(existingToday.soreness) || 2;
+                readinessUiState.draftEnergy = Number(existingToday.energy) || 4;
+                readinessUiState.draftNote = existingToday.note || '';
+            } else {
+                readinessUiState.draftSleepHours = 7.5;
+                readinessUiState.draftSleepQuality = 4;
+                readinessUiState.draftSoreness = 2;
+                readinessUiState.draftEnergy = 4;
+                readinessUiState.draftNote = '';
+            }
+
+            readinessUiState.isFormOpen = true;
+            renderPlaniReadinessCard();
+        }
+
+        function closeReadinessCheckinForm() {
+            readinessUiState.isFormOpen = false;
+            renderPlaniReadinessCard();
+        }
+
+        function toggleReadinessHistoryPanel() {
+            readinessUiState.isHistoryOpen = !readinessUiState.isHistoryOpen;
+            renderPlaniReadinessCard();
+        }
+
+        function updateReadinessDraftField(field, val) {
+            if (field === 'sleepHours') readinessUiState.draftSleepHours = parseFloat(val);
+            if (field === 'sleepQuality') readinessUiState.draftSleepQuality = parseInt(val, 10);
+            if (field === 'soreness') readinessUiState.draftSoreness = parseInt(val, 10);
+            if (field === 'energy') readinessUiState.draftEnergy = parseInt(val, 10);
+            if (field === 'note') readinessUiState.draftNote = val;
+            renderPlaniReadinessCard();
+        }
+
+        async function submitAthleteReadinessCheckin(event) {
+            event.preventDefault();
+            const targetAthId = (!uiState.isCoachAuthenticated && uiState.authenticatedAthleteId)
+                ? uiState.authenticatedAthleteId
+                : uiState.selectedPlaniAthleteId;
+
+            const ath = appState.athletes.find(a => a.id === targetAthId);
+            if (!ath || !canManageAthleteRecords(ath.id)) {
+                showToast('Identifícate con tu PIN de atleta para guardar tu estado', 'error');
+                return;
+            }
+
+            const sleepHours = Number(readinessUiState.draftSleepHours) || 7.5;
+            const sleepQuality = Number(readinessUiState.draftSleepQuality) || 4;
+            const soreness = Number(readinessUiState.draftSoreness) || 2;
+            const energy = Number(readinessUiState.draftEnergy) || 4;
+            const note = (document.getElementById('readiness-note-input')?.value || readinessUiState.draftNote || '').trim();
+            const score = computeReadinessScore(sleepHours, sleepQuality, soreness, energy);
+
+            const plan = appState.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN;
+            const activeDayObj = (plan.days || []).find(d => d.id === uiState.activePlaniDayId) || (plan.days || [])[0];
+
+            readinessUiState.isGeneratingAi = true;
+            renderPlaniReadinessCard();
+
+            const todayStr = getTodayLocalDateStr();
+            const draftRecord = {
+                id: 'rdy_' + Date.now(),
+                athleteId: ath.id,
+                date: todayStr,
+                sleepHours,
+                sleepQuality,
+                soreness,
+                energy,
+                score,
+                note,
+                aiAdvice: ''
+            };
+
+            draftRecord.aiAdvice = await generateAiReadinessAdviceForRecord(draftRecord, activeDayObj, ath.name);
+
+            if (!Array.isArray(appState.readinessRecords)) {
+                appState.readinessRecords = [];
+            }
+
+            const existingIdx = appState.readinessRecords.findIndex(r => r.athleteId === ath.id && r.date === todayStr);
+            if (existingIdx >= 0) {
+                draftRecord.id = appState.readinessRecords[existingIdx].id;
+                appState.readinessRecords[existingIdx] = draftRecord;
+            } else {
+                appState.readinessRecords.push(draftRecord);
+            }
+
+            readinessUiState.isGeneratingAi = false;
+            readinessUiState.isFormOpen = false;
+            renderPlaniReadinessCard();
+            await saveState();
+            showToast(`Estado registrado (${score}%) • Consejo listo para hoy`);
+        }
+
+        async function regenerateReadinessAiForSelectedDay() {
+            const targetAthId = uiState.selectedPlaniAthleteId || uiState.authenticatedAthleteId;
+            if (!targetAthId) return;
+            const todayStr = getTodayLocalDateStr();
+            const rec = (appState.readinessRecords || []).find(r => r.athleteId === targetAthId && r.date === todayStr);
+            if (!rec) return;
+
+            const ath = appState.athletes.find(a => a.id === targetAthId);
+            const plan = appState.weeklyPlan || DEFAULT_COMPETITOR_WEEK_PLAN;
+            const activeDayObj = (plan.days || []).find(d => d.id === uiState.activePlaniDayId) || (plan.days || [])[0];
+
+            readinessUiState.isGeneratingAi = true;
+            renderPlaniReadinessCard();
+
+            rec.aiAdvice = await generateAiReadinessAdviceForRecord(rec, activeDayObj, ath ? ath.name : 'Atleta');
+            readinessUiState.isGeneratingAi = false;
+            renderPlaniReadinessCard();
+            await saveState();
+            showToast('Estrategia adaptada al día seleccionado');
+        }
+
+        function buildReadiness7DayChartSvg(historyList) {
+            if (!historyList || historyList.length === 0) return '';
+            const recent = [...historyList].slice(-7);
+            const W = 380;
+            const H = 138;
+            const padL = 28;
+            const padR = 26;
+            const padT = 20;
+            const padB = 24;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+            const slotW = plotW / Math.max(1, recent.length);
+            const barW = Math.min(24, slotW * 0.48);
+
+            const points = [];
+            const barsSvg = recent.map((item, idx) => {
+                const cx = padL + slotW * idx + slotW / 2;
+                const hVal = Math.max(0, Math.min(10, Number(item.sleepHours) || 0));
+                const barH = (hVal / 10) * plotH;
+                const barY = padT + plotH - barH;
+
+                const sVal = Math.max(0, Math.min(100, Number(item.score) || 50));
+                const py = padT + plotH - (sVal / 100) * plotH;
+                points.push({ x: cx, y: py, item });
+
+                const shortDate = (item.date || '').slice(5).split('-').reverse().join('/');
+                return `
+                    <g>
+                        <rect x="${(cx - barW / 2).toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="rgba(56, 189, 248, 0.28)" stroke="rgba(56, 189, 248, 0.55)" stroke-width="1" />
+                        <text x="${cx.toFixed(1)}" y="${(H - 6).toFixed(1)}" text-anchor="middle" fill="#71717a" font-size="9" font-family="sans-serif">${shortDate}</text>
+                    </g>
+                `;
+            }).join('');
+
+            const polyStr = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+            const dotsSvg = points.map(p => {
+                const meta = getReadinessStatusMeta(p.item.score);
+                return `
+                    <g>
+                        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="${meta.ringColor}" stroke="#09090b" stroke-width="1.8" />
+                        <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="#fef08a" font-size="9" font-weight="bold" font-family="monospace">${p.item.score}%</text>
+                    </g>
+                `;
+            }).join('');
+
+            return `
+                <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 overflow-visible select-none">
+                    <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#27272a" stroke-dasharray="3 3" />
+                    <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="#27272a" stroke-dasharray="3 3" />
+                    <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#27272a" />
+                    <text x="${padL - 4}" y="${padT + 3}" text-anchor="end" fill="#71717a" font-size="8" font-family="monospace">100%</text>
+                    <text x="${padL - 4}" y="${padT + plotH + 3}" text-anchor="end" fill="#71717a" font-size="8" font-family="monospace">0%</text>
+                    <text x="${W - padR + 4}" y="${padT + 3}" text-anchor="start" fill="#38bdf8" font-size="8" font-family="monospace">10h</text>
+                    <text x="${W - padR + 4}" y="${padT + plotH + 3}" text-anchor="start" fill="#38bdf8" font-size="8" font-family="monospace">0h</text>
+                    ${barsSvg}
+                    ${points.length > 1 ? `<polyline fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${polyStr}" />` : ''}
+                    ${dotsSvg}
+                </svg>
+            `;
+        }
+
+        function renderPlaniReadinessCard() {
+            const container = document.getElementById('plani-readiness-card-container');
+            if (!container) return;
+
+            const activeAthId = uiState.selectedPlaniAthleteId || uiState.authenticatedAthleteId || '';
+            const ath = appState.athletes.find(a => a.id === activeAthId);
+
+            if (!ath) {
+                container.innerHTML = `
+                    <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="moon" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-display text-sm sm:text-base font-bold uppercase tracking-wide text-white">Test de Sueño &amp; Recuperación IA</div>
+                                <p class="text-[11px] sm:text-xs text-zinc-400 truncate">Selecciona tu nombre arriba para registrar cómo has dormido y adaptar el WOD de hoy.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const todayStr = getTodayLocalDateStr();
+            const athHistory = (appState.readinessRecords || [])
+                .filter(r => r.athleteId === ath.id)
+                .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            const todayRecord = athHistory.find(r => r.date === todayStr);
+            const canEditThisAth = canManageAthleteRecords(ath.id);
+
+            // Formulario interactivo de Check-in (abierto al pulsar "Registrar sueño" o "Actualizar")
+            if (readinessUiState.isFormOpen) {
+                const liveScore = computeReadinessScore(
+                    readinessUiState.draftSleepHours,
+                    readinessUiState.draftSleepQuality,
+                    readinessUiState.draftSoreness,
+                    readinessUiState.draftEnergy
+                );
+                const meta = getReadinessStatusMeta(liveScore);
+                const qualLabels = ['', 'Muy malo', 'Regular', 'Normal', 'Bueno', 'Excelente'];
+                const soreLabels = ['', 'Fresco', 'Ligera', 'Moderada', 'Cargado', 'Muy cargado'];
+                const energyLabels = ['', 'Agotado', 'Bajo', 'Normal', 'Activo', 'A tope'];
+
+                container.innerHTML = `
+                    <div class="bg-[#16161b] border border-yellow-500/40 rounded-[24px] p-4 sm:p-5 space-y-4 shadow-xl">
+                        <div class="flex items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+                            <div>
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400">Check-in Matutino • ${ath.name}</span>
+                                <h3 class="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-white">¿Cómo llegas hoy al Box?</h3>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-display text-2xl font-bold ${meta.textColor}">${liveScore}%</span>
+                                <span class="block text-[10px] font-bold text-zinc-400">${meta.shortLabel}</span>
+                            </div>
+                        </div>
+
+                        <form onsubmit="submitAthleteReadinessCheckin(event)" class="space-y-4">
+                            <!-- 1. Horas de sueño -->
+                            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
+                                        <i data-lucide="moon" class="w-4 h-4 text-sky-400"></i>
+                                        <span>1. Horas dormidas esta noche</span>
+                                    </label>
+                                    <span class="font-display text-xl font-bold text-sky-400">${readinessUiState.draftSleepHours} h</span>
+                                </div>
+                                <input type="range" min="3.5" max="10.5" step="0.5" value="${readinessUiState.draftSleepHours}"
+                                    oninput="updateReadinessDraftField('sleepHours', this.value)"
+                                    class="w-full accent-sky-400 cursor-pointer">
+                                <div class="flex justify-between text-[10px] text-zinc-500 font-mono">
+                                    <span>3.5h</span><span>5h</span><span>6.5h</span><span>8h</span><span>9.5h+</span>
+                                </div>
+                            </div>
+
+                            <!-- 2. Calidad del descanso -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-zinc-300">2. Calidad del descanso</span>
+                                    <span class="text-yellow-400 font-semibold">${qualLabels[readinessUiState.draftSleepQuality]}</span>
+                                </div>
+                                <div class="grid grid-cols-5 gap-1.5">
+                                    ${[1,2,3,4,5].map(n => `
+                                        <button type="button" onclick="updateReadinessDraftField('sleepQuality', ${n})"
+                                            class="py-2 rounded-xl text-xs font-bold border transition-all ${readinessUiState.draftSleepQuality === n ? 'bg-yellow-400 text-zinc-950 border-yellow-400 shadow' : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white'}">
+                                            ${n} ★
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- 3. Agujetas / Fatiga muscular -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-zinc-300">3. Fatiga muscular / Agujetas</span>
+                                    <span class="text-amber-400 font-semibold">${soreLabels[readinessUiState.draftSoreness]}</span>
+                                </div>
+                                <div class="grid grid-cols-5 gap-1.5">
+                                    ${[1,2,3,4,5].map(n => `
+                                        <button type="button" onclick="updateReadinessDraftField('soreness', ${n})"
+                                            class="py-2 rounded-xl text-xs font-bold border transition-all ${readinessUiState.draftSoreness === n ? 'bg-amber-400 text-zinc-950 border-amber-400 shadow' : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white'}">
+                                            ${n}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- 4. Energía / Estrés mental -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-zinc-300">4. Energía y activación mental</span>
+                                    <span class="text-emerald-400 font-semibold">${energyLabels[readinessUiState.draftEnergy]}</span>
+                                </div>
+                                <div class="grid grid-cols-5 gap-1.5">
+                                    ${[1,2,3,4,5].map(n => `
+                                        <button type="button" onclick="updateReadinessDraftField('energy', ${n})"
+                                            class="py-2 rounded-xl text-xs font-bold border transition-all ${readinessUiState.draftEnergy === n ? 'bg-emerald-400 text-zinc-950 border-emerald-400 shadow' : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white'}">
+                                            ${n}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- 5. Nota opcional -->
+                            <div>
+                                <input id="readiness-note-input" type="text" value="${readinessUiState.draftNote.replace(/"/g, '&quot;')}"
+                                    oninput="readinessUiState.draftNote = this.value"
+                                    placeholder="Nota opcional (ej. lumbar cargado, turno de noche, buen descanso...)"
+                                    class="w-full bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white rounded-xl px-3.5 py-2 text-xs focus:outline-none">
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                <button type="button" onclick="closeReadinessCheckinForm()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+                                    Cancelar
+                                </button>
+                                <button type="submit" ${readinessUiState.isGeneratingAi ? 'disabled' : ''} class="flex-1 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                    <span>${readinessUiState.isGeneratingAi ? 'Analizando WOD...' : 'Analizar mi día'}</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Si aún no ha registrado hoy su estado
+            if (!todayRecord) {
+                const avgSleep = athHistory.length > 0
+                    ? (athHistory.slice(-7).reduce((acc, r) => acc + (Number(r.sleepHours) || 0), 0) / Math.min(7, athHistory.length)).toFixed(1)
+                    : null;
+
+                container.innerHTML = `
+                    <div class="bg-[#16161b] border border-white/[0.08] rounded-[24px] p-4 sm:p-5 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500/20 to-yellow-500/20 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="moon" class="w-5 h-5"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-white">
+                                        Recuperación &amp; Sueño • ${ath.name.split(' ')[0]}
+                                    </div>
+                                    <p class="text-xs text-zinc-400">
+                                        ${avgSleep ? `Media últimos días: <strong class="text-sky-400">${avgSleep}h</strong> • ` : ''}Responde 4 preguntas (15s) y la IA adaptará el entrenamiento de hoy a tu estado.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${athHistory.length > 0 ? `
+                                <button type="button" onclick="toggleReadinessHistoryPanel()" class="px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-zinc-300">
+                                    Gráfica (${athHistory.length})
+                                </button>` : ''}
+                                <button type="button" onclick="openReadinessCheckinForm('${ath.id}')" class="m3-pressable px-4 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-xs sm:text-sm shadow flex items-center gap-1.5 transition-all">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                    <span>Check-in de hoy</span>
+                                </button>
+                            </div>
+                        </div>
+                        ${readinessUiState.isHistoryOpen && athHistory.length > 0 ? `
+                        <div class="pt-3 border-t border-zinc-800 space-y-2">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-zinc-400">
+                                <span>Evolución últimos 7 registros</span>
+                                <span class="text-sky-400">Barras: Horas sueño • Línea: % Recuperación</span>
+                            </div>
+                            <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
+                                ${buildReadiness7DayChartSvg(athHistory)}
+                            </div>
+                        </div>` : ''}
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            // Vista completa cuando ya tiene su Check-in de hoy guardado
+            const meta = getReadinessStatusMeta(todayRecord.score);
+            const circumference = 2 * Math.PI * 34; // r = 34 -> 213.6
+            const dashOffset = circumference - (Math.max(0, Math.min(100, todayRecord.score)) / 100) * circumference;
+            const recent7 = athHistory.slice(-7);
+            const avgSleep7 = (recent7.reduce((s, r) => s + (Number(r.sleepHours) || 0), 0) / recent7.length).toFixed(1);
+            const avgScore7 = Math.round(recent7.reduce((s, r) => s + (Number(r.score) || 0), 0) / recent7.length);
+
+            container.innerHTML = `
+                <div class="bg-gradient-to-br ${meta.bgGradient} border border-white/[0.09] rounded-[24px] p-4 sm:p-5 space-y-4 shadow-lg">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <!-- Anillo de Recuperación estilo Whoop/Garmin -->
+                            <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                                <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                                    <circle cx="40" cy="40" r="34" fill="none" stroke="#27272a" stroke-width="6" />
+                                    <circle cx="40" cy="40" r="34" fill="none" stroke="${meta.ringColor}" stroke-width="6" stroke-linecap="round"
+                                        stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" />
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span class="font-display text-xl font-bold text-white leading-none">${todayRecord.score}%</span>
+                                    <span class="text-[9px] font-bold uppercase text-zinc-400 mt-0.5">Ready</span>
+                                </div>
+                            </div>
+
+                            <div class="min-w-0 space-y-1">
+                                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md border ${meta.badgeCls}">
+                                    ${meta.label}
+                                </span>
+                                <h3 class="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-white truncate">
+                                    Estado de ${ath.name.split(' ')[0]} hoy
+                                </h3>
+                                <div class="flex flex-wrap items-center gap-2 text-[11px] text-zinc-300 font-semibold">
+                                    <span class="text-sky-400">🌙 ${todayRecord.sleepHours}h sueño</span>
+                                    <span>•</span>
+                                    <span>💪 Fatiga ${todayRecord.soreness}/5</span>
+                                    <span>•</span>
+                                    <span>⚡ Energía ${todayRecord.energy}/5</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5 shrink-0">
+                            ${canEditThisAth ? `
+                            <button type="button" onclick="openReadinessCheckinForm('${ath.id}')" title="Editar check-in de hoy" class="px-2.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-zinc-200 flex items-center gap-1">
+                                <i data-lucide="pencil" class="w-3 h-3 text-yellow-400"></i>
+                                <span>Editar</span>
+                            </button>` : ''}
+                            <button type="button" onclick="toggleReadinessHistoryPanel()" class="px-2.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-bold text-sky-400 flex items-center gap-1">
+                                <i data-lucide="bar-chart-2" class="w-3 h-3"></i>
+                                <span>${readinessUiState.isHistoryOpen ? 'Ocultar' : 'Gráfica'}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Consejo Táctico IA personalizado para el entrenamiento de hoy -->
+                    <div class="bg-zinc-950/90 border border-yellow-500/30 rounded-2xl p-3.5 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                <span>Consejo Táctico IA para el WOD</span>
+                            </span>
+                            ${canEditThisAth ? `
+                            <button type="button" onclick="regenerateReadinessAiForSelectedDay()" ${readinessUiState.isGeneratingAi ? 'disabled' : ''} class="text-[10px] font-bold text-zinc-400 hover:text-yellow-400 underline">
+                                ${readinessUiState.isGeneratingAi ? 'Recalculando...' : 'Recalcular para este día'}
+                            </button>` : ''}
+                        </div>
+                        <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                            ${readinessUiState.isGeneratingAi ? 'Analizando tu recuperación junto con los bloques de hoy...' : todayRecord.aiAdvice}
+                        </p>
+                    </div>
+
+                    <!-- Gráfica semanal de Sueño vs Recuperación (desplegable) -->
+                    ${readinessUiState.isHistoryOpen ? `
+                    <div class="pt-2 border-t border-zinc-800/80 space-y-2.5">
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2">
+                                <div class="text-[10px] text-zinc-500 font-bold uppercase">Media Sueño</div>
+                                <div class="font-display text-base font-bold text-sky-400">${avgSleep7} h</div>
+                            </div>
+                            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2">
+                                <div class="text-[10px] text-zinc-500 font-bold uppercase">Media Ready</div>
+                                <div class="font-display text-base font-bold text-yellow-400">${avgScore7}%</div>
+                            </div>
+                            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2">
+                                <div class="text-[10px] text-zinc-500 font-bold uppercase">Registros</div>
+                                <div class="font-display text-base font-bold text-white">${athHistory.length} días</div>
+                            </div>
+                        </div>
+                        <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3">
+                            <div class="flex items-center justify-between text-[10px] font-bold text-zinc-400 mb-1">
+                                <span>Tendencia 7 días</span>
+                                <span class="text-sky-400">Barras: Horas sueño • Línea: % Ready</span>
+                            </div>
+                            ${buildReadiness7DayChartSvg(athHistory)}
+                        </div>
+                    </div>` : ''}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
         // --- PLANIFICACIÓN SEMANAL Y CALCULADORA AUTOMÁTICA DE % DE 1RM ---
         function onPlaniAthleteChange(athleteId) {
             uiState.selectedPlaniAthleteId = athleteId;
@@ -8029,6 +8907,8 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                 const todayDefault = jsDayMap[new Date().getDay()];
                 uiState.activePlaniDayId = days.some(d => d.id === todayDefault) ? todayDefault : days[0].id;
             }
+
+            renderPlaniReadinessCard();
 
             // Pestañas de días
             daysTabsEl.innerHTML = days.map(d => {
@@ -10341,6 +11221,8 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.createNewWod = createNewWod;
         window.openWodDetail = openWodDetail;
         window.changeWodMultiplier = changeWodMultiplier;
+        window.toggleWodFemaleBikeBoost = toggleWodFemaleBikeBoost;
+        window.toggleAthleteWodPlanStatus = toggleAthleteWodPlanStatus;
         window.saveWodResults = saveWodResults;
         window.closeWodDetail = closeWodDetail;
         window.deleteCurrentWod = deleteCurrentWod;
@@ -10358,6 +11240,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.saveEditedAthlete = saveEditedAthlete;
         window.confirmDeleteAthlete = confirmDeleteAthlete;
         window.updateScoringSystem = updateScoringSystem;
+        window.updateWeeklyBonusSettings = updateWeeklyBonusSettings;
         window.confirmClearAllData = confirmClearAllData;
         window.exportBackup = exportBackup;
         window.importBackup = importBackup;
@@ -10432,6 +11315,12 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.closePlaniBlockDetailModal = closePlaniBlockDetailModal;
         window.openQuickPrForMovement = openQuickPrForMovement;
         window.renderPlaniView = renderPlaniView;
+        window.openReadinessCheckinForm = openReadinessCheckinForm;
+        window.closeReadinessCheckinForm = closeReadinessCheckinForm;
+        window.toggleReadinessHistoryPanel = toggleReadinessHistoryPanel;
+        window.updateReadinessDraftField = updateReadinessDraftField;
+        window.submitAthleteReadinessCheckin = submitAthleteReadinessCheckin;
+        window.regenerateReadinessAiForSelectedDay = regenerateReadinessAiForSelectedDay;
         window.handlePlaniImagesUpload = handlePlaniImagesUpload;
         window.toggleTimerSeriesBox = toggleTimerSeriesBox;
         window.adjustTimerSeries = adjustTimerSeries;
@@ -10462,13 +11351,27 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
 
         // Arrancar la app al cargar el DOM
         window.finishTimerAndOpenSaveModal = finishTimerAndOpenSaveModal;
-        window.addEventListener('DOMContentLoaded', () => {
+        function bootBoxRankingApp() {
+            if (window.__boxRankingBooted) return;
+            window.__boxRankingBooted = true;
+            const cached = loadLocalBackup();
+            if (cached) {
+                appState = cached;
+            }
+            setDefaultDateFilters();
             initPwaSupport();
             updateNotificationButtonUI();
             initFsSlideToFinish();
             updateCoachUIState();
+            renderAll();
             initCloudSync();
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', bootBoxRankingApp);
+        } else {
+            bootBoxRankingApp();
+        }
     </script>
 </body>
 </html>
