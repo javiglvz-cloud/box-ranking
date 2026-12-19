@@ -697,7 +697,7 @@
             <div class="bg-[#16161b] border border-white/[0.07] rounded-[24px] shadow-sm p-4 sm:p-5 space-y-3">
                 <div>
                     <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">Bonus Semanal de Constancia (L, M, X, V)</h3>
-                    <p class="text-xs text-zinc-400">Puntos extra automáticos cada semana (excluyendo Jueves y Sábado) para los atletas que completen los días clave en modo <strong>Full (100%)</strong>.</p>
+                    <p class="text-xs text-zinc-400">Puntos extra automáticos cada semana (excluyendo Jueves y Sábado) para los atletas que completen los días clave en modo <strong>Full (100%)</strong> o <strong>🩼 Tullido</strong>.</p>
                 </div>
                 <form onsubmit="updateWeeklyBonusSettings(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                     <div>
@@ -2156,7 +2156,7 @@
 
                 <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-2.5 space-y-1.5">
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400">¿Cuánto de la planificación has completado?</label>
-                    <div class="grid grid-cols-3 gap-1.5">
+                    <div class="grid grid-cols-2 gap-1.5">
                         <label class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-lg py-2 px-1.5 text-center text-[11px] font-bold text-zinc-300 has-[:checked]:border-emerald-500 has-[:checked]:text-emerald-400 has-[:checked]:bg-emerald-500/10">
                             <input type="radio" name="direct-wod-plan-status" value="full" checked class="sr-only">
                             ✓ Full (100%)
@@ -2168,6 +2168,10 @@
                         <label class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-lg py-2 px-1.5 text-center text-[11px] font-bold text-zinc-300 has-[:checked]:border-amber-500 has-[:checked]:text-amber-400 has-[:checked]:bg-amber-500/10">
                             <input type="radio" name="direct-wod-plan-status" value="partial" class="sr-only">
                             Solo WOD (70%)
+                        </label>
+                        <label class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-lg py-2 px-1.5 text-center text-[11px] font-bold text-zinc-300 has-[:checked]:border-rose-500 has-[:checked]:text-rose-300 has-[:checked]:bg-rose-500/10">
+                            <input type="radio" name="direct-wod-plan-status" value="tullido" class="sr-only">
+                            🩼 Tullido (0 pts)
                         </label>
                     </div>
                 </div>
@@ -3860,6 +3864,7 @@
                 const planStatusVal = wod.planStatus?.[athleteId] || 'full';
                 const isPartial = planStatusVal === 'partial';
                 const isMid = planStatusVal === 'mid';
+                const isTullido = planStatusVal === 'tullido';
                 if (wod.type === 'time') {
                     const parsed = extractTimeEntry(rawVal);
                     if (parsed) {
@@ -3871,6 +3876,7 @@
                             planStatus: planStatusVal,
                             isPartial,
                             isMid,
+                            isTullido,
                             femaleBoosted: false
                         });
                     }
@@ -3887,7 +3893,8 @@
                             femaleBoosted,
                             planStatus: planStatusVal,
                             isPartial,
-                            isMid
+                            isMid,
+                            isTullido
                         });
                     }
                 }
@@ -3914,13 +3921,15 @@
                 return Math.abs(a.compValue - b.compValue) < 0.001;
             };
 
-            const N = entries.length;
+            const competitiveEntries = entries.filter(e => !e.isTullido);
+            const tullidoEntries = entries.filter(e => e.isTullido);
+            const N = competitiveEntries.length;
             const scoringSystem = appState.settings.scoringSystem;
             const scoredResults = {};
 
             let currentRank = 1;
             for (let i = 0; i < N; i++) {
-                if (i > 0 && !isSamePerformance(entries[i], entries[i - 1])) {
+                if (i > 0 && !isSamePerformance(competitiveEntries[i], competitiveEntries[i - 1])) {
                     currentRank = i + 1;
                 }
 
@@ -3933,19 +3942,20 @@
                 }
 
                 const rawFinal = basePoints * effectiveMultiplier;
-                const statusFactor = entries[i].isPartial ? partialFactor : (entries[i].isMid ? 0.85 : 1);
+                const statusFactor = competitiveEntries[i].isPartial ? partialFactor : (competitiveEntries[i].isMid ? 0.85 : 1);
                 const finalPoints = statusFactor < 1
                     ? Math.round(rawFinal * statusFactor * 10) / 10
                     : rawFinal;
 
-                scoredResults[entries[i].athleteId] = {
+                scoredResults[competitiveEntries[i].athleteId] = {
                     rank: currentRank,
-                    value: entries[i].value,
-                    compValue: entries[i].compValue,
-                    femaleBoosted: entries[i].femaleBoosted,
-                    planStatus: entries[i].planStatus,
-                    isPartial: entries[i].isPartial,
-                    isMid: entries[i].isMid,
+                    value: competitiveEntries[i].value,
+                    compValue: competitiveEntries[i].compValue,
+                    femaleBoosted: competitiveEntries[i].femaleBoosted,
+                    planStatus: competitiveEntries[i].planStatus,
+                    isPartial: competitiveEntries[i].isPartial,
+                    isMid: competitiveEntries[i].isMid,
+                    isTullido: false,
                     basePoints,
                     multiplier: effectiveMultiplier,
                     points: finalPoints,
@@ -3953,6 +3963,24 @@
                     isSecond: currentRank === 2
                 };
             }
+
+            tullidoEntries.forEach(te => {
+                scoredResults[te.athleteId] = {
+                    rank: '-',
+                    value: te.value,
+                    compValue: te.compValue,
+                    femaleBoosted: false,
+                    planStatus: 'tullido',
+                    isPartial: false,
+                    isMid: false,
+                    isTullido: true,
+                    basePoints: 0,
+                    multiplier: effectiveMultiplier,
+                    points: 0,
+                    isWin: false,
+                    isSecond: false
+                };
+            });
 
             return {
                 wodId: wod.id,
@@ -4095,7 +4123,8 @@
                             compValue: res.compValue,
                             planStatus: res.planStatus || 'full',
                             isPartial: Boolean(res.isPartial),
-                            isMid: Boolean(res.isMid)
+                            isMid: Boolean(res.isMid),
+                            isTullido: Boolean(res.isTullido)
                         });
                     }
                 });
@@ -4128,7 +4157,7 @@
                     Object.keys(w.results || {}).forEach(athId => {
                         if (!athleteStats[athId]) return;
                         const status = w.planStatus?.[athId] || 'full';
-                        if (status !== 'full') return;
+                        if (status !== 'full' && status !== 'tullido') return;
                         if (!weeklyFullDays[wk][athId]) weeklyFullDays[wk][athId] = new Set();
                         weeklyFullDays[wk][athId].add(dow);
                     });
@@ -4431,15 +4460,15 @@
                                     <div class="font-semibold text-zinc-200 flex flex-wrap items-center gap-1.5">
                                         <span>${b.wodName}</span>
                                         ${b.multiplier > 1 ? '<span class="text-[10px] bg-yellow-500/20 text-yellow-400 px-1.5 rounded font-bold">x2</span>' : ''}
-                                        ${b.isPartial ? '<span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 rounded font-bold">Solo WOD 70%</span>' : (b.isMid ? '<span class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 rounded font-bold">Parcial 85%</span>' : '')}
+                                        ${b.isTullido ? '<span class="text-[10px] bg-rose-500/20 text-rose-300 px-1.5 rounded font-bold">🩼 Tullido</span>' : (b.isPartial ? '<span class="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 rounded font-bold">Solo WOD 70%</span>' : (b.isMid ? '<span class="text-[10px] bg-sky-500/20 text-sky-300 px-1.5 rounded font-bold">Parcial 85%</span>' : ''))}
                                         ${b.femaleBoosted ? '<span class="text-[10px] bg-pink-500/20 text-pink-300 px-1.5 rounded font-bold">×1,09</span>' : ''}
                                     </div>
                                     <div class="text-zinc-500 text-[11px] mt-0.5">
-                                        ${b.isBonus ? `<span class="text-emerald-400 font-semibold">🔥 ${b.value} clave (L, M, X, V)</span>` : `Marca: <span class="text-zinc-300 font-medium">${formatScoreDisplay(b.value, b.wodType)}${b.femaleBoosted && b.compValue ? ` (${b.compValue} comp.)` : ''}</span> • Puesto #${b.rank}`}
+                                        ${b.isBonus ? `<span class="text-emerald-400 font-semibold">🔥 ${b.value} clave (L, M, X, V)</span>` : (b.isTullido ? `Marca: <span class="text-zinc-300 font-medium">${formatScoreDisplay(b.value, b.wodType)}</span> • <span class="text-rose-300 font-semibold">Modalidad Tullido (sin puntuar)</span>` : `Marca: <span class="text-zinc-300 font-medium">${formatScoreDisplay(b.value, b.wodType)}${b.femaleBoosted && b.compValue ? ` (${b.compValue} comp.)` : ''}</span> • Puesto #${b.rank}`)}
                                     </div>
                                 </div>
-                                <div class="font-display font-bold text-sm text-yellow-400">
-                                    +${b.points} pts
+                                <div class="font-display font-bold text-sm ${b.isTullido ? 'text-rose-300/90' : 'text-yellow-400'}">
+                                    ${b.isTullido ? '0 pts' : `+${b.points} pts`}
                                 </div>
                             </div>
                         `).join('')}
@@ -4896,6 +4925,8 @@
                 wod.planStatus[athId] = 'mid';
             } else if (curr === 'mid') {
                 wod.planStatus[athId] = 'partial';
+            } else if (curr === 'partial') {
+                wod.planStatus[athId] = 'tullido';
             } else {
                 delete wod.planStatus[athId];
             }
@@ -4966,10 +4997,12 @@
                 }
 
                 const athPlanStatus = wod.planStatus?.[ath.id] || 'full';
-                const statusBadgeLabel = athPlanStatus === 'partial' ? 'Solo WOD 70%' : (athPlanStatus === 'mid' ? 'Parcial 85%' : 'Full 100%');
-                const statusBadgeCls = athPlanStatus === 'partial'
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                    : (athPlanStatus === 'mid' ? 'bg-sky-500/20 text-sky-300 border-sky-500/40' : 'bg-zinc-900 text-zinc-400 border-zinc-700 hover:text-emerald-400');
+                const statusBadgeLabel = athPlanStatus === 'tullido' ? '🩼 Tullido (0 pts)' : (athPlanStatus === 'partial' ? 'Solo WOD 70%' : (athPlanStatus === 'mid' ? 'Parcial 85%' : 'Full 100%'));
+                const statusBadgeCls = athPlanStatus === 'tullido'
+                    ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                    : (athPlanStatus === 'partial'
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                        : (athPlanStatus === 'mid' ? 'bg-sky-500/20 text-sky-300 border-sky-500/40' : 'bg-zinc-900 text-zinc-400 border-zinc-700 hover:text-emerald-400'));
                 const genderIcon = ath.gender === 'F' ? '<span class="text-pink-400 font-bold ml-1">♀</span>' : '';
                 return `
                     <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-800/20">
