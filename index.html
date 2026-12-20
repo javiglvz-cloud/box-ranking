@@ -7949,6 +7949,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
             draftSleepQuality: 4,
             draftSoreness: 2, // 1 = fresco, 5 = muy cargado
             draftEnergy: 4,   // 1 = agotado, 5 = a tope
+            draftAvgHeartRate: null,
             draftNote: ''
         };
 
@@ -8115,12 +8116,14 @@ Escribe en español un consejo táctico directo, práctico y personalizado (máx
                 readinessUiState.draftSleepQuality = Number(existingToday.sleepQuality) || 4;
                 readinessUiState.draftSoreness = Number(existingToday.soreness) || 2;
                 readinessUiState.draftEnergy = Number(existingToday.energy) || 4;
+                readinessUiState.draftAvgHeartRate = existingToday.avgHeartRate || null;
                 readinessUiState.draftNote = existingToday.note || '';
             } else {
                 readinessUiState.draftSleepHours = 7.5;
                 readinessUiState.draftSleepQuality = 4;
                 readinessUiState.draftSoreness = 2;
                 readinessUiState.draftEnergy = 4;
+                readinessUiState.draftAvgHeartRate = null;
                 readinessUiState.draftNote = '';
             }
 
@@ -8228,10 +8231,11 @@ Reglas:
         window.receiveNativeSleepData = function(payload) {
             try {
                 if (!payload || typeof payload !== 'object') return;
-                const h = Math.max(3.5, Math.min(10.5, Math.round((Number(payload.sleepHours) || 7.5) * 2) / 2));
+                const h = Math.max(3.5, Math.min(10.5, Math.round((Number(payload.sleepHours) || 7.5) * 100) / 100));
                 const q = Math.max(1, Math.min(5, parseInt(payload.sleepQuality, 10) || 4));
                 readinessUiState.draftSleepHours = h;
                 readinessUiState.draftSleepQuality = q;
+                readinessUiState.draftAvgHeartRate = payload.avgHeartRate ? Number(payload.avgHeartRate) : null;
                 if (payload.note) {
                     readinessUiState.draftNote = String(payload.note).trim();
                 }
@@ -8242,7 +8246,8 @@ Reglas:
                 if (typeof renderPlaniReadinessCard === 'function') {
                     renderPlaniReadinessCard();
                 }
-                showToast(`Sueño sincronizado desde Health Connect: ${h} h`);
+                const hrToast = payload.avgHeartRate ? ` · ${payload.avgHeartRate} ppm` : '';
+                showToast(`Sueño sincronizado desde Health Connect: ${payload.sleepFormatted || h + ' h'}${hrToast}`);
             } catch (e) {
                 console.error('Error en receiveNativeSleepData:', e);
             }
@@ -8292,6 +8297,7 @@ Reglas:
                 soreness,
                 energy,
                 score,
+                avgHeartRate: readinessUiState.draftAvgHeartRate || null,
                 note,
                 aiAdvice: ''
             };
@@ -8342,11 +8348,11 @@ Reglas:
             if (!historyList || historyList.length === 0) return '';
             const recent = [...historyList].slice(-7);
             const W = 380;
-            const H = 138;
+            const H = 152;
             const padL = 28;
             const padR = 26;
             const padT = 20;
-            const padB = 24;
+            const padB = 34;
             const plotW = W - padL - padR;
             const plotH = H - padT - padB;
             const slotW = plotW / Math.max(1, recent.length);
@@ -8364,10 +8370,12 @@ Reglas:
                 points.push({ x: cx, y: py, item });
 
                 const shortDate = (item.date || '').slice(5).split('-').reverse().join('/');
+                const hrLabel = item.avgHeartRate ? `${item.avgHeartRate} ppm` : '';
                 return `
                     <g>
                         <rect x="${(cx - barW / 2).toFixed(1)}" y="${barY.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="4" fill="rgba(56, 189, 248, 0.28)" stroke="rgba(56, 189, 248, 0.55)" stroke-width="1" />
-                        <text x="${cx.toFixed(1)}" y="${(H - 6).toFixed(1)}" text-anchor="middle" fill="#71717a" font-size="9" font-family="sans-serif">${shortDate}</text>
+                        <text x="${cx.toFixed(1)}" y="${(H - 18).toFixed(1)}" text-anchor="middle" fill="#71717a" font-size="9" font-family="sans-serif">${shortDate}</text>
+                        ${hrLabel ? `<text x="${cx.toFixed(1)}" y="${(H - 5).toFixed(1)}" text-anchor="middle" fill="#fb7185" font-size="8.5" font-weight="bold" font-family="monospace">♥ ${hrLabel}</text>` : ''}
                     </g>
                 `;
             }).join('');
@@ -8384,7 +8392,7 @@ Reglas:
             }).join('');
 
             return `
-                <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 overflow-visible select-none">
+                <svg viewBox="0 0 ${W} ${H}" class="w-full h-40 overflow-visible select-none">
                     <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#27272a" stroke-dasharray="3 3" />
                     <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="#27272a" stroke-dasharray="3 3" />
                     <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#27272a" />
@@ -8645,6 +8653,7 @@ Reglas:
                                 </h3>
                                 <div class="flex flex-wrap items-center gap-2 text-[11px] text-zinc-300 font-semibold">
                                     <span class="text-sky-400">🌙 ${todayRecord.sleepHours}h sueño</span>
+                                    ${todayRecord.avgHeartRate ? `<span>•</span><span class="text-rose-400">❤️ ${todayRecord.avgHeartRate} ppm</span>` : ''}
                                     <span>•</span>
                                     <span>💪 Fatiga ${todayRecord.soreness}/5</span>
                                     <span>•</span>
