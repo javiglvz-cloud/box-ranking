@@ -8138,6 +8138,116 @@ Escribe en español un consejo táctico directo, práctico y personalizado (máx
             renderPlaniReadinessCard();
         }
 
+        async function analyzeSleepScreenshotWithGemini(rawDataUrl, apiKey) {
+            const resized = await resizeImageForVision(rawDataUrl, 1400);
+            const prompt = `Analiza esta captura de pantalla de sueño (Google Health, Fitbit, Apple Salud, Garmin, Samsung Health o similar).
+Extrae los datos de sueño de la noche más reciente y devuelve ÚNICAMENTE un objeto JSON válido con este formato exacto:
+{
+  "sleepHours": 7.5,
+  "sleepQuality": 4,
+  "note": "Resumen breve en español (ej. Sueño profundo 1h 40m, REM 1h 55m, puntuación 84)"
+}
+Reglas:
+- sleepHours: número decimal entre 3.5 y 10.5 (redondeado al 0.5 más cercano, ej. 7h 20m -> 7.5).
+- sleepQuality: entero del 1 (muy mala) al 5 (excelente) deducido de la puntuación/eficiencia/fases.
+- note: cadena corta con los datos clave leídos en la captura (fases, puntuación, pulso en reposo o eficiencia si aparecen).`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: resized.mimeType, data: resized.base64 } }
+                    ]
+                }],
+                generationConfig: { responseMimeType: "application/json" }
+            };
+
+            const modelsToTry = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
+            let lastError = 'No se pudo conectar con Gemini Vision';
+            for (const model of modelsToTry) {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) {
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) return null;
+                    const cleanJson = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+                    return JSON.parse(cleanJson);
+                } else {
+                    const errBody = await response.json().catch(() => ({}));
+                    lastError = errBody?.error?.message || `HTTP ${response.status}`;
+                }
+            }
+            throw new Error(lastError);
+        }
+
+        async function handleReadinessScreenshotUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const apiKey = (appState.settings?.geminiApiKey || '').trim();
+            if (!apiKey) {
+                showToast('Pide al Coach que configure la clave de Escáner IA (Gemini) en Atletas > Escáner IA', 'error');
+                event.target.value = '';
+                return;
+            }
+            const lbl = document.getElementById('readiness-screenshot-btn-label');
+            if (lbl) lbl.textContent = 'Leyendo...';
+            showToast('Analizando captura de sueño con IA...', 'info');
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = await analyzeSleepScreenshotWithGemini(e.target.result, apiKey);
+                    if (!parsed) throw new Error('No se pudieron leer los datos de la imagen');
+                    const h = Math.max(3.5, Math.min(10.5, Math.round((Number(parsed.sleepHours) || 7.5) * 2) / 2));
+                    const q = Math.max(1, Math.min(5, parseInt(parsed.sleepQuality, 10) || 4));
+                    readinessUiState.draftSleepHours = h;
+                    readinessUiState.draftSleepQuality = q;
+                    if (parsed.note) {
+                        readinessUiState.draftNote = String(parsed.note).trim();
+                    }
+                    renderPlaniReadinessCard();
+                    showToast(`Sueño importado: ${h} h (Calidad ${q}/5). Revisa y guarda tu check-in.`);
+                } catch (err) {
+                    console.error('Error leyendo captura de sueño:', err);
+                    showToast(`No se pudo leer la captura: ${(err?.message || '').slice(0, 60)}`, 'error');
+                    if (lbl) lbl.textContent = 'Subir captura';
+                }
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        // Puente nativo para APK Android / Health Connect (Google Health / Pixel Watch 4)
+        // Uso desde Kotlin/Capacitor: window.receiveNativeSleepData({ sleepHours: 7.5, sleepQuality: 4, note: 'Health Connect: ...', athleteId: '...' })
+        window.receiveNativeSleepData = function(payload) {
+            try {
+                if (!payload || typeof payload !== 'object') return;
+                const h = Math.max(3.5, Math.min(10.5, Math.round((Number(payload.sleepHours) || 7.5) * 2) / 2));
+                const q = Math.max(1, Math.min(5, parseInt(payload.sleepQuality, 10) || 4));
+                readinessUiState.draftSleepHours = h;
+                readinessUiState.draftSleepQuality = q;
+                if (payload.note) {
+                    readinessUiState.draftNote = String(payload.note).trim();
+                }
+                if (payload.athleteId) {
+                    uiState.selectedPlaniAthleteId = payload.athleteId;
+                }
+                readinessUiState.isFormOpen = true;
+                if (typeof renderPlaniReadinessCard === 'function') {
+                    renderPlaniReadinessCard();
+                }
+                showToast(`Sueño sincronizado desde Health Connect: ${h} h`);
+            } catch (e) {
+                console.error('Error en receiveNativeSleepData:', e);
+            }
+        };
+
         function updateReadinessDraftField(field, val) {
             if (field === 'sleepHours') readinessUiState.draftSleepHours = parseFloat(val);
             if (field === 'sleepQuality') readinessUiState.draftSleepQuality = parseInt(val, 10);
@@ -8348,6 +8458,21 @@ Escribe en español un consejo táctico directo, práctico y personalizado (máx
                         </div>
 
                         <form onsubmit="submitAthleteReadinessCheckin(event)" class="space-y-4">
+                            <!-- Botón para importar captura de sueño (Google Health / Fitbit / Apple Salud / Garmin) con Gemini Vision -->
+                            <div class="bg-sky-500/10 border border-sky-500/30 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
+                                        <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
+                                        <span>Importar captura de sueño (IA)</span>
+                                    </div>
+                                    <p class="text-[11px] text-zinc-400 leading-snug mt-0.5">Sube un pantallazo de Google Health, Fitbit, Apple Salud o Garmin y se rellenará solo.</p>
+                                </div>
+                                <label class="cursor-pointer shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs transition-all">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                                    <span id="readiness-screenshot-btn-label">Subir captura</span>
+                                    <input type="file" accept="image/*" onchange="handleReadinessScreenshotUpload(event)" class="hidden">
+                                </label>
+                            </div>
                             <!-- 1. Horas de sueño -->
                             <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-3.5 space-y-2">
                                 <div class="flex items-center justify-between">
@@ -11149,6 +11274,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.saveEditedAthlete = saveEditedAthlete;
         window.confirmDeleteAthlete = confirmDeleteAthlete;
         window.updateScoringSystem = updateScoringSystem;
+        window.handleReadinessScreenshotUpload = handleReadinessScreenshotUpload;
         window.confirmClearAllData = confirmClearAllData;
         window.exportBackup = exportBackup;
         window.importBackup = importBackup;
