@@ -385,6 +385,29 @@
                 height: 3.1rem !important;
             }
         }
+/* =========================================================
+           ESTILO PIXEL / MATERIAL YOU (Solo App Nativa Android)
+           ========================================================= */
+        body.android-pixel {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #111318 !important;
+        }
+        body.android-pixel .m3-card,
+        body.android-pixel section > div {
+            border-radius: 28px !important;
+            border: 1px solid rgba(255, 255, 255, 0.06) !important;
+        }
+        body.android-pixel .m3-bottom-nav {
+            margin: 0 12px max(12px, env(safe-area-inset-bottom)) 12px !important;
+            border-radius: 32px !important;
+            border: 1px solid rgba(255, 255, 255, 0.09) !important;
+            background: rgba(24, 24, 30, 0.92) !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+            padding-bottom: 0.45rem !important;
+        }
+        body.android-pixel button {
+            border-radius: 999px !important;
+}
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0e0e11] text-zinc-100 selection:bg-yellow-400 selection:text-zinc-950 pb-24 sm:pb-28">
@@ -11397,6 +11420,9 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         function bootBoxRankingApp() {
             if (window.__boxRankingBooted) return;
             window.__boxRankingBooted = true;
+if (window.AndroidBridge) {
+                document.body.classList.add('android-pixel');
+            }
             const cached = loadLocalBackup();
             if (cached) {
                 appState = cached;
