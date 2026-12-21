@@ -390,24 +390,71 @@
            ========================================================= */
         body.android-pixel {
             -webkit-tap-highlight-color: transparent;
-            background-color: #111318 !important;
+            background-color: #111418 !important; /* Fondo oscuro suave pizarra Pixel */
+            color: #e2e7ef !important;
         }
+        /* Cabecera más integrada y limpia */
+        body.android-pixel header {
+            background-color: rgba(17, 20, 24, 0.88) !important;
+            border-bottom: none !important;
+        }
+        /* Tarjetas tonales Material You sin bordes duros */
         body.android-pixel .m3-card,
         body.android-pixel section > div {
+            background-color: #1b2028 !important;
             border-radius: 28px !important;
-            border: 1px solid rgba(255, 255, 255, 0.06) !important;
+            border: 1px solid rgba(255, 255, 255, 0.04) !important;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18) !important;
         }
+        /* Suavizar el amarillo intenso a un tono ámbar/crema Material You en textos destacados */
+        body.android-pixel .text-yellow-400,
+        body.android-pixel .text-yellow-300 {
+            color: #fde68a !important;
+        }
+        body.android-pixel .bg-yellow-400,
+        body.android-pixel .bg-yellow-500 {
+            background-color: #facc15 !important;
+            color: #111418 !important;
+        }
+        /* Barra de navegación inferior flotante estilo píldora Pixel */
         body.android-pixel .m3-bottom-nav {
             margin: 0 12px max(12px, env(safe-area-inset-bottom)) 12px !important;
             border-radius: 32px !important;
-            border: 1px solid rgba(255, 255, 255, 0.09) !important;
-            background: rgba(24, 24, 30, 0.92) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            background: rgba(27, 32, 40, 0.94) !important;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important;
             padding-bottom: 0.45rem !important;
         }
         body.android-pixel button {
             border-radius: 999px !important;
-}
+        }
+        /* =========================================================
+           TARJETA READINESS ESTILO WIDGET PIXEL / FITBIT
+           ========================================================= */
+        body.android-pixel #plani-readiness-card-container > div {
+            background: linear-gradient(160deg, #212834 0%, #171c24 100%) !important;
+            border: none !important;
+            border-radius: 32px !important;
+            padding: 1.25rem !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+        }
+        /* Métricas de sueño, fatiga y energía como chips tipo píldora */
+        body.android-pixel #plani-readiness-card-container .flex-wrap.items-center.gap-2.text-\[11px\] > span:not(:empty) {
+            background-color: rgba(255, 255, 255, 0.06);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+        }
+        /* Ocultar los puntos separadores "•" entre chips en la app nativa */
+        body.android-pixel #plani-readiness-card-container .rdy-dot {
+            display: none !important;       
+        }
+        /* Caja de Consejo Táctico IA integrada sin borde amarillo rígido */
+        body.android-pixel #plani-readiness-card-container .bg-zinc-950\/90 {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: none !important;
+            border-radius: 22px !important;
+            padding: 1rem !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0e0e11] text-zinc-100 selection:bg-yellow-400 selection:text-zinc-950 pb-24 sm:pb-28">
@@ -8676,10 +8723,10 @@ Reglas:
                                 </h3>
                                 <div class="flex flex-wrap items-center gap-2 text-[11px] text-zinc-300 font-semibold">
                                     <span class="text-sky-400">🌙 ${todayRecord.sleepHours}h sueño</span>
-                                    ${todayRecord.avgHeartRate ? `<span>•</span><span class="text-rose-400">❤️ ${todayRecord.avgHeartRate} ppm</span>` : ''}
-                                    <span>•</span>
+                                    ${todayRecord.avgHeartRate ? `<span class="rdy-dot">•</span><span class="text-rose-400">❤️ ${todayRecord.avgHeartRate} ppm</span>` : ''}
+                                    <span class="rdy-dot">•</span>
                                     <span>💪 Fatiga ${todayRecord.soreness}/5</span>
-                                    <span>•</span>
+                                    <span class="rdy-dot">•</span>
                                     <span>⚡ Energía ${todayRecord.energy}/5</span>
                                 </div>
                             </div>
