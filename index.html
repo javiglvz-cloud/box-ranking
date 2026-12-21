@@ -455,6 +455,37 @@
             border-radius: 22px !important;
             padding: 1rem !important;
         }
+
+/* =========================================================
+           OPCIÓN 1: FLUIDEZ NATIVA, AIRE INFERIOR Y FEEDBACK TÁCTIL
+           ========================================================= */
+        /* 1. Espacio extra abajo para que la barra flotante no tape contenido */
+        body.android-pixel {
+            padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)) !important;
+        }
+
+        /* 2. Animación suave de entrada al cambiar de pestaña */
+        @keyframes pixelTabEnter {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        body.android-pixel main > section:not(.hidden) {
+            animation: pixelTabEnter 0.22s cubic-bezier(0.2, 0, 0, 1) both;
+        }
+
+        /* 3. Feedback táctil estilo Pixel al pulsar botones y tarjetas interactivas */
+        body.android-pixel button:active,
+        body.android-pixel .m3-pressable:active {
+            transform: scale(0.96);
+            opacity: 0.85;
+            transition: transform 0.1s ease, opacity 0.1s ease;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0e0e11] text-zinc-100 selection:bg-yellow-400 selection:text-zinc-950 pb-24 sm:pb-28">
