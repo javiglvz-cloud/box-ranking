@@ -485,6 +485,52 @@
             transform: scale(0.96);
             opacity: 0.85;
             transition: transform 0.1s ease, opacity 0.1s ease;
+/* =========================================================
+           MODO CLARO EN APP NATIVA ANDROID (Material You Light)
+           Corrige los colores oscuros cuando el Pixel está en Claro
+           ========================================================= */
+        html:not(.dark) body.android-pixel {
+            background-color: #f3f5f9 !important;
+            color: #181c24 !important;
+        }
+        html:not(.dark) body.android-pixel header {
+            background-color: rgba(243, 245, 249, 0.90) !important;
+            border-bottom: none !important;
+        }
+        html:not(.dark) body.android-pixel .m3-card,
+        html:not(.dark) body.android-pixel section > div {
+            background-color: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.05) !important;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04) !important;
+        }
+        html:not(.dark) body.android-pixel .m3-bottom-nav {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border: 1px solid rgba(0, 0, 0, 0.07) !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12) !important;
+        }
+        html:not(.dark) body.android-pixel .text-yellow-400,
+        html:not(.dark) body.android-pixel .text-yellow-300 {
+            color: #b45309 !important;
+        }
+        html:not(.dark) body.android-pixel .bg-yellow-400,
+        html:not(.dark) body.android-pixel .bg-yellow-500 {
+            background-color: #facc15 !important;
+            color: #111418 !important;
+        }
+        html:not(.dark) body.android-pixel #plani-readiness-card-container > div {
+            background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%) !important;
+            border: 1px solid rgba(0, 0, 0, 0.06) !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07) !important;
+        }
+        html:not(.dark) body.android-pixel #plani-readiness-card-container .flex-wrap.items-center.gap-2.text-\[11px\] > span:not(:empty) {
+            background-color: rgba(0, 0, 0, 0.05);
+            color: #334155 !important;
+        }
+        html:not(.dark) body.android-pixel #plani-readiness-card-container .bg-zinc-950\/90 {
+            background-color: rgba(0, 0, 0, 0.04) !important;
+            border: none !important;
+        }
+    </style>
         }
     </style>
 </head>
