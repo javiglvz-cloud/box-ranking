@@ -8309,6 +8309,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
         let readinessUiState = {
             isFormOpen: false,
             isHistoryOpen: false,
+            isAiAdviceOpen: false,
             isGeneratingAi: false,
             draftSleepHours: 7.5,
             draftSleepQuality: 4,
@@ -8506,6 +8507,11 @@ Escribe en español un consejo táctico directo, práctico y personalizado (máx
             renderPlaniReadinessCard();
         }
 
+        function toggleReadinessAiAdvice() {
+            readinessUiState.isAiAdviceOpen = !readinessUiState.isAiAdviceOpen;
+            renderPlaniReadinessCard();
+        }
+
         async function analyzeSleepScreenshotWithGemini(rawDataUrl, apiKey) {
             const resized = await resizeImageForVision(rawDataUrl, 1400);
             const prompt = `Analiza esta captura de pantalla de sueño (Google Health, Fitbit, Apple Salud, Garmin, Samsung Health o similar).
@@ -8607,7 +8613,8 @@ Reglas:
                 if (payload.athleteId) {
                     uiState.selectedPlaniAthleteId = payload.athleteId;
                 }
-                readinessUiState.isFormOpen = true;
+                // Arranca cerrado para no tapar la Plani; el usuario pulsa "Editar / Actualizar" cuando quiera
+                readinessUiState.isFormOpen = false;
                 if (typeof renderPlaniReadinessCard === 'function') {
                     renderPlaniReadinessCard();
                 }
@@ -9040,21 +9047,30 @@ Reglas:
                         </div>
                     </div>
 
-                    <!-- Consejo Táctico IA personalizado para el entrenamiento de hoy -->
-                    <div class="bg-zinc-950/90 border border-yellow-500/30 rounded-2xl p-3.5 space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
+                    <!-- Consejo Táctico IA personalizado (oculto por defecto, se despliega al pulsar) -->
+                    <div class="bg-zinc-950/90 border border-yellow-500/30 rounded-2xl overflow-hidden">
+                        <button type="button" onclick="toggleReadinessAiAdvice()" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-zinc-900/60 transition-colors">
                             <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400 flex items-center gap-1.5">
                                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                                 <span>Consejo Táctico IA para el WOD</span>
                             </span>
+                            <span class="text-[11px] font-bold text-zinc-300 flex items-center gap-1 shrink-0">
+                                <span>${readinessUiState.isAiAdviceOpen ? 'Ocultar' : 'Ver consejo'}</span>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-yellow-400 transition-transform duration-200 ${readinessUiState.isAiAdviceOpen ? 'rotate-180' : ''}"></i>
+                            </span>
+                        </button>
+                        ${readinessUiState.isAiAdviceOpen ? `
+                        <div class="px-3.5 pb-3.5 pt-2 border-t border-zinc-800/80 space-y-2">
+                            <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                                ${readinessUiState.isGeneratingAi ? 'Analizando tu recuperación junto con los bloques de hoy...' : todayRecord.aiAdvice}
+                            </p>
                             ${canEditThisAth ? `
-                            <button type="button" onclick="regenerateReadinessAiForSelectedDay()" ${readinessUiState.isGeneratingAi ? 'disabled' : ''} class="text-[10px] font-bold text-zinc-400 hover:text-yellow-400 underline">
-                                ${readinessUiState.isGeneratingAi ? 'Recalculando...' : 'Recalcular para este día'}
-                            </button>` : ''}
-                        </div>
-                        <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed">
-                            ${readinessUiState.isGeneratingAi ? 'Analizando tu recuperación junto con los bloques de hoy...' : todayRecord.aiAdvice}
-                        </p>
+                            <div class="flex justify-end">
+                                <button type="button" onclick="regenerateReadinessAiForSelectedDay()" ${readinessUiState.isGeneratingAi ? 'disabled' : ''} class="text-[10px] font-bold text-zinc-400 hover:text-yellow-400 underline">
+                                    ${readinessUiState.isGeneratingAi ? 'Recalculando...' : 'Recalcular para este día'}
+                                </button>
+                            </div>` : ''}
+                        </div>` : ''}
                     </div>
 
                     <!-- Gráfica semanal de Sueño vs Recuperación (desplegable) -->
@@ -11726,6 +11742,7 @@ Devuelve ÚNICAMENTE un objeto JSON válido con esta estructura exacta:
         window.openReadinessCheckinForm = openReadinessCheckinForm;
         window.closeReadinessCheckinForm = closeReadinessCheckinForm;
         window.toggleReadinessHistoryPanel = toggleReadinessHistoryPanel;
+        window.toggleReadinessAiAdvice = toggleReadinessAiAdvice;
         window.updateReadinessDraftField = updateReadinessDraftField;
         window.submitAthleteReadinessCheckin = submitAthleteReadinessCheckin;
         window.regenerateReadinessAiForSelectedDay = regenerateReadinessAiForSelectedDay;
