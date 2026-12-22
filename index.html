@@ -534,6 +534,9 @@
         body.android-pixel div[id^="modal-"] {
             align-items: flex-end !important;
             padding: 0 !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background-color: rgba(0, 0, 0, 0.72) !important;
         }
 
         /* Tarjeta de la hoja inferior */
@@ -11642,7 +11645,11 @@ if (window.AndroidBridge) {
     </script>
     <script>
         // =========================================================
-        // TIRADOR TÁCTIL (DRAG-TO-CLOSE) CON DIFUMINADO (ANDROID)
+        // EFECTO PIXEL LAUNCHER (DRAG-TO-CLOSE CON DESENFOQUE DE FONDO)
+        // Igual que el cajón de apps de Google Pixel:
+        // - El contenido de la ventana se mantiene nítido y baja con el dedo.
+        // - El fondo (backdrop) empieza muy difuminado y se va aclarando
+        //   progresivamente conforme arrastras hacia abajo.
         // =========================================================
         (function enablePixelSheetDragToClose() {
             let activeSheet = null;
@@ -11650,6 +11657,7 @@ if (window.AndroidBridge) {
             let startY = 0;
             let currentDeltaY = 0;
             let isDragging = false;
+            const BASE_BLUR = 20; // px de desenfoque del fondo cuando está abierto
 
             document.addEventListener('touchstart', (e) => {
                 if (!document.body.classList.contains('android-pixel')) return;
@@ -11659,11 +11667,11 @@ if (window.AndroidBridge) {
                 const sheet = modal.querySelector(':scope > div');
                 if (!sheet || !sheet.contains(e.target)) return;
 
-                // Solo activar si el toque empieza arriba de la hoja (zona del tirador/cabecera)
-                // o cuando el contenido interno ya está arriba del todo (scrollTop === 0)
+                // Activar si el toque empieza en la parte superior (tirador/cabecera)
+                // o cuando el scroll interno está arriba del todo
                 const rect = sheet.getBoundingClientRect();
                 const touchY = e.touches[0].clientY;
-                const isNearTopHandle = (touchY - rect.top) <= 64;
+                const isNearTopHandle = (touchY - rect.top) <= 68;
                 if (!isNearTopHandle && sheet.scrollTop > 0) return;
 
                 activeModal = modal;
@@ -11677,24 +11685,28 @@ if (window.AndroidBridge) {
                 if (!activeSheet || !activeModal) return;
                 const deltaY = e.touches[0].clientY - startY;
 
-                // Solo arrastrar hacia abajo
                 if (deltaY > 0) {
                     isDragging = true;
                     currentDeltaY = deltaY;
 
-                    // Progreso de cierre de 0 a 1 (320px = totalmente difuminado)
-                    const progress = Math.min(1, deltaY / 320);
-                    const opacity = Math.max(0.15, 1 - progress * 0.85);
-                    const blurPx = (progress * 4).toFixed(2);
-                    const bgOpacity = Math.max(0, 1 - progress);
+                    // Progreso de 0 (abierto) a 1 (cerrado a los 360px)
+                    const progress = Math.min(1, deltaY / 360);
 
+                    // 1. La hoja baja nítida con el dedo (sin desenfocar su contenido),
+                    //    con una escala muy sutil estilo Pixel
+                    const scale = 1 - (progress * 0.03);
+                    const sheetOpacity = Math.max(0.75, 1 - (progress * 0.25));
                     activeSheet.style.transition = 'none';
-                    activeSheet.style.transform = `translateY(${deltaY}px)`;
-                    activeSheet.style.opacity = `${opacity}`;
-                    activeSheet.style.filter = `blur(${blurPx}px)`;
+                    activeSheet.style.transform = `translateY(${deltaY}px) scale(${scale.toFixed(4)})`;
+                    activeSheet.style.opacity = `${sheetOpacity.toFixed(3)}`;
 
+                    // 2. El fondo detrás se va aclarando poco a poco (blur y opacidad)
+                    const currentBlur = Math.max(0, BASE_BLUR * (1 - progress)).toFixed(2);
+                    const bgAlpha = Math.max(0, 0.72 * (1 - progress)).toFixed(3);
                     activeModal.style.transition = 'none';
-                    activeModal.style.opacity = `${Math.max(0.1, bgOpacity)}`;
+                    activeModal.style.backdropFilter = `blur(${currentBlur}px)`;
+                    activeModal.style.webkitBackdropFilter = `blur(${currentBlur}px)`;
+                    activeModal.style.backgroundColor = `rgba(0, 0, 0, ${bgAlpha})`;
                 }
             }, { passive: true });
 
@@ -11703,47 +11715,53 @@ if (window.AndroidBridge) {
 
                 const sheetToReset = activeSheet;
                 const modalToClose = activeModal;
-                const dragged = isDragging && currentDeltaY > 90;
+                const shouldClose = isDragging && currentDeltaY > 95;
 
                 activeSheet = null;
                 activeModal = null;
                 isDragging = false;
 
-                if (dragged) {
-                    sheetToReset.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease, filter 0.22s ease';
-                    sheetToReset.style.transform = 'translateY(100%)';
-                    sheetToReset.style.opacity = '0';
-                    sheetToReset.style.filter = 'blur(8px)';
+                if (shouldClose) {
+                    // Cierre fluido hacia abajo aclarando el fondo del todo
+                    sheetToReset.style.transition = 'transform 0.26s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease';
+                    sheetToReset.style.transform = 'translateY(100%) scale(0.96)';
+                    sheetToReset.style.opacity = '0.5';
 
-                    modalToClose.style.transition = 'opacity 0.22s ease';
-                    modalToClose.style.opacity = '0';
+                    modalToClose.style.transition = 'backdrop-filter 0.24s ease, -webkit-backdrop-filter 0.24s ease, background-color 0.24s ease';
+                    modalToClose.style.backdropFilter = 'blur(0px)';
+                    modalToClose.style.webkitBackdropFilter = 'blur(0px)';
+                    modalToClose.style.backgroundColor = 'rgba(0, 0, 0, 0)';
 
                     setTimeout(() => {
                         modalToClose.classList.add('hidden');
                         sheetToReset.style.transition = '';
                         sheetToReset.style.transform = '';
                         sheetToReset.style.opacity = '';
-                        sheetToReset.style.filter = '';
                         modalToClose.style.transition = '';
-                        modalToClose.style.opacity = '';
-                    }, 210);
+                        modalToClose.style.backdropFilter = '';
+                        modalToClose.style.webkitBackdropFilter = '';
+                        modalToClose.style.backgroundColor = '';
+                    }, 250);
                 } else {
-                    sheetToReset.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease, filter 0.22s ease';
-                    sheetToReset.style.transform = 'translateY(0)';
+                    // Vuelve suavemente arriba y restaura el desenfoque del fondo
+                    sheetToReset.style.transition = 'transform 0.26s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease';
+                    sheetToReset.style.transform = 'translateY(0) scale(1)';
                     sheetToReset.style.opacity = '1';
-                    sheetToReset.style.filter = 'blur(0px)';
 
-                    modalToClose.style.transition = 'opacity 0.22s ease';
-                    modalToClose.style.opacity = '1';
+                    modalToClose.style.transition = 'backdrop-filter 0.26s ease, -webkit-backdrop-filter 0.26s ease, background-color 0.26s ease';
+                    modalToClose.style.backdropFilter = `blur(${BASE_BLUR}px)`;
+                    modalToClose.style.webkitBackdropFilter = `blur(${BASE_BLUR}px)`;
+                    modalToClose.style.backgroundColor = 'rgba(0, 0, 0, 0.72)';
 
                     setTimeout(() => {
                         sheetToReset.style.transition = '';
                         sheetToReset.style.transform = '';
                         sheetToReset.style.opacity = '';
-                        sheetToReset.style.filter = '';
                         modalToClose.style.transition = '';
-                        modalToClose.style.opacity = '';
-                    }, 220);
+                        modalToClose.style.backdropFilter = '';
+                        modalToClose.style.webkitBackdropFilter = '';
+                        modalToClose.style.backgroundColor = '';
+                    }, 260);
                 }
                 currentDeltaY = 0;
             }, { passive: true });
