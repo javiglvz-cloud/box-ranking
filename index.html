@@ -643,26 +643,30 @@
         }
 
         /* =========================================================
-           6. OCULTAR BARRAS DE SCROLL + INDICADOR DE PUNTOS PIXEL
-              (Solo App Nativa Android)
+           6. PULIDO PIXEL UNIFICADO (Scroll, UI/UX, Skeletons)
            ========================================================= */
-        /* Ocultar completamente la barra vertical (y la horizontal nativa) */
-        html:has(body.android-pixel),
+        /* Ocultar barras de scroll nativas en Android Pixel */
+        html.android-pixel-root,
+        html.android-pixel-root body,
+        html.android-pixel-root *,
         body.android-pixel,
         body.android-pixel * {
             scrollbar-width: none !important;
             -ms-overflow-style: none !important;
         }
-        html:has(body.android-pixel)::-webkit-scrollbar,
+        html.android-pixel-root::-webkit-scrollbar,
+        html.android-pixel-root body::-webkit-scrollbar,
+        html.android-pixel-root *::-webkit-scrollbar,
         body.android-pixel::-webkit-scrollbar,
         body.android-pixel *::-webkit-scrollbar {
             display: none !important;
             width: 0 !important;
             height: 0 !important;
             background: transparent !important;
+            -webkit-appearance: none !important;
         }
 
-        /* Contenedor de los puntitos estilo Google Pixel Quick Settings */
+        /* Indicador de puntos estilo Google Pixel para los días de Plani */
         #pixel-plani-dots {
             display: none;
             align-items: center;
@@ -671,9 +675,7 @@
             padding-top: 8px;
             padding-bottom: 2px;
         }
-        body.android-pixel #pixel-plani-dots.is-visible {
-            display: flex;
-        }
+        body.android-pixel #pixel-plani-dots.is-visible { display: flex; }
         #pixel-plani-dots .px-dot {
             height: 5px;
             width: 5px;
@@ -681,46 +683,11 @@
             background-color: rgba(255, 255, 255, 0.30);
             transition: width 0.22s cubic-bezier(0.2, 0, 0, 1), background-color 0.22s ease;
         }
-        #pixel-plani-dots .px-dot.is-active {
-            width: 16px;
-            background-color: #f8fafc;
-        }
-        html:not(.dark) #pixel-plani-dots .px-dot {
-            background-color: rgba(0, 0, 0, 0.20);
-        }
-        html:not(.dark) #pixel-plani-dots .px-dot.is-active {
-            background-color: #181c24;
-        }
+        #pixel-plani-dots .px-dot.is-active { width: 16px; background-color: #f8fafc; }
+        html:not(.dark) #pixel-plani-dots .px-dot { background-color: rgba(0, 0, 0, 0.20); }
+        html:not(.dark) #pixel-plani-dots .px-dot.is-active { background-color: #181c24; }
 
-        /* =========================================================
-           7. PULIDO FINAL ANDROID PIXEL:
-              - Eliminar barra lateral en html/body/modales (sin :has)
-              - Ocultar botón X en hojas inferiores (se cierra deslizando)
-              - Ocultar "Cerrar" en Plani y centrar "Abrir en Timer"
-           ========================================================= */
-        html.android-pixel-root,
-        html.android-pixel-root body,
-        html.android-pixel-root * {
-            scrollbar-width: none !important;
-            -ms-overflow-style: none !important;
-        }
-        html.android-pixel-root::-webkit-scrollbar,
-        html.android-pixel-root body::-webkit-scrollbar,
-        html.android-pixel-root *::-webkit-scrollbar {
-            display: none !important;
-            width: 0px !important;
-            height: 0px !important;
-            background: transparent !important;
-            -webkit-appearance: none !important;
-        }
-        html.android-pixel-root::-webkit-scrollbar-thumb,
-        html.android-pixel-root body::-webkit-scrollbar-thumb,
-        html.android-pixel-root *::-webkit-scrollbar-thumb {
-            display: none !important;
-            background: transparent !important;
-        }
-
-        /* Ocultar la "X" de cierre en las hojas inferiores (ya se cierran deslizando) */
+        /* Ocultar botón X / Cerrar en hojas inferiores (se cierran deslizando o gesto atrás) */
         body.android-pixel #modal-plani-block-detail button[onclick="closePlaniBlockDetailModal()"],
         body.android-pixel #modal-coach-login button[onclick="closeCoachLoginModal()"],
         body.android-pixel #modal-athlete-login button[onclick="closeAthleteLoginModal()"],
@@ -736,8 +703,6 @@
         body.android-pixel #modal-direct-wod-score button[onclick="closeDirectWodScoreModal()"] {
             display: none !important;
         }
-
-        /* En el modal de detalle de Plani: centrar y ensanchar "Abrir en Timer" */
         body.android-pixel #modal-plani-block-detail #plani-modal-timer-btn {
             width: 100% !important;
             flex: 1 1 100% !important;
@@ -745,49 +710,46 @@
             text-align: center !important;
         }
 
-        /* =========================================================
-           8. SENSACIONES NATIVAS PIXEL (UI/UX):
-              - Skeletons con efecto shimmer mientras carga Firebase
-              - Feedback táctil sutil en pestañas y botones
-           ========================================================= */
+        /* Skeletons shimmer y entrada escalonada en Ranking */
         @keyframes pixelShimmer {
             0% { background-position: -200% 0; }
             100% { background-position: 200% 0; }
         }
         .pixel-skeleton {
-            background: linear-gradient(
-                90deg,
-                rgba(255, 255, 255, 0.04) 25%,
-                rgba(255, 255, 255, 0.11) 50%,
-                rgba(255, 255, 255, 0.04) 75%
-            );
+            background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.11) 50%, rgba(255,255,255,0.04) 75%);
             background-size: 200% 100%;
             animation: pixelShimmer 1.35s ease-in-out infinite;
             border-radius: 12px;
         }
         html:not(.dark) .pixel-skeleton {
-            background: linear-gradient(
-                90deg,
-                rgba(0, 0, 0, 0.05) 25%,
-                rgba(0, 0, 0, 0.11) 50%,
-                rgba(0, 0, 0, 0.05) 75%
-            );
+            background: linear-gradient(90deg, rgba(0,0,0,0.05) 25%, rgba(0,0,0,0.11) 50%, rgba(0,0,0,0.05) 75%);
             background-size: 200% 100%;
         }
-
-        /* Animación de entrada escalonada en las filas del ranking */
         @keyframes pixelRowFadeUp {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        body.android-pixel #ranking-list > div {
-            animation: pixelRowFadeUp 0.24s cubic-bezier(0.2, 0, 0, 1) both;
-        }
+        body.android-pixel #ranking-list > div { animation: pixelRowFadeUp 0.24s cubic-bezier(0.2, 0, 0, 1) both; }
         body.android-pixel #ranking-list > div:nth-child(2) { animation-delay: 0.03s; }
         body.android-pixel #ranking-list > div:nth-child(3) { animation-delay: 0.06s; }
         body.android-pixel #ranking-list > div:nth-child(4) { animation-delay: 0.09s; }
         body.android-pixel #ranking-list > div:nth-child(5) { animation-delay: 0.12s; }
         body.android-pixel #ranking-list > div:nth-child(6) { animation-delay: 0.15s; }
+        /* Aviso offline discreto */
+        #pixel-offline-pill {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 64px);
+            left: 50%;
+            transform: translateX(-50%) translateY(-16px);
+            z-index: 60;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+        }
+        #pixel-offline-pill.is-visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0e0e11] text-zinc-100 selection:bg-yellow-400 selection:text-zinc-950 pb-24 sm:pb-28">
@@ -12267,6 +12229,36 @@ if (window.AndroidBridge) {
                 startModalObserver();
             } else {
                 document.addEventListener('DOMContentLoaded', startModalObserver);
+            }
+        })();
+    </script>
+    <!-- Indicador discreto de modo sin conexión (Offline PWA) -->
+    <div id="pixel-offline-pill" role="status" aria-live="polite"
+         class="px-3.5 py-1.5 rounded-full bg-zinc-900/95 border border-amber-500/40 text-amber-300 text-xs font-bold shadow-xl backdrop-blur-md flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>Sin conexión · Mostrando caché local</span>
+    </div>
+
+    <script>
+        // =========================================================
+        // MODO OFFLINE REAL (PWA / DETECCIÓN DE RED)
+        // - Muestra un aviso discreto si el box no tiene cobertura.
+        // - Registra sw.js si está disponible en GitHub Pages para
+        //   cachear la interfaz y abrir al instante.
+        // =========================================================
+        (function initOfflineSupport() {
+            const pill = document.getElementById('pixel-offline-pill');
+            function updateOnlineUI() {
+                if (!pill) return;
+                pill.classList.toggle('is-visible', !navigator.onLine);
+            }
+            window.addEventListener('online', updateOnlineUI);
+            window.addEventListener('offline', updateOnlineUI);
+            updateOnlineUI();
+
+            // Registro silencioso de sw.js si existe en el servidor
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
         })();
     </script>
