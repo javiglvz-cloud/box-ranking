@@ -11642,7 +11642,7 @@ if (window.AndroidBridge) {
     </script>
     <script>
         // =========================================================
-        // TIRADOR TÁCTIL (DRAG-TO-CLOSE) EN BOTTOM SHEETS (ANDROID)
+        // TIRADOR TÁCTIL (DRAG-TO-CLOSE) CON DIFUMINADO (ANDROID)
         // =========================================================
         (function enablePixelSheetDragToClose() {
             let activeSheet = null;
@@ -11674,15 +11674,27 @@ if (window.AndroidBridge) {
             }, { passive: true });
 
             document.addEventListener('touchmove', (e) => {
-                if (!activeSheet) return;
+                if (!activeSheet || !activeModal) return;
                 const deltaY = e.touches[0].clientY - startY;
 
                 // Solo arrastrar hacia abajo
                 if (deltaY > 0) {
                     isDragging = true;
                     currentDeltaY = deltaY;
+
+                    // Progreso de cierre de 0 a 1 (320px = totalmente difuminado)
+                    const progress = Math.min(1, deltaY / 320);
+                    const opacity = Math.max(0.15, 1 - progress * 0.85);
+                    const blurPx = (progress * 4).toFixed(2);
+                    const bgOpacity = Math.max(0, 1 - progress);
+
                     activeSheet.style.transition = 'none';
                     activeSheet.style.transform = `translateY(${deltaY}px)`;
+                    activeSheet.style.opacity = `${opacity}`;
+                    activeSheet.style.filter = `blur(${blurPx}px)`;
+
+                    activeModal.style.transition = 'none';
+                    activeModal.style.opacity = `${Math.max(0.1, bgOpacity)}`;
                 }
             }, { passive: true });
 
@@ -11698,19 +11710,39 @@ if (window.AndroidBridge) {
                 isDragging = false;
 
                 if (dragged) {
-                    sheetToReset.style.transition = 'transform 0.2s cubic-bezier(0.2, 0, 0, 1)';
+                    sheetToReset.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease, filter 0.22s ease';
                     sheetToReset.style.transform = 'translateY(100%)';
+                    sheetToReset.style.opacity = '0';
+                    sheetToReset.style.filter = 'blur(8px)';
+
+                    modalToClose.style.transition = 'opacity 0.22s ease';
+                    modalToClose.style.opacity = '0';
+
                     setTimeout(() => {
                         modalToClose.classList.add('hidden');
                         sheetToReset.style.transition = '';
                         sheetToReset.style.transform = '';
-                    }, 180);
+                        sheetToReset.style.opacity = '';
+                        sheetToReset.style.filter = '';
+                        modalToClose.style.transition = '';
+                        modalToClose.style.opacity = '';
+                    }, 210);
                 } else {
-                    sheetToReset.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0, 1)';
+                    sheetToReset.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease, filter 0.22s ease';
                     sheetToReset.style.transform = 'translateY(0)';
+                    sheetToReset.style.opacity = '1';
+                    sheetToReset.style.filter = 'blur(0px)';
+
+                    modalToClose.style.transition = 'opacity 0.22s ease';
+                    modalToClose.style.opacity = '1';
+
                     setTimeout(() => {
                         sheetToReset.style.transition = '';
                         sheetToReset.style.transform = '';
+                        sheetToReset.style.opacity = '';
+                        sheetToReset.style.filter = '';
+                        modalToClose.style.transition = '';
+                        modalToClose.style.opacity = '';
                     }, 220);
                 }
                 currentDeltaY = 0;
