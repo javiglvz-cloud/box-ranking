@@ -11640,5 +11640,82 @@ if (window.AndroidBridge) {
             bootBoxRankingApp();
         }
     </script>
+    <script>
+        // =========================================================
+        // TIRADOR TÁCTIL (DRAG-TO-CLOSE) EN BOTTOM SHEETS (ANDROID)
+        // =========================================================
+        (function enablePixelSheetDragToClose() {
+            let activeSheet = null;
+            let activeModal = null;
+            let startY = 0;
+            let currentDeltaY = 0;
+            let isDragging = false;
+
+            document.addEventListener('touchstart', (e) => {
+                if (!document.body.classList.contains('android-pixel')) return;
+                const modal = e.target.closest('div[id^="modal-"]:not(.hidden)');
+                if (!modal || modal.id === 'modal-pr-photo-viewer') return;
+
+                const sheet = modal.querySelector(':scope > div');
+                if (!sheet || !sheet.contains(e.target)) return;
+
+                // Solo activar si el toque empieza arriba de la hoja (zona del tirador/cabecera)
+                // o cuando el contenido interno ya está arriba del todo (scrollTop === 0)
+                const rect = sheet.getBoundingClientRect();
+                const touchY = e.touches[0].clientY;
+                const isNearTopHandle = (touchY - rect.top) <= 64;
+                if (!isNearTopHandle && sheet.scrollTop > 0) return;
+
+                activeModal = modal;
+                activeSheet = sheet;
+                startY = touchY;
+                currentDeltaY = 0;
+                isDragging = false;
+            }, { passive: true });
+
+            document.addEventListener('touchmove', (e) => {
+                if (!activeSheet) return;
+                const deltaY = e.touches[0].clientY - startY;
+
+                // Solo arrastrar hacia abajo
+                if (deltaY > 0) {
+                    isDragging = true;
+                    currentDeltaY = deltaY;
+                    activeSheet.style.transition = 'none';
+                    activeSheet.style.transform = `translateY(${deltaY}px)`;
+                }
+            }, { passive: true });
+
+            document.addEventListener('touchend', () => {
+                if (!activeSheet || !activeModal) return;
+
+                const sheetToReset = activeSheet;
+                const modalToClose = activeModal;
+                const dragged = isDragging && currentDeltaY > 90;
+
+                activeSheet = null;
+                activeModal = null;
+                isDragging = false;
+
+                if (dragged) {
+                    sheetToReset.style.transition = 'transform 0.2s cubic-bezier(0.2, 0, 0, 1)';
+                    sheetToReset.style.transform = 'translateY(100%)';
+                    setTimeout(() => {
+                        modalToClose.classList.add('hidden');
+                        sheetToReset.style.transition = '';
+                        sheetToReset.style.transform = '';
+                    }, 180);
+                } else {
+                    sheetToReset.style.transition = 'transform 0.22s cubic-bezier(0.2, 0, 0, 1)';
+                    sheetToReset.style.transform = 'translateY(0)';
+                    setTimeout(() => {
+                        sheetToReset.style.transition = '';
+                        sheetToReset.style.transform = '';
+                    }, 220);
+                }
+                currentDeltaY = 0;
+            }, { passive: true });
+        })();
+    </script>
 </body>
 </html>
