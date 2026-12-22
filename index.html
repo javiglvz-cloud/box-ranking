@@ -526,6 +526,86 @@
         html:not(.dark) body.android-pixel #plani-readiness-card-container .bg-zinc-950\/90 {
             background-color: rgba(0, 0, 0, 0.04) !important;
         }
+
+        /* =========================================================
+           5. MODALES COMO BOTTOM SHEETS ESTILO PIXEL (Solo App Nativa)
+           ========================================================= */
+        /* Fondo contenedor alineado abajo y sin padding lateral */
+        body.android-pixel div[id^="modal-"] {
+            align-items: flex-end !important;
+            padding: 0 !important;
+        }
+
+        /* Tarjeta de la hoja inferior */
+        body.android-pixel div[id^="modal-"] > div {
+            width: 100% !important;
+            max-width: 100% !important;
+            max-height: 90dvh !important;
+            margin: 0 !important;
+            border-radius: 32px 32px 0 0 !important;
+            padding-top: 1.5rem !important;
+            padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)) !important;
+            animation: pixelSheetUp 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+            position: relative;
+        }
+
+        /* Tirador (pill handle) superior estilo Android / Material You */
+        body.android-pixel div[id^="modal-"] > div::before {
+            content: "";
+            display: block;
+            width: 36px;
+            height: 4px;
+            border-radius: 999px;
+            margin: -0.75rem auto 1rem auto;
+            background-color: rgba(255, 255, 255, 0.22);
+        }
+
+        /* Animación de entrada desde abajo */
+        @keyframes pixelSheetUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0.6;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Colores de la hoja inferior en Modo Oscuro */
+        html.dark body.android-pixel div[id^="modal-"] > div {
+            background-color: #1b2028 !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-bottom: none !important;
+        }
+
+        /* Colores de la hoja inferior en Modo Claro */
+        html:not(.dark) body.android-pixel div[id^="modal-"] > div {
+            background-color: #ffffff !important;
+            border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+            border-left: none !important;
+            border-right: none !important;
+            border-bottom: none !important;
+            box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12) !important;
+        }
+        html:not(.dark) body.android-pixel div[id^="modal-"] > div::before {
+            background-color: rgba(0, 0, 0, 0.18);
+        }
+
+        /* Excepción: el visor de foto de PR se mantiene centrado para verse mejor */
+        body.android-pixel #modal-pr-photo-viewer {
+            align-items: center !important;
+            padding: 1rem !important;
+        }
+        body.android-pixel #modal-pr-photo-viewer > div {
+            border-radius: 24px !important;
+            padding-top: 0.75rem !important;
+        }
+        body.android-pixel #modal-pr-photo-viewer > div::before {
+            display: none !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0e0e11] text-zinc-100 selection:bg-yellow-400 selection:text-zinc-950 pb-24 sm:pb-28">
