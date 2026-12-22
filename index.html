@@ -691,6 +691,59 @@
         html:not(.dark) #pixel-plani-dots .px-dot.is-active {
             background-color: #181c24;
         }
+
+        /* =========================================================
+           7. PULIDO FINAL ANDROID PIXEL:
+              - Eliminar barra lateral en html/body/modales (sin :has)
+              - Ocultar botón X en hojas inferiores (se cierra deslizando)
+              - Ocultar "Cerrar" en Plani y centrar "Abrir en Timer"
+           ========================================================= */
+        html.android-pixel-root,
+        html.android-pixel-root body,
+        html.android-pixel-root * {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        html.android-pixel-root::-webkit-scrollbar,
+        html.android-pixel-root body::-webkit-scrollbar,
+        html.android-pixel-root *::-webkit-scrollbar {
+            display: none !important;
+            width: 0px !important;
+            height: 0px !important;
+            background: transparent !important;
+            -webkit-appearance: none !important;
+        }
+        html.android-pixel-root::-webkit-scrollbar-thumb,
+        html.android-pixel-root body::-webkit-scrollbar-thumb,
+        html.android-pixel-root *::-webkit-scrollbar-thumb {
+            display: none !important;
+            background: transparent !important;
+        }
+
+        /* Ocultar la "X" de cierre en las hojas inferiores (ya se cierran deslizando) */
+        body.android-pixel #modal-plani-block-detail button[onclick="closePlaniBlockDetailModal()"],
+        body.android-pixel #modal-coach-login button[onclick="closeCoachLoginModal()"],
+        body.android-pixel #modal-athlete-login button[onclick="closeAthleteLoginModal()"],
+        body.android-pixel #modal-new-wod button[onclick="closeNewWodModal()"],
+        body.android-pixel #modal-scanner button[onclick="closeScannerModal()"],
+        body.android-pixel #modal-edit-athlete button[onclick="closeEditAthleteModal()"],
+        body.android-pixel #modal-add-pr button[onclick="closeAddPrModal()"],
+        body.android-pixel #modal-pr-evolution button[onclick="closePrEvolutionModal()"],
+        body.android-pixel #modal-pwa-guide button[onclick="closePwaGuideModal()"],
+        body.android-pixel #modal-add-run button[onclick="closeAddRunModal()"],
+        body.android-pixel #modal-barbell-plates button[onclick="closeBarbellPlatesModal()"],
+        body.android-pixel #modal-save-split button[onclick="closeSaveSplitModal()"],
+        body.android-pixel #modal-direct-wod-score button[onclick="closeDirectWodScoreModal()"] {
+            display: none !important;
+        }
+
+        /* En el modal de detalle de Plani: centrar y ensanchar "Abrir en Timer" */
+        body.android-pixel #modal-plani-block-detail #plani-modal-timer-btn {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+            justify-content: center !important;
+            text-align: center !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0e0e11] text-zinc-100 selection:bg-yellow-400 selection:text-zinc-950 pb-24 sm:pb-28">
@@ -11942,6 +11995,28 @@ if (window.AndroidBridge) {
                 document.addEventListener('DOMContentLoaded', bind);
             } else {
                 bind();
+            }
+        })();
+    </script>
+    <script>
+        // Sincronizar clase android-pixel en <html> para ocultar la barra lateral nativa en Android WebView
+        (function syncAndroidPixelRoot() {
+            function apply() {
+                if (document.body && document.body.classList.contains('android-pixel')) {
+                    document.documentElement.classList.add('android-pixel-root');
+                }
+            }
+            apply();
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', apply);
+            }
+            const mo = new MutationObserver(apply);
+            if (document.body) {
+                mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            } else {
+                document.addEventListener('DOMContentLoaded', () => {
+                    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+                });
             }
         })();
     </script>
