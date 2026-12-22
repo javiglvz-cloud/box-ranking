@@ -530,6 +530,17 @@
         /* =========================================================
            5. MODALES COMO BOTTOM SHEETS ESTILO PIXEL (Solo App Nativa)
            ========================================================= */
+        /* Bloquear el scroll del fondo mientras haya un modal abierto */
+        body.modal-open-lock,
+        html.modal-open-lock {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+        }
+        body.android-pixel:has(div[id^="modal-"]:not(.hidden)) {
+            overflow: hidden !important;
+            overscroll-behavior: none !important;
+        }
+
         /* Fondo contenedor alineado abajo y sin padding lateral */
         body.android-pixel div[id^="modal-"] {
             align-items: flex-end !important;
@@ -537,6 +548,8 @@
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             background-color: rgba(0, 0, 0, 0.72) !important;
+            overscroll-behavior: none !important;
+            touch-action: none;
         }
 
         /* Tarjeta de la hoja inferior */
@@ -548,8 +561,11 @@
             border-radius: 32px 32px 0 0 !important;
             padding-top: 1.5rem !important;
             padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)) !important;
-            animation: pixelSheetUp 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+            animation: pixelSheetUp 0.28s cubic-bezier(0.2, 0, 0, 1);
             position: relative;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
+            will-change: transform, opacity;
         }
 
         /* Tirador (pill handle) superior estilo Android / Material You */
@@ -11645,19 +11661,34 @@ if (window.AndroidBridge) {
     </script>
     <script>
         // =========================================================
-        // EFECTO PIXEL LAUNCHER (DRAG-TO-CLOSE CON DESENFOQUE DE FONDO)
-        // Igual que el cajón de apps de Google Pixel:
-        // - El contenido de la ventana se mantiene nítido y baja con el dedo.
-        // - El fondo (backdrop) empieza muy difuminado y se va aclarando
-        //   progresivamente conforme arrastras hacia abajo.
+        // EFECTO PIXEL LAUNCHER (DRAG-TO-CLOSE + BLOQUEO DE FONDO)
+        // - Bloquea el scroll de la página de atrás al abrir un modal.
+        // - La hoja baja nítida siguiendo el dedo (cancela la animación CSS
+        //   para que style.transform siempre funcione).
+        // - El fondo detrás se va aclarando poco a poco (blur y opacidad).
         // =========================================================
         (function enablePixelSheetDragToClose() {
+            // 1. Bloquear scroll del fondo automáticamente al abrir/cerrar cualquier modal
+            function syncBodyScrollLock() {
+                const anyOpen = Boolean(document.querySelector('div[id^="modal-"]:not(.hidden)'));
+                document.documentElement.classList.toggle('modal-open-lock', anyOpen);
+                document.body.classList.toggle('modal-open-lock', anyOpen);
+            }
+            const observer = new MutationObserver(syncBodyScrollLock);
+            observer.observe(document.body, {
+                attributes: true,
+                attributeFilter: ['class'],
+                subtree: true
+            });
+            syncBodyScrollLock();
+
+            // 2. Drag-to-close estilo Google Pixel
             let activeSheet = null;
             let activeModal = null;
             let startY = 0;
             let currentDeltaY = 0;
             let isDragging = false;
-            const BASE_BLUR = 20; // px de desenfoque del fondo cuando está abierto
+            const BASE_BLUR = 20;
 
             document.addEventListener('touchstart', (e) => {
                 if (!document.body.classList.contains('android-pixel')) return;
@@ -11667,11 +11698,9 @@ if (window.AndroidBridge) {
                 const sheet = modal.querySelector(':scope > div');
                 if (!sheet || !sheet.contains(e.target)) return;
 
-                // Activar si el toque empieza en la parte superior (tirador/cabecera)
-                // o cuando el scroll interno está arriba del todo
                 const rect = sheet.getBoundingClientRect();
                 const touchY = e.touches[0].clientY;
-                const isNearTopHandle = (touchY - rect.top) <= 68;
+                const isNearTopHandle = (touchY - rect.top) <= 72;
                 if (!isNearTopHandle && sheet.scrollTop > 0) return;
 
                 activeModal = modal;
@@ -11682,25 +11711,35 @@ if (window.AndroidBridge) {
             }, { passive: true });
 
             document.addEventListener('touchmove', (e) => {
+                // Evitar scroll del fondo si el toque es sobre el backdrop oscuro del modal
+                const openModal = e.target.closest('div[id^="modal-"]:not(.hidden)');
+                if (openModal && !activeSheet) {
+                    const innerSheet = openModal.querySelector(':scope > div');
+                    if (innerSheet && !innerSheet.contains(e.target)) {
+                        e.preventDefault();
+                    }
+                    return;
+                }
+
                 if (!activeSheet || !activeModal) return;
                 const deltaY = e.touches[0].clientY - startY;
 
-                if (deltaY > 0) {
+                if (deltaY > 0 && (isDragging || activeSheet.scrollTop <= 0)) {
                     isDragging = true;
                     currentDeltaY = deltaY;
+                    e.preventDefault(); // Impide que se mueva lo de atrás
 
-                    // Progreso de 0 (abierto) a 1 (cerrado a los 360px)
                     const progress = Math.min(1, deltaY / 360);
 
-                    // 1. La hoja baja nítida con el dedo (sin desenfocar su contenido),
-                    //    con una escala muy sutil estilo Pixel
+                    // Hoja nítida bajando con el dedo
                     const scale = 1 - (progress * 0.03);
-                    const sheetOpacity = Math.max(0.75, 1 - (progress * 0.25));
+                    const sheetOpacity = Math.max(0.78, 1 - (progress * 0.22));
+                    activeSheet.style.animation = 'none';
                     activeSheet.style.transition = 'none';
                     activeSheet.style.transform = `translateY(${deltaY}px) scale(${scale.toFixed(4)})`;
                     activeSheet.style.opacity = `${sheetOpacity.toFixed(3)}`;
 
-                    // 2. El fondo detrás se va aclarando poco a poco (blur y opacidad)
+                    // Fondo aclarándose poco a poco
                     const currentBlur = Math.max(0, BASE_BLUR * (1 - progress)).toFixed(2);
                     const bgAlpha = Math.max(0, 0.72 * (1 - progress)).toFixed(3);
                     activeModal.style.transition = 'none';
@@ -11708,7 +11747,7 @@ if (window.AndroidBridge) {
                     activeModal.style.webkitBackdropFilter = `blur(${currentBlur}px)`;
                     activeModal.style.backgroundColor = `rgba(0, 0, 0, ${bgAlpha})`;
                 }
-            }, { passive: true });
+            }, { passive: false });
 
             document.addEventListener('touchend', () => {
                 if (!activeSheet || !activeModal) return;
@@ -11722,8 +11761,8 @@ if (window.AndroidBridge) {
                 isDragging = false;
 
                 if (shouldClose) {
-                    // Cierre fluido hacia abajo aclarando el fondo del todo
-                    sheetToReset.style.transition = 'transform 0.26s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease';
+                    sheetToReset.style.animation = 'none';
+                    sheetToReset.style.transition = 'transform 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease';
                     sheetToReset.style.transform = 'translateY(100%) scale(0.96)';
                     sheetToReset.style.opacity = '0.5';
 
@@ -11734,6 +11773,7 @@ if (window.AndroidBridge) {
 
                     setTimeout(() => {
                         modalToClose.classList.add('hidden');
+                        sheetToReset.style.animation = '';
                         sheetToReset.style.transition = '';
                         sheetToReset.style.transform = '';
                         sheetToReset.style.opacity = '';
@@ -11741,9 +11781,9 @@ if (window.AndroidBridge) {
                         modalToClose.style.backdropFilter = '';
                         modalToClose.style.webkitBackdropFilter = '';
                         modalToClose.style.backgroundColor = '';
+                        syncBodyScrollLock();
                     }, 250);
                 } else {
-                    // Vuelve suavemente arriba y restaura el desenfoque del fondo
                     sheetToReset.style.transition = 'transform 0.26s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease';
                     sheetToReset.style.transform = 'translateY(0) scale(1)';
                     sheetToReset.style.opacity = '1';
@@ -11754,6 +11794,7 @@ if (window.AndroidBridge) {
                     modalToClose.style.backgroundColor = 'rgba(0, 0, 0, 0.72)';
 
                     setTimeout(() => {
+                        sheetToReset.style.animation = '';
                         sheetToReset.style.transition = '';
                         sheetToReset.style.transform = '';
                         sheetToReset.style.opacity = '';
