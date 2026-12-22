@@ -535,6 +535,14 @@
         html.modal-open-lock {
             overflow: hidden !important;
             overscroll-behavior: none !important;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        body.modal-open-lock::-webkit-scrollbar,
+        html.modal-open-lock::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
         }
         body.android-pixel:has(div[id^="modal-"]:not(.hidden)) {
             overflow: hidden !important;
@@ -566,6 +574,14 @@
             overscroll-behavior-y: contain;
             touch-action: pan-y;
             will-change: transform, opacity;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        body.android-pixel div[id^="modal-"] > div::-webkit-scrollbar,
+        body.android-pixel div[id^="modal-"]::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
         }
 
         /* Tirador (pill handle) superior estilo Android / Material You */
@@ -11794,7 +11810,8 @@ if (window.AndroidBridge) {
                     modalToClose.style.backgroundColor = 'rgba(0, 0, 0, 0.72)';
 
                     setTimeout(() => {
-                        sheetToReset.style.animation = '';
+                        // Mantener animation='none' mientras siga abierta para que NO pegue el refresco
+                        sheetToReset.style.animation = 'none';
                         sheetToReset.style.transition = '';
                         sheetToReset.style.transform = '';
                         sheetToReset.style.opacity = '';
