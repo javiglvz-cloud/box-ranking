@@ -641,6 +641,56 @@
         body.android-pixel #modal-pr-photo-viewer > div::before {
             display: none !important;
         }
+
+        /* =========================================================
+           6. OCULTAR BARRAS DE SCROLL + INDICADOR DE PUNTOS PIXEL
+              (Solo App Nativa Android)
+           ========================================================= */
+        /* Ocultar completamente la barra vertical (y la horizontal nativa) */
+        html:has(body.android-pixel),
+        body.android-pixel,
+        body.android-pixel * {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        html:has(body.android-pixel)::-webkit-scrollbar,
+        body.android-pixel::-webkit-scrollbar,
+        body.android-pixel *::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            background: transparent !important;
+        }
+
+        /* Contenedor de los puntitos estilo Google Pixel Quick Settings */
+        #pixel-plani-dots {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding-top: 8px;
+            padding-bottom: 2px;
+        }
+        body.android-pixel #pixel-plani-dots.is-visible {
+            display: flex;
+        }
+        #pixel-plani-dots .px-dot {
+            height: 5px;
+            width: 5px;
+            border-radius: 999px;
+            background-color: rgba(255, 255, 255, 0.30);
+            transition: width 0.22s cubic-bezier(0.2, 0, 0, 1), background-color 0.22s ease;
+        }
+        #pixel-plani-dots .px-dot.is-active {
+            width: 16px;
+            background-color: #f8fafc;
+        }
+        html:not(.dark) #pixel-plani-dots .px-dot {
+            background-color: rgba(0, 0, 0, 0.20);
+        }
+        html:not(.dark) #pixel-plani-dots .px-dot.is-active {
+            background-color: #181c24;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0e0e11] text-zinc-100 selection:bg-yellow-400 selection:text-zinc-950 pb-24 sm:pb-28">
@@ -11823,6 +11873,76 @@ if (window.AndroidBridge) {
                 }
                 currentDeltaY = 0;
             }, { passive: true });
+        })();
+    </script>
+    <script>
+        // =========================================================
+        // INDICADOR DE PUNTOS ESTILO PIXEL PARA LOS DÍAS DE PLANI
+        // =========================================================
+        (function initPixelPlaniDots() {
+            function getOrCreateDotsContainer(tabsEl) {
+                let dotsEl = document.getElementById('pixel-plani-dots');
+                if (!dotsEl && tabsEl && tabsEl.parentNode) {
+                    dotsEl = document.createElement('div');
+                    dotsEl.id = 'pixel-plani-dots';
+                    dotsEl.setAttribute('aria-hidden', 'true');
+                    tabsEl.parentNode.insertBefore(dotsEl, tabsEl.nextSibling);
+                }
+                return dotsEl;
+            }
+
+            function updateDots() {
+                if (!document.body.classList.contains('android-pixel')) return;
+                const tabsEl = document.getElementById('plani-days-tabs');
+                if (!tabsEl) return;
+
+                const dotsEl = getOrCreateDotsContainer(tabsEl);
+                if (!dotsEl) return;
+
+                const maxScroll = tabsEl.scrollWidth - tabsEl.clientWidth;
+                if (maxScroll <= 4) {
+                    dotsEl.classList.remove('is-visible');
+                    dotsEl.innerHTML = '';
+                    return;
+                }
+
+                // Calcular cuántas "páginas" horizontales caben (mínimo 2, máximo 4 como en Pixel)
+                const pages = Math.max(2, Math.min(4, Math.ceil(tabsEl.scrollWidth / Math.max(1, tabsEl.clientWidth))));
+                const ratio = Math.max(0, Math.min(1, tabsEl.scrollLeft / maxScroll));
+                const activeIdx = Math.round(ratio * (pages - 1));
+
+                if (dotsEl.children.length !== pages) {
+                    dotsEl.innerHTML = '';
+                    for (let i = 0; i < pages; i++) {
+                        const dot = document.createElement('span');
+                        dot.className = 'px-dot' + (i === activeIdx ? ' is-active' : '');
+                        dotsEl.appendChild(dot);
+                    }
+                } else {
+                    for (let i = 0; i < pages; i++) {
+                        dotsEl.children[i].classList.toggle('is-active', i === activeIdx);
+                    }
+                }
+                dotsEl.classList.add('is-visible');
+            }
+
+            function bind() {
+                const tabsEl = document.getElementById('plani-days-tabs');
+                if (!tabsEl) return;
+                tabsEl.addEventListener('scroll', updateDots, { passive: true });
+                window.addEventListener('resize', updateDots, { passive: true });
+
+                const mo = new MutationObserver(() => requestAnimationFrame(updateDots));
+                mo.observe(tabsEl, { childList: true, subtree: true });
+
+                setTimeout(updateDots, 300);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bind);
+            } else {
+                bind();
+            }
         })();
     </script>
 </body>
