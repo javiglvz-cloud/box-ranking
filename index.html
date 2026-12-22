@@ -744,6 +744,50 @@
             justify-content: center !important;
             text-align: center !important;
         }
+
+        /* =========================================================
+           8. SENSACIONES NATIVAS PIXEL (UI/UX):
+              - Skeletons con efecto shimmer mientras carga Firebase
+              - Feedback táctil sutil en pestañas y botones
+           ========================================================= */
+        @keyframes pixelShimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .pixel-skeleton {
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.04) 25%,
+                rgba(255, 255, 255, 0.11) 50%,
+                rgba(255, 255, 255, 0.04) 75%
+            );
+            background-size: 200% 100%;
+            animation: pixelShimmer 1.35s ease-in-out infinite;
+            border-radius: 12px;
+        }
+        html:not(.dark) .pixel-skeleton {
+            background: linear-gradient(
+                90deg,
+                rgba(0, 0, 0, 0.05) 25%,
+                rgba(0, 0, 0, 0.11) 50%,
+                rgba(0, 0, 0, 0.05) 75%
+            );
+            background-size: 200% 100%;
+        }
+
+        /* Animación de entrada escalonada en las filas del ranking */
+        @keyframes pixelRowFadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body.android-pixel #ranking-list > div {
+            animation: pixelRowFadeUp 0.24s cubic-bezier(0.2, 0, 0, 1) both;
+        }
+        body.android-pixel #ranking-list > div:nth-child(2) { animation-delay: 0.03s; }
+        body.android-pixel #ranking-list > div:nth-child(3) { animation-delay: 0.06s; }
+        body.android-pixel #ranking-list > div:nth-child(4) { animation-delay: 0.09s; }
+        body.android-pixel #ranking-list > div:nth-child(5) { animation-delay: 0.12s; }
+        body.android-pixel #ranking-list > div:nth-child(6) { animation-delay: 0.15s; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0e0e11] text-zinc-100 selection:bg-yellow-400 selection:text-zinc-950 pb-24 sm:pb-28">
@@ -12017,6 +12061,212 @@ if (window.AndroidBridge) {
                 document.addEventListener('DOMContentLoaded', () => {
                     mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
                 });
+            }
+        })();
+    </script>
+    <script>
+        // =========================================================
+        // SENSACIONES NATIVAS DE PIXEL (UI/UX):
+        // 1. Feedback háptico (vibración sutil)
+        // 2. Deslizar lateralmente (Swipe) entre pestañas
+        // 3. Skeleton shimmer mientras carga Firebase
+        // 4. Botón/gesto "Atrás" de Android para cerrar modales
+        // =========================================================
+        (function initPixelNativeUX() {
+            // --- 1. HÁPTICA ---
+            function haptic(pattern = 10) {
+                try {
+                    if (navigator.vibrate) navigator.vibrate(pattern);
+                } catch (e) {}
+            }
+            window.pixelHaptic = haptic;
+
+            document.addEventListener('click', (e) => {
+                if (!document.body.classList.contains('android-pixel')) return;
+                const trigger = e.target.closest(
+                    'button[id^="pub-btn-"], .tab-btn, .rank-cat-btn, #fs-add-round-btn, #fs-split-btn, ' +
+                    '#filter-type-month, #filter-type-day, #prs-subtab-strength, #prs-subtab-run, ' +
+                    'button[type="submit"]'
+                );
+                if (trigger) {
+                    const isPrimary = trigger.id === 'fs-add-round-btn' || trigger.type === 'submit';
+                    haptic(isPrimary ? 16 : 8);
+                }
+            }, { passive: true });
+
+            // Pulso háptico al cruzar el umbral de cierre (95px) arrastrando un bottom sheet
+            let sheetStartY = 0;
+            let crossedCloseThreshold = false;
+            document.addEventListener('touchstart', (e) => {
+                if (!document.body.classList.contains('android-pixel')) return;
+                const modal = e.target.closest('div[id^="modal-"]:not(.hidden)');
+                if (modal) {
+                    sheetStartY = e.touches[0].clientY;
+                    crossedCloseThreshold = false;
+                }
+            }, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                if (!document.body.classList.contains('android-pixel')) return;
+                const modal = e.target.closest('div[id^="modal-"]:not(.hidden)');
+                if (!modal) return;
+                const deltaY = e.touches[0].clientY - sheetStartY;
+                if (deltaY > 95 && !crossedCloseThreshold) {
+                    crossedCloseThreshold = true;
+                    haptic(14);
+                } else if (deltaY <= 95 && crossedCloseThreshold) {
+                    crossedCloseThreshold = false;
+                }
+            }, { passive: true });
+
+            // --- 2. SWIPE LATERAL ENTRE PESTAÑAS ---
+            const PUBLIC_TABS = ['ranking', 'plani', 'timer', 'prs'];
+            let swipeStartX = 0;
+            let swipeStartY = 0;
+            let swipeActive = false;
+
+            function getActivePublicTab() {
+                for (const t of PUBLIC_TABS) {
+                    const el = document.getElementById('view-' + t);
+                    if (el && !el.classList.contains('hidden')) return t;
+                }
+                return null;
+            }
+
+            document.addEventListener('touchstart', (e) => {
+                if (!document.body.classList.contains('android-pixel')) return;
+                // No activar swipe si hay modal o reloj a pantalla completa abierto
+                if (document.querySelector('div[id^="modal-"]:not(.hidden)')) return;
+                const fsTimer = document.getElementById('fullscreen-timer-overlay');
+                if (fsTimer && !fsTimer.classList.contains('hidden')) return;
+                // Ignorar zonas con scroll horizontal propio o inputs
+                if (e.target.closest('#plani-days-tabs, .overflow-x-auto, input, select, textarea, button')) return;
+                if (e.touches.length !== 1) return;
+
+                swipeStartX = e.touches[0].clientX;
+                swipeStartY = e.touches[0].clientY;
+                swipeActive = true;
+            }, { passive: true });
+
+            document.addEventListener('touchend', (e) => {
+                if (!swipeActive) return;
+                swipeActive = false;
+                const touch = e.changedTouches && e.changedTouches[0];
+                if (!touch) return;
+
+                const dx = touch.clientX - swipeStartX;
+                const dy = touch.clientY - swipeStartY;
+
+                // Solo si es claramente un swipe horizontal (> 72px y más horizontal que vertical)
+                if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+
+                const currentTab = getActivePublicTab();
+                if (!currentTab) return;
+                const idx = PUBLIC_TABS.indexOf(currentTab);
+                const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+                if (nextIdx >= 0 && nextIdx < PUBLIC_TABS.length && typeof window.switchTab === 'function') {
+                    haptic(10);
+                    window.switchTab(PUBLIC_TABS[nextIdx]);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            }, { passive: true });
+
+            // --- 3. SKELETON SHIMMER MIENTRAS CARGA FIREBASE ---
+            function renderInitialSkeletons() {
+                const listEl = document.getElementById('ranking-list');
+                const leaderEl = document.getElementById('leader-card-container');
+                if (listEl && listEl.children.length === 0) {
+                    listEl.innerHTML = Array.from({ length: 5 }).map(() => `
+                        <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 flex-1 min-w-0">
+                                <div class="pixel-skeleton w-8 h-8 rounded-lg shrink-0"></div>
+                                <div class="space-y-2 flex-1 max-w-[200px]">
+                                    <div class="pixel-skeleton h-4 w-3/4"></div>
+                                    <div class="pixel-skeleton h-3 w-1/2"></div>
+                                </div>
+                            </div>
+                            <div class="pixel-skeleton w-12 h-7 rounded-lg shrink-0"></div>
+                        </div>
+                    `).join('');
+                }
+                if (leaderEl && leaderEl.children.length === 0) {
+                    leaderEl.innerHTML = `
+                        <div class="rounded-[28px] p-5 sm:p-6 border border-white/[0.06] bg-[#1b2028] flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-4 flex-1">
+                                <div class="pixel-skeleton w-14 h-14 rounded-2xl shrink-0"></div>
+                                <div class="space-y-2 flex-1 max-w-[180px]">
+                                    <div class="pixel-skeleton h-3 w-2/3"></div>
+                                    <div class="pixel-skeleton h-6 w-full"></div>
+                                </div>
+                            </div>
+                            <div class="pixel-skeleton w-14 h-10 rounded-xl shrink-0"></div>
+                        </div>
+                    `;
+                }
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', renderInitialSkeletons);
+            } else {
+                renderInitialSkeletons();
+            }
+
+            // --- 4. GESTO / BOTÓN "ATRÁS" DE ANDROID PARA CERRAR MODALES ---
+            let modalHistoryDepth = 0;
+            let isClosingFromPopstate = false;
+            const prevOpenSet = new Set();
+
+            function syncModalHistory() {
+                const openModals = Array.from(document.querySelectorAll('div[id^="modal-"]:not(.hidden)'));
+                const currOpenSet = new Set(openModals.map(m => m.id));
+
+                // Detectar modales recién abiertos
+                for (const id of currOpenSet) {
+                    if (!prevOpenSet.has(id)) {
+                        prevOpenSet.add(id);
+                        if (!isClosingFromPopstate) {
+                            try {
+                                history.pushState({ pixelModal: id }, '');
+                                modalHistoryDepth++;
+                            } catch (e) {}
+                        }
+                    }
+                }
+                // Detectar modales recién cerrados manualmente
+                for (const id of Array.from(prevOpenSet)) {
+                    if (!currOpenSet.has(id)) {
+                        prevOpenSet.delete(id);
+                        if (!isClosingFromPopstate && modalHistoryDepth > 0) {
+                            modalHistoryDepth--;
+                            try { history.back(); } catch (e) {}
+                        }
+                    }
+                }
+            }
+
+            window.addEventListener('popstate', () => {
+                const openModals = Array.from(document.querySelectorAll('div[id^="modal-"]:not(.hidden)'));
+                if (openModals.length > 0) {
+                    const topModal = openModals[openModals.length - 1];
+                    isClosingFromPopstate = true;
+                    topModal.classList.add('hidden');
+                    prevOpenSet.delete(topModal.id);
+                    if (modalHistoryDepth > 0) modalHistoryDepth--;
+                    haptic(10);
+                    setTimeout(() => { isClosingFromPopstate = false; }, 50);
+                }
+            });
+
+            function startModalObserver() {
+                const mo = new MutationObserver(syncModalHistory);
+                mo.observe(document.body, {
+                    attributes: true,
+                    attributeFilter: ['class'],
+                    subtree: true
+                });
+            }
+            if (document.body) {
+                startModalObserver();
+            } else {
+                document.addEventListener('DOMContentLoaded', startModalObserver);
             }
         })();
     </script>
