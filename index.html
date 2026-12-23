@@ -3696,7 +3696,7 @@
         function handleAthleteAuthClick() {
             const ath = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
             if (ath && typeof window.openAthleteQuickProfileModal === 'function') {
-                window.openAthleteQuickProfileModal(ath.id);
+                window.openAthleteQuickProfileModal(ath.id, appState);
                 return;
             }
             openAthleteLoginModal('');
@@ -12493,9 +12493,10 @@ ${rxText}
         (function initAthleteQuickProfile() {
             let currentQuickProfileAthId = '';
 
-            window.openAthleteQuickProfileModal = function(athleteId) {
-                if (typeof appState === 'undefined' || !Array.isArray(appState.athletes)) return;
-                const ath = appState.athletes.find(a => a.id === athleteId);
+            window.openAthleteQuickProfileModal = function(athleteId, stateArg) {
+                const state = stateArg || (typeof appState !== 'undefined' ? appState : window.boxAppState);
+                if (!state || !Array.isArray(state.athletes)) return;
+                const ath = state.athletes.find(a => a.id === athleteId);
                 if (!ath) return;
                 currentQuickProfileAthId = ath.id;
 
@@ -12506,20 +12507,20 @@ ${rxText}
                 // 1. WODs este mes
                 const now = new Date();
                 const currMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-                const wodsThisMonth = (appState.wods || []).filter(w =>
+                const wodsThisMonth = (state.wods || []).filter(w =>
                     w.date && w.date.startsWith(currMonth) &&
                     w.results && w.results[ath.id] !== undefined && w.results[ath.id] !== null && w.results[ath.id] !== ''
                 ).length;
 
                 // 2. Mejor 1RM (peso)
-                const athPrs = (appState.personalRecords || []).filter(p => p.athleteId === ath.id);
+                const athPrs = (state.personalRecords || []).filter(p => p.athleteId === ath.id);
                 const bestWeightPr = athPrs
                     .filter(p => p.type === 'weight' && !isNaN(Number(p.value)) && Number(p.value) > 0)
                     .sort((a, b) => Number(b.value) - Number(a.value))[0];
                 const best1RmText = bestWeightPr ? `${bestWeightPr.value} kg` : '—';
 
                 // 3. Mejor 5K
-                const athRuns = (appState.runRecords || []).filter(r => r.athleteId === ath.id);
+                const athRuns = (state.runRecords || []).filter(r => r.athleteId === ath.id);
                 const best5k = athRuns
                     .filter(r => Number(r.distanceMeters) === 5000 && Number(r.totalSeconds) > 0)
                     .sort((a, b) => Number(a.totalSeconds) - Number(b.totalSeconds))[0];
@@ -12546,7 +12547,7 @@ ${rxText}
 
                 // 5. Recuperación de hoy
                 const todayStr = now.toISOString().split('T')[0];
-                const rdy = (appState.readinessRecords || []).find(r => r.athleteId === ath.id && r.date === todayStr);
+                const rdy = (state.readinessRecords || []).find(r => r.athleteId === ath.id && r.date === todayStr);
                 const rdyText = rdy
                     ? `Estado de recuperación: ${rdy.score}% · ${rdy.score >= 80 ? 'Listo para entrenar' : (rdy.score >= 60 ? 'Moderado' : 'Prioriza recuperar')}`
                     : 'Sin check-in de sueño registrado hoy';
