@@ -700,7 +700,9 @@
         body.android-pixel #modal-add-run button[onclick="closeAddRunModal()"],
         body.android-pixel #modal-barbell-plates button[onclick="closeBarbellPlatesModal()"],
         body.android-pixel #modal-save-split button[onclick="closeSaveSplitModal()"],
-        body.android-pixel #modal-direct-wod-score button[onclick="closeDirectWodScoreModal()"] {
+        body.android-pixel #modal-direct-wod-score button[onclick="closeDirectWodScoreModal()"],
+        body.android-pixel #modal-pr-percentages button[onclick="closePrPercentagesModal()"],
+        body.android-pixel #modal-athlete-quick-profile button[onclick="closeAthleteQuickProfileModal()"] {
             display: none !important;
         }
         body.android-pixel #modal-plani-block-detail #plani-modal-timer-btn {
@@ -3692,6 +3694,11 @@
         let pendingLoginAvatarDataUrl = '';
 
         function handleAthleteAuthClick() {
+            const ath = appState.athletes.find(a => a.id === uiState.authenticatedAthleteId);
+            if (ath && typeof window.openAthleteQuickProfileModal === 'function') {
+                window.openAthleteQuickProfileModal(ath.id);
+                return;
+            }
             openAthleteLoginModal('');
         }
 
@@ -12466,6 +12473,171 @@ ${rxText}
         window.closePrPercentagesModal = function() {
             document.getElementById('modal-pr-percentages')?.classList.add('hidden');
         };
+    </script>
+    <!-- MODAL PERFIL RÁPIDO DE ATLETA (BOTTOM SHEET ESTILO PIXEL) -->
+    <div id="modal-athlete-quick-profile" onclick="closeAthleteQuickProfileModal()" class="hidden fixed inset-0 z-[73] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div onclick="event.stopPropagation()" class="bg-[#16161b] border border-white/[0.1] rounded-[28px] max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex justify-end -mb-3">
+                <button type="button" onclick="closeAthleteQuickProfileModal()" class="p-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="aqp-body" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // PERFIL RÁPIDO DE ATLETA (Al tocar tu avatar)
+        // =========================================================
+        (function initAthleteQuickProfile() {
+            let currentQuickProfileAthId = '';
+
+            window.openAthleteQuickProfileModal = function(athleteId) {
+                if (typeof appState === 'undefined' || !Array.isArray(appState.athletes)) return;
+                const ath = appState.athletes.find(a => a.id === athleteId);
+                if (!ath) return;
+                currentQuickProfileAthId = ath.id;
+
+                const modal = document.getElementById('modal-athlete-quick-profile');
+                const body = document.getElementById('aqp-body');
+                if (!modal || !body) return;
+
+                // 1. WODs este mes
+                const now = new Date();
+                const currMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+                const wodsThisMonth = (appState.wods || []).filter(w =>
+                    w.date && w.date.startsWith(currMonth) &&
+                    w.results && w.results[ath.id] !== undefined && w.results[ath.id] !== null && w.results[ath.id] !== ''
+                ).length;
+
+                // 2. Mejor 1RM (peso)
+                const athPrs = (appState.personalRecords || []).filter(p => p.athleteId === ath.id);
+                const bestWeightPr = athPrs
+                    .filter(p => p.type === 'weight' && !isNaN(Number(p.value)) && Number(p.value) > 0)
+                    .sort((a, b) => Number(b.value) - Number(a.value))[0];
+                const best1RmText = bestWeightPr ? `${bestWeightPr.value} kg` : '—';
+
+                // 3. Mejor 5K
+                const athRuns = (appState.runRecords || []).filter(r => r.athleteId === ath.id);
+                const best5k = athRuns
+                    .filter(r => Number(r.distanceMeters) === 5000 && Number(r.totalSeconds) > 0)
+                    .sort((a, b) => Number(a.totalSeconds) - Number(b.totalSeconds))[0];
+                let best5kText = '—';
+                if (best5k) {
+                    const s = Math.round(Number(best5k.totalSeconds));
+                    best5kText = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+                }
+
+                // 4. Insignias
+                const badges = [];
+                if (bestWeightPr && Number(bestWeightPr.value) >= 100) {
+                    badges.push({ icon: '🏋️', label: 'Club 100kg+', cls: 'bg-purple-500/15 text-purple-300 border-purple-500/30' });
+                }
+                if (wodsThisMonth >= 8) {
+                    badges.push({ icon: '🔥', label: `${wodsThisMonth} WODs`, cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' });
+                }
+                if (best5k && Number(best5k.totalSeconds) < 1200) {
+                    badges.push({ icon: '⚡', label: 'Sub-20 5K', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' });
+                }
+                if (athPrs.length >= 5) {
+                    badges.push({ icon: '🎖️', label: `${athPrs.length} PRs`, cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' });
+                }
+
+                // 5. Recuperación de hoy
+                const todayStr = now.toISOString().split('T')[0];
+                const rdy = (appState.readinessRecords || []).find(r => r.athleteId === ath.id && r.date === todayStr);
+                const rdyText = rdy
+                    ? `Estado de recuperación: ${rdy.score}% · ${rdy.score >= 80 ? 'Listo para entrenar' : (rdy.score >= 60 ? 'Moderado' : 'Prioriza recuperar')}`
+                    : 'Sin check-in de sueño registrado hoy';
+
+                const avatarHtml = ath.avatarUrl
+                    ? `<img src="${ath.avatarUrl}" alt="${ath.name}" class="w-24 h-24 rounded-full object-cover border-[3px] border-emerald-400 shadow-lg mx-auto">`
+                    : `<div class="w-24 h-24 rounded-full bg-zinc-800 border-[3px] border-emerald-400 text-yellow-400 font-display font-bold text-3xl flex items-center justify-center shadow-lg mx-auto">${(ath.name || 'AT').substring(0, 2).toUpperCase()}</div>`;
+
+                const firstName = (ath.name || 'Atleta').split(' ')[0].toUpperCase();
+
+                body.innerHTML = `
+                    <div class="text-center space-y-2 pt-1">
+                        ${avatarHtml}
+                        <div class="flex items-center justify-center gap-2 pt-1">
+                            <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white leading-none">${firstName}</h3>
+                            <span class="px-2.5 py-0.5 rounded-full bg-yellow-400 text-zinc-950 font-bold text-[11px] uppercase">${ath.category || 'RX'}</span>
+                        </div>
+                        <p class="text-xs text-zinc-400 font-medium">Perfil rápido de atleta</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="bg-[#0e0e11] border border-white/[0.06] rounded-2xl p-3 text-center space-y-1">
+                            <i data-lucide="flame" class="w-4 h-4 text-orange-400 mx-auto"></i>
+                            <div class="font-display text-xl font-bold text-white leading-none">${wodsThisMonth}</div>
+                            <div class="text-[10px] text-zinc-400 font-medium">WODs mes</div>
+                        </div>
+                        <div class="bg-[#0e0e11] border border-white/[0.06] rounded-2xl p-3 text-center space-y-1">
+                            <i data-lucide="dumbbell" class="w-4 h-4 text-yellow-400 mx-auto"></i>
+                            <div class="font-display text-xl font-bold text-yellow-400 leading-none">${best1RmText}</div>
+                            <div class="text-[10px] text-zinc-400 font-medium">Mejor 1RM</div>
+                        </div>
+                        <div class="bg-[#0e0e11] border border-white/[0.06] rounded-2xl p-3 text-center space-y-1">
+                            <i data-lucide="footprints" class="w-4 h-4 text-emerald-400 mx-auto"></i>
+                            <div class="font-display text-xl font-bold text-emerald-400 leading-none">${best5kText}</div>
+                            <div class="text-[10px] text-zinc-400 font-medium">Mejor 5K</div>
+                        </div>
+                    </div>
+
+                    ${badges.length > 0 ? `
+                    <div class="space-y-1.5">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Insignias desbloqueadas</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${badges.map(b => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border ${b.cls}">${b.icon} ${b.label}</span>`).join('')}
+                        </div>
+                    </div>` : ''}
+
+                    <div class="bg-[#0e0e11] border border-white/[0.07] rounded-2xl px-3.5 py-2.5 flex items-center gap-2 text-xs text-zinc-300">
+                        <i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        <span class="truncate">${rdyText}</span>
+                    </div>
+
+                    <div class="space-y-2 pt-1">
+                        <button type="button" onclick="goToAthletePrsFromQuickProfile()" class="w-full py-3 rounded-full bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-sm flex items-center justify-center gap-1.5 shadow transition-all">
+                            <span>Ver mis PRs y evolución</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
+                        </button>
+                        <button type="button" onclick="openPinSettingsFromQuickProfile()" class="w-full py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/[0.08] text-zinc-200 font-bold text-xs transition-all">
+                            Cambiar PIN / Cerrar sesión
+                        </button>
+                    </div>
+                `;
+
+                modal.classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
+                if (typeof window.pixelHaptic === 'function') window.pixelHaptic(10);
+            };
+
+            window.closeAthleteQuickProfileModal = function() {
+                document.getElementById('modal-athlete-quick-profile')?.classList.add('hidden');
+            };
+
+            window.goToAthletePrsFromQuickProfile = function() {
+                const athId = currentQuickProfileAthId;
+                window.closeAthleteQuickProfileModal();
+                if (typeof switchTab === 'function') {
+                    switchTab('prs');
+                }
+                const sel = document.getElementById('pr-filter-athlete');
+                if (sel && athId) {
+                    sel.value = athId;
+                    if (typeof renderPrsView === 'function') renderPrsView();
+                }
+            };
+
+            window.openPinSettingsFromQuickProfile = function() {
+                window.closeAthleteQuickProfileModal();
+                if (typeof openAthleteLoginModal === 'function') {
+                    openAthleteLoginModal('');
+                }
+            };
+        })();
     </script>
 </body>
 </html>
