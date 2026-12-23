@@ -8604,21 +8604,70 @@ Reglas:
                 if (!payload || typeof payload !== 'object') return;
                 const h = Math.max(3.5, Math.min(10.5, Math.round((Number(payload.sleepHours) || 7.5) * 100) / 100));
                 const q = Math.max(1, Math.min(5, parseInt(payload.sleepQuality, 10) || 4));
+                const avgHr = payload.avgHeartRate ? Number(payload.avgHeartRate) : null;
+                const note = payload.note ? String(payload.note).trim() : '';
+
                 readinessUiState.draftSleepHours = h;
                 readinessUiState.draftSleepQuality = q;
-                readinessUiState.draftAvgHeartRate = payload.avgHeartRate ? Number(payload.avgHeartRate) : null;
-                if (payload.note) {
-                    readinessUiState.draftNote = String(payload.note).trim();
+                readinessUiState.draftAvgHeartRate = avgHr;
+                if (note) {
+                    readinessUiState.draftNote = note;
                 }
+
+                const athId = payload.athleteId || uiState.selectedPlaniAthleteId || uiState.authenticatedAthleteId;
                 if (payload.athleteId) {
                     uiState.selectedPlaniAthleteId = payload.athleteId;
                 }
+
+                // Guardar también en appState.readinessRecords para que la tarjeta cerrada muestre el estado actualizado al instante
+                if (athId) {
+                    if (!Array.isArray(appState.readinessRecords)) {
+                        appState.readinessRecords = [];
+                    }
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    const existingIdx = appState.readinessRecords.findIndex(r => r.athleteId === athId && r.date === todayStr);
+                    const existing = existingIdx >= 0 ? appState.readinessRecords[existingIdx] : null;
+                    const soreness = existing ? (existing.soreness || 2) : readinessUiState.draftSoreness;
+                    const energy = existing ? (existing.energy || 4) : readinessUiState.draftEnergy;
+                    const score = computeReadinessScore(h, q, soreness, energy);
+
+                    const updatedRecord = {
+                        ...(existing || {}),
+                        id: existing?.id || ('rdy_' + Date.now()),
+                        athleteId: athId,
+                        date: todayStr,
+                        sleepHours: h,
+                        sleepQuality: q,
+                        soreness,
+                        energy,
+                        avgHeartRate: avgHr,
+                        note: note || existing?.note || '',
+                        score
+                    };
+
+                    if (typeof generateLocalTacticalReadinessAdvice === 'function') {
+                        const plan = appState.weeklyPlan || {};
+                        const dayObj = (plan.days || []).find(d => d.id === uiState.activePlaniDayId) || (plan.days || [])[0];
+                        updatedRecord.aiAdvice = generateLocalTacticalReadinessAdvice(updatedRecord, dayObj);
+                    }
+
+                    if (existingIdx >= 0) {
+                        appState.readinessRecords[existingIdx] = updatedRecord;
+                    } else {
+                        appState.readinessRecords.push(updatedRecord);
+                    }
+
+                    if (typeof saveState === 'function') {
+                        saveState();
+                    }
+                }
+
                 // Arranca cerrado para no tapar la Plani; el usuario pulsa "Editar / Actualizar" cuando quiera
                 readinessUiState.isFormOpen = false;
                 if (typeof renderPlaniReadinessCard === 'function') {
                     renderPlaniReadinessCard();
                 }
-                const hrToast = payload.avgHeartRate ? ` · ${payload.avgHeartRate} ppm` : '';
+                const hrToast = avgHr ? ` · ${avgHr} ppm` : '';
                 showToast(`Sueño sincronizado desde Health Connect: ${payload.sleepFormatted || h + ' h'}${hrToast}`);
             } catch (e) {
                 console.error('Error en receiveNativeSleepData:', e);
