@@ -6958,6 +6958,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                             <div class="text-right mr-0.5">
                                                 <span class="font-display text-xl sm:text-2xl font-bold text-yellow-400">${scoreText}</span>
                                             </div>
+                                            ${pr.type === 'weight' ? `<button type="button" onclick="event.stopPropagation(); openPrPercentagesModal(${Number(pr.value) || 0}, '${String(pr.movement || '').replace(/'/g, "\\'").replace(/"/g, '&quot;')}')" title="Calculadora rápida de % (1RM)" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 font-display font-bold text-xs transition-colors">%</button>` : ''}
                                             ${pr.videoUrl ? `<a href="${pr.videoUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Ver vídeo" class="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 transition-colors"><i data-lucide="play" class="w-4 h-4 fill-sky-400"></i></a>` : ''}
                                             <i data-lucide="trending-up" class="w-4 h-4 text-yellow-400/80"></i>
                                         </div>
@@ -7052,6 +7053,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
                                         </div>
                                         <div class="flex items-center gap-1.5 shrink-0">
                                             <span class="font-display text-lg sm:text-xl font-bold text-yellow-400 mr-0.5">${scoreText}</span>
+                                            ${pr.type === 'weight' ? `<button type="button" onclick="event.stopPropagation(); openPrPercentagesModal(${Number(pr.value) || 0}, '${String(pr.movement || '').replace(/'/g, "\\'").replace(/"/g, '&quot;')}')" title="Calculadora rápida de % (1RM)" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 font-display font-bold text-xs transition-colors">%</button>` : ''}
                                             ${pr.videoUrl ? `<a href="${pr.videoUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Ver vídeo" class="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 transition-colors"><i data-lucide="play" class="w-4 h-4 fill-sky-400"></i></a>` : ''}
                                             <span class="p-1.5 rounded-lg bg-yellow-400/10 text-yellow-400" title="Ver curva de progresión">
                                                 <i data-lucide="trending-up" class="w-4 h-4"></i>
