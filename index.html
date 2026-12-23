@@ -923,10 +923,16 @@
                         <h2 class="font-display text-lg font-bold uppercase tracking-wide text-white">Tabla General</h2>
                         <span class="text-[11px] text-zinc-400 block">Toca un atleta para ver su desglose</span>
                     </div>
-                    <button type="button" onclick="openDirectWodScoreModal()" class="m3-pressable inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-xs shadow transition-all shrink-0">
-                        <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
-                        <span>Subir mi marca</span>
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="shareRankingWhatsApp()" title="Compartir podio por WhatsApp" class="m3-pressable inline-flex items-center gap-1 px-2.5 py-2 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-bold text-xs transition-all shrink-0">
+                            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Compartir</span>
+                        </button>
+                        <button type="button" onclick="openDirectWodScoreModal()" class="m3-pressable inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-xs shadow transition-all shrink-0">
+                            <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                            <span>Subir mi marca</span>
+                        </button>
+                    </div>
                 </div>
                 <div id="ranking-list" class="divide-y divide-zinc-800/70"></div>
             </div>
@@ -2058,6 +2064,10 @@
                 <button type="button" id="plani-modal-publish-wod-btn" onclick="publishActivePlaniModalAsWod()" class="hidden flex-1 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
                     <i data-lucide="trophy" class="w-4 h-4"></i>
                     <span>Publicar WOD</span>
+                </button>
+                <button type="button" id="plani-modal-share-btn" onclick="shareActivePlaniModalWhatsApp()" class="flex-1 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>WhatsApp</span>
                 </button>
                 <button type="button" id="plani-modal-timer-btn" onclick="launchActivePlaniModalInTimer()" class="flex-1 bg-yellow-500 hover:bg-yellow-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all">
                     <i data-lucide="timer" class="w-4 h-4"></i>
@@ -12327,6 +12337,133 @@ if (window.AndroidBridge) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
         })();
+    </script>
+    <!-- MODAL CALCULADORA RÁPIDA DE % DE 1RM (DESDE PRs) -->
+    <div id="modal-pr-percentages" onclick="closePrPercentagesModal()" class="hidden fixed inset-0 z-[74] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div onclick="event.stopPropagation()" class="bg-[#16161b] border border-white/[0.1] rounded-[26px] max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl my-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-yellow-400 block">Calculadora rápida</span>
+                    <h3 id="pr-pct-modal-title" class="font-display text-xl font-bold uppercase tracking-wide text-white mt-0.5">1RM</h3>
+                    <p id="pr-pct-modal-sub" class="text-xs text-zinc-400 font-semibold">Toca cualquier fila para ver los discos en barra</p>
+                </div>
+                <button type="button" onclick="closePrPercentagesModal()" class="p-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="pr-pct-grid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // MEJORAS FUNCIONALES:
+        // 1. Compartir WOD (Plani) y Podio (Ranking) por WhatsApp
+        // 2. Calculadora rápida de % de 1RM desde cualquier PR
+        // =========================================================
+        function sendTextToWhatsApp(text) {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).catch(() => {});
+                }
+            } catch (e) {}
+            if (typeof window.pixelHaptic === 'function') window.pixelHaptic(12);
+            const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+            window.open(url, '_blank', 'noopener');
+        }
+
+        window.shareActivePlaniModalWhatsApp = function() {
+            const code = document.getElementById('plani-modal-code')?.textContent?.trim() || 'WOD';
+            const day = document.getElementById('plani-modal-day')?.textContent?.trim() || '';
+            const title = document.getElementById('plani-modal-title')?.textContent?.trim() || '';
+            const subtitle = document.getElementById('plani-modal-subtitle')?.textContent?.trim() || '';
+            const rxText = document.getElementById('plani-modal-text')?.innerText?.trim() || '';
+            const tips = document.getElementById('plani-modal-tips-text')?.innerText?.trim() || '';
+
+            let msg = `🏋️ *BOX RANKING* — ${day} · ${code}
+`;
+            msg += `*${title}*
+`;
+            if (subtitle) msg += `_${subtitle}_
+`;
+            if (rxText) msg += `
+${rxText}
+`;
+            if (tips) msg += `
+💡 _${tips}_`;
+            sendTextToWhatsApp(msg);
+        };
+
+        window.shareRankingWhatsApp = function() {
+            const listEl = document.getElementById('ranking-list');
+            const leaderName = document.querySelector('#leader-card-container h3')?.textContent?.trim() || '';
+            const periodBadge = document.getElementById('filter-type-month')?.textContent?.includes('✓')
+                ? (document.getElementById('ranking-month-input')?.value || 'Mes actual')
+                : (document.getElementById('ranking-day-select')?.selectedOptions?.[0]?.text || 'Día actual');
+
+            const rows = [];
+            if (listEl) {
+                listEl.querySelectorAll(':scope > div').forEach((row, i) => {
+                    if (i >= 5) return;
+                    const name = row.querySelector('.font-bold.text-white span.truncate')?.textContent?.trim();
+                    const pts = row.querySelector('.font-display.text-xl, .font-display.text-2xl')?.textContent?.trim();
+                    if (name && pts) rows.push({ pos: i + 1, name, pts });
+                });
+            }
+
+            let msg = `🏆 *BOX RANKING — Podio (${periodBadge})*
+
+`;
+            if (rows.length > 0) {
+                const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+                rows.forEach((r, idx) => {
+                    msg += `${medals[idx] || (r.pos + '.')} *${r.name}* — ${r.pts} pts
+`;
+                });
+            } else if (leaderName) {
+                msg += `🥇 *${leaderName}*
+`;
+            } else {
+                msg += `Aún no hay puntuaciones registradas en este periodo.
+`;
+            }
+            sendTextToWhatsApp(msg);
+        };
+
+        window.openPrPercentagesModal = function(kg, movementName) {
+            const modal = document.getElementById('modal-pr-percentages');
+            const titleEl = document.getElementById('pr-pct-modal-title');
+            const subEl = document.getElementById('pr-pct-modal-sub');
+            const grid = document.getElementById('pr-pct-grid');
+            if (!modal || !grid) return;
+
+            const baseKg = Number(kg);
+            if (!baseKg || isNaN(baseKg)) return;
+
+            if (titleEl) titleEl.textContent = movementName ? `${movementName}` : 'Porcentajes 1RM';
+            if (subEl) subEl.textContent = `Base 100%: ${baseKg} kg · Toca una fila para ver discos`;
+
+            const pcts = [50, 60, 70, 75, 80, 85, 90, 95];
+            const safeMov = String(movementName || '').replace(/'/g, "\'");
+            grid.innerHTML = pcts.map(p => {
+                const val = Math.round((baseKg * (p / 100)) * 2) / 2;
+                return `
+                    <button type="button" onclick="closePrPercentagesModal(); if (typeof openBarbellPlatesModal === 'function') openBarbellPlatesModal(${val}, '${safeMov} (${p}%)')"
+                        class="flex items-center justify-between px-3.5 py-3 rounded-2xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 hover:border-yellow-500/50 transition-all text-left">
+                        <span class="text-xs font-extrabold text-yellow-400">${p}%</span>
+                        <span class="font-display text-lg font-bold text-white">${val} kg</span>
+                    </button>
+                `;
+            }).join('');
+
+            modal.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+            if (typeof window.pixelHaptic === 'function') window.pixelHaptic(10);
+        };
+
+        window.closePrPercentagesModal = function() {
+            document.getElementById('modal-pr-percentages')?.classList.add('hidden');
+        };
     </script>
 </body>
 </html>
