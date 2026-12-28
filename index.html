@@ -953,6 +953,15 @@
                         <span>Nuevo WOD</span>
                     </button>
                 </div>
+                <div class="bg-[#16161b] border border-white/[0.07] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <i data-lucide="calendar" class="w-4 h-4 text-yellow-400 shrink-0"></i>
+                        <select id="wods-month-filter" onchange="renderWodsList()" class="flex-1 sm:flex-none sm:min-w-[190px] bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-2 focus:outline-none">
+                            <option value="all">Todos los meses</option>
+                        </select>
+                    </div>
+                    <span id="wods-filter-count-badge" class="text-[11px] font-bold text-zinc-400 px-2.5 py-1 rounded-full bg-zinc-950 border border-zinc-800 shrink-0">0 WODs</span>
+                </div>
                 <div id="wods-container" class="space-y-3"></div>
             </div>
 
@@ -1163,6 +1172,9 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Salón de la Fama: Récords Históricos del Box -->
+                <div id="box-hall-of-fame-container"></div>
 
                 <!-- Listado de PRs -->
                 <div id="prs-content-container" class="space-y-4"></div>
@@ -4828,7 +4840,44 @@
                 return;
             }
 
-            const sortedWods = [...appState.wods].sort((a, b) => b.date.localeCompare(a.date));
+            const monthSel = document.getElementById('wods-month-filter');
+            const countBadge = document.getElementById('wods-filter-count-badge');
+            const monthsList = [...new Set(appState.wods.map(w => (w.date || '').slice(0, 7)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+            const monthNamesEs = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            let selectedMonth = monthSel ? (monthSel.value || '') : 'all';
+            if (monthSel) {
+                if (!selectedMonth && monthsList.length > 0) selectedMonth = monthsList[0];
+                const opts = ['<option value="all">Todos los meses (' + appState.wods.length + ')</option>'];
+                monthsList.forEach(ym => {
+                    const [y, m] = ym.split('-');
+                    const mLabel = (monthNamesEs[parseInt(m, 10) - 1] || m) + ' ' + y;
+                    const cnt = appState.wods.filter(w => (w.date || '').startsWith(ym)).length;
+                    opts.push(`<option value="${ym}">${mLabel} (${cnt})</option>`);
+                });
+                monthSel.innerHTML = opts.join('');
+                if (selectedMonth && [...monthSel.options].some(o => o.value === selectedMonth)) {
+                    monthSel.value = selectedMonth;
+                } else if (monthsList.length > 0) {
+                    monthSel.value = monthsList[0];
+                    selectedMonth = monthsList[0];
+                } else {
+                    monthSel.value = 'all';
+                    selectedMonth = 'all';
+                }
+            }
+
+            const sortedWods = [...appState.wods]
+                .filter(w => selectedMonth === 'all' || (w.date || '').startsWith(selectedMonth))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            if (countBadge) {
+                countBadge.textContent = `${sortedWods.length} WOD${sortedWods.length === 1 ? '' : 's'}`;
+            }
+
+            if (sortedWods.length === 0) {
+                container.innerHTML = `<div class="bg-zinc-900/60 border border-dashed border-zinc-800 rounded-2xl p-6 text-center text-xs text-zinc-400">No hay WODs en el mes seleccionado.</div>`;
+                return;
+            }
 
             container.innerHTML = sortedWods.map(wod => {
                 const participantsCount = Object.entries(wod.results || {}).filter(([id, v]) => appState.athletes.some(a => a.id === id) && v !== null && v !== undefined && v !== '').length;
@@ -6837,6 +6886,7 @@ Nota: pon "missingReps" como entero mayor que 0 SOLO si el WOD es por tiempo y e
         }
 
         function renderPrsView() {
+            if (typeof window.renderBoxHallOfFame === 'function') window.renderBoxHallOfFame(appState);
             const athFilterEl = document.getElementById('pr-filter-athlete');
             const movFilterEl = document.getElementById('pr-filter-movement');
             const container = document.getElementById('prs-content-container');
@@ -12637,6 +12687,199 @@ ${rxText}
                 if (typeof openAthleteLoginModal === 'function') {
                     openAthleteLoginModal('');
                 }
+            };
+        })();
+    </script>
+
+    <script>
+        // =========================================================
+        // 1. SALÓN DE LA FAMA (RÉCORDS HISTÓRICOS DEL BOX) EN PRs
+        // 2. TICKS DE "BLOQUE COMPLETADO" EN LA PLANI
+        // =========================================================
+        (function initEnhancementsV10() {
+            const PLANI_DONE_KEY = 'box_ranking_plani_done_v1';
+
+            function loadPlaniDoneMap() {
+                try {
+                    const raw = localStorage.getItem(PLANI_DONE_KEY);
+                    return raw ? JSON.parse(raw) : {};
+                } catch (e) { return {}; }
+            }
+
+            function savePlaniDoneMap(map) {
+                try { localStorage.setItem(PLANI_DONE_KEY, JSON.stringify(map)); } catch (e) {}
+            }
+
+            function getActivePlaniDayKey() {
+                const activeTab = document.querySelector('#plani-days-tabs button.bg-yellow-500, #plani-days-tabs button.bg-yellow-400, #plani-days-tabs button[class*="yellow"]');
+                const label = (activeTab?.textContent || 'day').trim().toLowerCase();
+                return label.replace(/[^a-z0-9]/g, '_');
+            }
+
+            function injectPlaniBlockTicks() {
+                const container = document.getElementById('plani-day-content');
+                if (!container) return;
+                const cards = container.querySelectorAll(':scope > div');
+                if (!cards.length) return;
+
+                const dayKey = getActivePlaniDayKey();
+                const doneMap = loadPlaniDoneMap();
+                const dayDone = doneMap[dayKey] || {};
+
+                // Remove old progress bar if present
+                let bar = document.getElementById('plani-progress-summary-bar');
+                if (!bar) {
+                    bar = document.createElement('div');
+                    bar.id = 'plani-progress-summary-bar';
+                    bar.className = 'flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#16161b] border border-white/[0.07] text-xs mb-1';
+                    container.parentNode.insertBefore(bar, container);
+                }
+
+                let completedCount = 0;
+                cards.forEach((card, idx) => {
+                    if (card.querySelector('.plani-done-tick-btn')) {
+                        const isDone = Boolean(dayDone[idx]);
+                        if (isDone) completedCount++;
+                        return;
+                    }
+                    const isDone = Boolean(dayDone[idx]);
+                    if (isDone) {
+                        completedCount++;
+                        card.style.opacity = '0.68';
+                    } else {
+                        card.style.opacity = '1';
+                    }
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'plani-done-tick-btn m3-pressable inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ' +
+                        (isDone
+                            ? 'bg-emerald-500/20 border-emerald-500/45 text-emerald-300'
+                            : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white');
+                    btn.innerHTML = isDone ? '<span>✓</span><span>Hecho</span>' : '<span>○</span><span>Marcar</span>';
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const map = loadPlaniDoneMap();
+                        if (!map[dayKey]) map[dayKey] = {};
+                        map[dayKey][idx] = !map[dayKey][idx];
+                        savePlaniDoneMap(map);
+                        if (typeof window.pixelHaptic === 'function') window.pixelHaptic(10);
+                        const nowDone = Boolean(map[dayKey][idx]);
+                        card.style.opacity = nowDone ? '0.68' : '1';
+                        btn.className = 'plani-done-tick-btn m3-pressable inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ' +
+                            (nowDone
+                                ? 'bg-emerald-500/20 border-emerald-500/45 text-emerald-300'
+                                : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white');
+                        btn.innerHTML = nowDone ? '<span>✓</span><span>Hecho</span>' : '<span>○</span><span>Marcar</span>';
+                        updatePlaniProgressBar(container, dayKey);
+                    });
+
+                    // Place tick neatly at the top-right header row inside the card if found
+                    const headerRow = card.querySelector('.flex.items-start.justify-between, .flex.items-center.justify-between');
+                    if (headerRow) {
+                        headerRow.appendChild(btn);
+                    } else {
+                        const wrap = document.createElement('div');
+                        wrap.className = 'flex justify-end px-4 pt-3';
+                        wrap.appendChild(btn);
+                        card.insertBefore(wrap, card.firstChild);
+                    }
+                });
+
+                updatePlaniProgressBar(container, dayKey);
+            }
+
+            function updatePlaniProgressBar(container, dayKey) {
+                const bar = document.getElementById('plani-progress-summary-bar');
+                if (!bar || !container) return;
+                const cards = container.querySelectorAll(':scope > div');
+                const total = cards.length;
+                const doneMap = loadPlaniDoneMap();
+                const dayDone = doneMap[dayKey] || {};
+                let done = 0;
+                for (let i = 0; i < total; i++) if (dayDone[i]) done++;
+                const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                bar.innerHTML = `
+                    <span class="font-bold text-zinc-300">Progreso de hoy: <span class="text-emerald-400">${done}/${total}</span> bloques</span>
+                    <div class="w-24 sm:w-32 h-2 rounded-full bg-zinc-800 overflow-hidden">
+                        <div class="h-full rounded-full bg-emerald-400 transition-all duration-300" style="width:${pct}%"></div>
+                    </div>
+                `;
+            }
+
+            const planiEl = document.getElementById('plani-day-content');
+            if (planiEl && window.MutationObserver) {
+                const obs = new MutationObserver(() => {
+                    clearTimeout(window.__planiTickDebounce);
+                    window.__planiTickDebounce = setTimeout(injectPlaniBlockTicks, 60);
+                });
+                obs.observe(planiEl, { childList: true });
+                setTimeout(injectPlaniBlockTicks, 350);
+            }
+
+            // Hall of Fame renderer (reads rendered state safely when PRs view updates)
+            window.renderBoxHallOfFame = function(stateObj) {
+                const box = document.getElementById('box-hall-of-fame-container');
+                if (!box || !stateObj) return;
+                const prs = Array.isArray(stateObj.personalRecords) ? stateObj.personalRecords : [];
+                const athletes = Array.isArray(stateObj.athletes) ? stateObj.athletes : [];
+                const runs = Array.isArray(stateObj.runRecords) ? stateObj.runRecords : [];
+
+                const findBestWeight = (aliases) => {
+                    const norm = s => String(s || '').toLowerCase();
+                    const matches = prs.filter(p => p.type === 'weight' && !isNaN(Number(p.value)) && aliases.some(a => norm(p.movement).includes(a)));
+                    if (!matches.length) return null;
+                    matches.sort((a, b) => Number(b.value) - Number(a.value));
+                    const top = matches[0];
+                    const ath = athletes.find(a => a.id === top.athleteId);
+                    return ath ? { label: top.movement.replace(/\s*\(1RM\)/i, ''), val: `${top.value} kg`, name: ath.name.split(' ')[0] } : null;
+                };
+
+                const findBest5k = () => {
+                    const matches = runs.filter(r => Number(r.distanceMeters) === 5000 && Number(r.totalSeconds) > 0);
+                    if (!matches.length) return null;
+                    matches.sort((a, b) => Number(a.totalSeconds) - Number(b.totalSeconds));
+                    const top = matches[0];
+                    const ath = athletes.find(a => a.id === top.athleteId);
+                    const s = Math.round(Number(top.totalSeconds));
+                    return ath ? { label: '5K Run', val: `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`, name: ath.name.split(' ')[0] } : null;
+                };
+
+                const records = [
+                    findBestWeight(['back squat']),
+                    findBestWeight(['front squat']),
+                    findBestWeight(['clean & jerk', 'clean and jerk']),
+                    findBestWeight(['snatch']),
+                    findBestWeight(['deadlift']),
+                    findBest5k()
+                ].filter(Boolean);
+
+                if (!records.length) {
+                    box.innerHTML = '';
+                    return;
+                }
+
+                box.innerHTML = `
+                    <div class="bg-[#16161b] border border-yellow-500/25 rounded-[24px] p-4 space-y-2.5 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-display text-sm sm:text-base font-bold uppercase tracking-wide text-yellow-400 flex items-center gap-1.5">
+                                <i data-lucide="crown" class="w-4 h-4"></i>
+                                <span>Salón de la Fama · Récords del Box</span>
+                            </span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">All-Time</span>
+                        </div>
+                        <div class="flex gap-2 overflow-x-auto pb-1">
+                            ${records.map(r => `
+                                <div class="min-w-[118px] bg-[#0e0e11] border border-white/[0.06] rounded-2xl px-3 py-2.5 shrink-0">
+                                    <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 truncate">${r.label}</div>
+                                    <div class="font-display text-lg font-bold text-yellow-400 leading-tight mt-0.5">${r.val}</div>
+                                    <div class="text-[11px] font-semibold text-zinc-200 truncate">👑 ${r.name}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                if (window.lucide) lucide.createIcons();
             };
         })();
     </script>
