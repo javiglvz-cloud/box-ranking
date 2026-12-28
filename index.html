@@ -784,11 +784,7 @@
                     <i id="notify-bell-icon" data-lucide="bell" class="w-3.5 h-3.5 text-yellow-400"></i>
                     <span id="notify-bell-label" class="hidden md:inline">Avisos</span>
                 </button>
-                <!-- Chip Instalar App (PWA) -->
-                <button id="btn-install-pwa" onclick="handleInstallPwaClick()" title="Instalar App en Android" class="m3-pressable flex items-center gap-1.5 p-2 sm:px-3 sm:py-2 rounded-full text-xs font-bold transition-all bg-[#1f1f26] hover:bg-[#292932] text-zinc-200 border border-white/[0.07] shrink-0">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-yellow-400"></i>
-                    <span class="hidden sm:inline">Instalar</span>
-                </button>
+
                 <!-- Chip Estado Sincronización (oculto en móvil si ya está en vivo para dar aire a Salir) -->
                 <div id="sync-status-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#1f1f26] border border-white/[0.07] text-[11px] font-bold text-zinc-300 shrink-0">
                     <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
@@ -956,7 +952,7 @@
                 <div class="bg-[#16161b] border border-white/[0.07] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
                         <i data-lucide="calendar" class="w-4 h-4 text-yellow-400 shrink-0"></i>
-                        <select id="wods-month-filter" onchange="renderWodsList()" class="flex-1 sm:flex-none sm:min-w-[190px] bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-2 focus:outline-none">
+                        <select id="wods-month-filter" onchange="onWodsMonthFilterChange(this.value)" class="flex-1 sm:flex-none sm:min-w-[190px] bg-zinc-950 border border-zinc-700 focus:border-yellow-500 text-white text-xs sm:text-sm font-bold rounded-xl px-3 py-2 focus:outline-none">
                             <option value="all">Todos los meses</option>
                         </select>
                     </div>
@@ -4824,6 +4820,12 @@
         }
 
         // --- RENDERIZADO DE VISTA 2: WODs ---
+        function onWodsMonthFilterChange(val) {
+            uiState.selectedWodsMonth = val || 'all';
+            renderWodsList();
+        }
+        window.onWodsMonthFilterChange = onWodsMonthFilterChange;
+
         function renderWodsList() {
             const container = document.getElementById('wods-container');
             if (!container) return;
@@ -4844,31 +4846,34 @@
             const countBadge = document.getElementById('wods-filter-count-badge');
             const monthsList = [...new Set(appState.wods.map(w => (w.date || '').slice(0, 7)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
             const monthNamesEs = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-            let selectedMonth = monthSel ? (monthSel.value || '') : 'all';
+
+            let selectedMonth = uiState.selectedWodsMonth || '';
+            if (!selectedMonth || (selectedMonth !== 'all' && !monthsList.includes(selectedMonth))) {
+                selectedMonth = monthsList.length > 0 ? monthsList[0] : 'all';
+                uiState.selectedWodsMonth = selectedMonth;
+            }
+
             if (monthSel) {
-                if (!selectedMonth && monthsList.length > 0) selectedMonth = monthsList[0];
-                const opts = ['<option value="all">Todos los meses (' + appState.wods.length + ')</option>'];
-                monthsList.forEach(ym => {
-                    const [y, m] = ym.split('-');
-                    const mLabel = (monthNamesEs[parseInt(m, 10) - 1] || m) + ' ' + y;
-                    const cnt = appState.wods.filter(w => (w.date || '').startsWith(ym)).length;
-                    opts.push(`<option value="${ym}">${mLabel} (${cnt})</option>`);
-                });
-                monthSel.innerHTML = opts.join('');
-                if (selectedMonth && [...monthSel.options].some(o => o.value === selectedMonth)) {
+                const sig = monthsList.map(ym => ym + ':' + appState.wods.filter(w => (w.date || '').startsWith(ym)).length).join('|') + '|' + appState.wods.length;
+                if (monthSel.dataset.sig !== sig) {
+                    const opts = ['<option value="all">Todos los meses (' + appState.wods.length + ')</option>'];
+                    monthsList.forEach(ym => {
+                        const [y, m] = ym.split('-');
+                        const mLabel = (monthNamesEs[parseInt(m, 10) - 1] || m) + ' ' + y;
+                        const cnt = appState.wods.filter(w => (w.date || '').startsWith(ym)).length;
+                        opts.push(`<option value="${ym}">${mLabel} (${cnt})</option>`);
+                    });
+                    monthSel.innerHTML = opts.join('');
+                    monthSel.dataset.sig = sig;
+                }
+                if (monthSel.value !== selectedMonth) {
                     monthSel.value = selectedMonth;
-                } else if (monthsList.length > 0) {
-                    monthSel.value = monthsList[0];
-                    selectedMonth = monthsList[0];
-                } else {
-                    monthSel.value = 'all';
-                    selectedMonth = 'all';
                 }
             }
 
             const sortedWods = [...appState.wods]
                 .filter(w => selectedMonth === 'all' || (w.date || '').startsWith(selectedMonth))
-                .sort((a, b) => b.date.localeCompare(a.date));
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             if (countBadge) {
                 countBadge.textContent = `${sortedWods.length} WOD${sortedWods.length === 1 ? '' : 's'}`;
