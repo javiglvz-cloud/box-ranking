@@ -13370,6 +13370,8 @@ ${rxText}
                 const forcePreview = params.get('podium') === '1';
 
                 const targetMonth = getPreviousMonthYM();
+                // Empezar a mostrar el podio automático a partir del cierre de Diciembre 2026 (desde el 1 de enero de 2027)
+                if (!forcePreview && targetMonth < '2026-12') return;
                 const seenMonth = (() => { try { return localStorage.getItem(PODIUM_SEEN_KEY) || ''; } catch (e) { return ''; } })();
 
                 let wodsForMonth = (stateObj.wods || []).filter(w => w.date && w.date.startsWith(targetMonth));
