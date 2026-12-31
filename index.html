@@ -752,7 +752,172 @@
             opacity: 1;
             transform: translateX(-50%) translateY(0);
         }
+    
+        /* =========================================================
+           7. ESTILO LIQUID GLASS (iPhone / iPad - iOS Safari & PWA)
+           ========================================================= */
+        body.ios-liquid-glass {
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px)) !important;
+        }
+        /* Fondo sutil con profundidad para que el cristal se aprecie */
+        html.dark body.ios-liquid-glass {
+            background:
+                radial-gradient(circle at 12% 8%, rgba(250, 204, 21, 0.09), transparent 36%),
+                radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.08), transparent 34%),
+                radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.06), transparent 38%),
+                #090a0f !important;
+            background-attachment: fixed !important;
+            color: #f4f4f6 !important;
+        }
+        html:not(.dark) body.ios-liquid-glass {
+            background:
+                radial-gradient(circle at 12% 8%, rgba(250, 204, 21, 0.14), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.12), transparent 36%),
+                radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.09), transparent 40%),
+                #eef2f7 !important;
+            background-attachment: fixed !important;
+            color: #181c24 !important;
+        }
+
+        /* Cabecera en cristal líquido */
+        body.ios-liquid-glass header {
+            backdrop-filter: blur(28px) saturate(185%) !important;
+            -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
+        }
+        html.dark body.ios-liquid-glass header {
+            background-color: rgba(16, 18, 26, 0.56) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+        }
+        html:not(.dark) body.ios-liquid-glass header {
+            background-color: rgba(255, 255, 255, 0.58) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+        }
+
+        /* Tarjetas, paneles y contenedores en Liquid Glass */
+        body.ios-liquid-glass .m3-card,
+        body.ios-liquid-glass section > div {
+            backdrop-filter: blur(26px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+            border-radius: 26px !important;
+        }
+        html.dark body.ios-liquid-glass .m3-card,
+        html.dark body.ios-liquid-glass section > div {
+            background: rgba(24, 26, 36, 0.52) !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.18),
+                0 10px 30px rgba(0, 0, 0, 0.34) !important;
+        }
+        html:not(.dark) body.ios-liquid-glass .m3-card,
+        html:not(.dark) body.ios-liquid-glass section > div {
+            background: rgba(255, 255, 255, 0.62) !important;
+            border: 1px solid rgba(255, 255, 255, 0.85) !important;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.95),
+                0 10px 28px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        /* Barra inferior flotante tipo cápsula de cristal (iOS) */
+        body.ios-liquid-glass .m3-bottom-nav {
+            margin: 0 14px max(12px, env(safe-area-inset-bottom)) 14px !important;
+            border-radius: 999px !important;
+            padding-bottom: 0.45rem !important;
+            backdrop-filter: blur(30px) saturate(200%) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
+        }
+        html.dark body.ios-liquid-glass .m3-bottom-nav {
+            background: rgba(22, 24, 34, 0.58) !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.24),
+                0 14px 36px rgba(0, 0, 0, 0.48) !important;
+        }
+        html:not(.dark) body.ios-liquid-glass .m3-bottom-nav {
+            background: rgba(255, 255, 255, 0.66) !important;
+            border: 1px solid rgba(255, 255, 255, 0.9) !important;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 1),
+                0 12px 30px rgba(15, 23, 42, 0.12) !important;
+        }
+
+        /* Modales en cristal líquido (mantienen su botón X visible en iOS) */
+        body.ios-liquid-glass div[id^="modal-"] {
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+        }
+        body.ios-liquid-glass div[id^="modal-"] > div {
+            backdrop-filter: blur(32px) saturate(190%) !important;
+            -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+            border-radius: 30px !important;
+        }
+        html.dark body.ios-liquid-glass div[id^="modal-"] > div {
+            background: rgba(22, 24, 34, 0.72) !important;
+            border: 1px solid rgba(255, 255, 255, 0.20) !important;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                0 20px 50px rgba(0, 0, 0, 0.55) !important;
+        }
+        html:not(.dark) body.ios-liquid-glass div[id^="modal-"] > div {
+            background: rgba(255, 255, 255, 0.78) !important;
+            border: 1px solid rgba(255, 255, 255, 0.95) !important;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 1),
+                0 20px 45px rgba(15, 23, 42, 0.14) !important;
+        }
+
+    
+        /* =========================================================
+           8. POP-UP PODIO MENSUAL CON CONFETI Y PESAS
+           ========================================================= */
+        @keyframes podiumBarbellLift {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        @keyframes podiumConfettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        .podium-barbell-anim {
+            animation: podiumBarbellLift 1.8s ease-in-out infinite;
+        }
+        .podium-confetti-piece {
+            position: absolute;
+            top: -12px;
+            width: 8px;
+            height: 14px;
+            border-radius: 2px;
+            animation-name: podiumConfettiFall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            pointer-events: none;
+        }
+
     </style>
+    <script>
+        (function() {
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isAndroid = /Android/i.test(ua);
+            const params = new URLSearchParams(window.location.search);
+            const forceIos = params.get('theme') === 'ios';
+            if ((isIOS && !isAndroid) || forceIos) {
+                document.documentElement.classList.add('ios-liquid-glass-root');
+                const apply = function() {
+                    if (document.body && !document.body.classList.contains('android-pixel')) {
+                        document.body.classList.add('ios-liquid-glass');
+                    }
+                };
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', apply);
+                } else {
+                    apply();
+                }
+            }
+        })();
+    </script>
 </head>
 <body class="min-h-screen flex flex-col bg-[#0e0e11] text-zinc-100 selection:bg-yellow-400 selection:text-zinc-950 pb-24 sm:pb-28">
 
@@ -3416,6 +3581,9 @@
 
                     updateSyncIndicator('live');
                     renderAll();
+                    if (typeof window.maybeShowMonthlyPodiumPopup === 'function') {
+                        window.maybeShowMonthlyPodiumPopup(appState, computeRankingData);
+                    }
                 }, (error) => {
                     console.error("Error escuchando Realtime Database:", error);
                     isCloudConnected = false;
@@ -12432,7 +12600,7 @@ if (window.AndroidBridge) {
                 }
             } catch (e) {}
             if (typeof window.pixelHaptic === 'function') window.pixelHaptic(12);
-            const url = 'https://wa.me/?text=' + encodeURIComponent(text);
+            const url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text);
             window.open(url, '_blank', 'noopener');
         }
 
@@ -12885,6 +13053,274 @@ ${rxText}
                     </div>
                 `;
                 if (window.lucide) lucide.createIcons();
+            };
+        })();
+    </script>
+    <!-- POP-UP PODIO MENSUAL (1º, 2º y 3º con confeti) -->
+    <div id="modal-monthly-podium" onclick="closeMonthlyPodiumModal()" class="hidden fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-hidden">
+        <div id="podium-confetti-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+        <div onclick="event.stopPropagation()" class="relative z-10 bg-[#16161b] border border-yellow-500/40 rounded-[32px] max-w-md w-full p-5 sm:p-6 space-y-5 shadow-2xl">
+            <div class="text-center space-y-1 relative">
+                <button type="button" onclick="playPodiumSparkleSound(event)" title="Reproducir sonido de podio" class="absolute right-0 top-0 w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-yellow-400 flex items-center justify-center transition-all active:scale-95">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <span id="podium-month-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 font-bold text-[11px] uppercase tracking-wider">
+                    🏆 Podio Mensual
+                </span>
+                <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white pt-1">
+                    ¡Campeones del Mes!
+                </h3>
+                <p id="podium-subtitle" class="text-xs text-zinc-400 font-medium">Así ha quedado el podio oficial del box</p>
+            </div>
+
+            <div id="podium-stage" class="flex items-end justify-center gap-2 sm:gap-3 pt-4 pb-1"></div>
+
+            <div class="space-y-2 pt-1">
+                <button type="button" onclick="shareMonthlyPodiumWhatsApp()" class="w-full py-3 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-300 font-bold text-sm flex items-center justify-center gap-2 transition-all">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>Compartir podio en WhatsApp</span>
+                </button>
+                <button type="button" onclick="closeMonthlyPodiumModal()" class="w-full py-3 rounded-full bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-bold text-sm shadow transition-all">
+                    ¡Vamos a por el nuevo mes!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function initMonthlyPodiumPopup() {
+            const PODIUM_SEEN_KEY = 'box_ranking_podium_seen_month_v1';
+            let lastPodiumShareText = '';
+            let alreadyCheckedThisSession = false;
+
+            function getPreviousMonthYM() {
+                const now = new Date();
+                const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                return `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`;
+            }
+
+            function formatMonthTitleEs(ym) {
+                if (!ym || !ym.includes('-')) return ym || '';
+                const names = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+                const [y, m] = ym.split('-');
+                return `${names[parseInt(m, 10) - 1] || m} ${y}`;
+            }
+
+            let podiumAudioCtx = null;
+            let podiumSoundPlayedForOpen = false;
+
+            function getPodiumAudioContext() {
+                if (!podiumAudioCtx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) podiumAudioCtx = new AudioCtx();
+                }
+                return podiumAudioCtx;
+            }
+
+            window.playPodiumSparkleSound = function(evt) {
+                if (evt && typeof evt.stopPropagation === 'function') evt.stopPropagation();
+                try {
+                    const ctx = getPodiumAudioContext();
+                    if (!ctx) return false;
+                    if (ctx.state === 'suspended') {
+                        ctx.resume().catch(() => {});
+                    }
+                    const now = ctx.currentTime;
+
+                    // Jingle "Podio + Brillitos" (campanas con armónicos agudos)
+                    const bellNotes = [
+                        { freq: 523.25, t: 0.00, dur: 0.55, vol: 0.16 }, // C5
+                        { freq: 659.25, t: 0.09, dur: 0.55, vol: 0.16 }, // E5
+                        { freq: 783.99, t: 0.18, dur: 0.60, vol: 0.17 }, // G5
+                        { freq: 1046.50, t: 0.28, dur: 0.90, vol: 0.20 }, // C6
+                        { freq: 1318.51, t: 0.42, dur: 0.70, vol: 0.12 }, // E6 brillo
+                        { freq: 1567.98, t: 0.52, dur: 0.75, vol: 0.11 }, // G6 brillo
+                        { freq: 2093.00, t: 0.62, dur: 0.95, vol: 0.10 }  // C7 destello final
+                    ];
+
+                    bellNotes.forEach(n => {
+                        const osc = ctx.createOscillator();
+                        const harmonic = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        const hGain = ctx.createGain();
+
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(n.freq, now + n.t);
+
+                        harmonic.type = 'triangle';
+                        harmonic.frequency.setValueAtTime(n.freq * 2, now + n.t);
+
+                        gain.gain.setValueAtTime(0.0001, now + n.t);
+                        gain.gain.exponentialRampToValueAtTime(n.vol, now + n.t + 0.015);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.dur);
+
+                        hGain.gain.setValueAtTime(0.0001, now + n.t);
+                        hGain.gain.exponentialRampToValueAtTime(n.vol * 0.28, now + n.t + 0.01);
+                        hGain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.dur * 0.65);
+
+                        osc.connect(gain);
+                        harmonic.connect(hGain);
+                        hGain.connect(gain);
+                        gain.connect(ctx.destination);
+
+                        osc.start(now + n.t);
+                        harmonic.start(now + n.t);
+                        osc.stop(now + n.t + n.dur + 0.05);
+                        harmonic.stop(now + n.t + n.dur + 0.05);
+                    });
+
+                    return ctx.state === 'running';
+                } catch (e) {
+                    return false;
+                }
+            };
+
+            function unlockPodiumSoundOnFirstTap() {
+                const onTap = () => {
+                    const modal = document.getElementById('modal-monthly-podium');
+                    if (modal && !modal.classList.contains('hidden') && !podiumSoundPlayedForOpen) {
+                        podiumSoundPlayedForOpen = true;
+                        window.playPodiumSparkleSound();
+                    }
+                    document.removeEventListener('pointerdown', onTap, true);
+                    document.removeEventListener('touchstart', onTap, true);
+                };
+                document.addEventListener('pointerdown', onTap, true);
+                document.addEventListener('touchstart', onTap, true);
+            }
+
+            function spawnConfetti() {
+                const layer = document.getElementById('podium-confetti-layer');
+                if (!layer) return;
+                layer.innerHTML = '';
+                const colors = ['#facc15', '#34d399', '#ffffff', '#38bdf8', '#fb923c', '#f472b6'];
+                for (let i = 0; i < 42; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'podium-confetti-piece';
+                    el.style.left = (Math.random() * 100) + 'vw';
+                    el.style.backgroundColor = colors[i % colors.length];
+                    el.style.animationDuration = (2.8 + Math.random() * 2.6) + 's';
+                    el.style.animationDelay = (Math.random() * 1.4) + 's';
+                    layer.appendChild(el);
+                }
+            }
+
+            function buildPodiumColumn(item, rank) {
+                if (!item) return '<div class="flex-1"></div>';
+                const ath = item.athlete || {};
+                const firstName = (ath.name || 'Atleta').split(' ')[0];
+                const pts = item.totalPoints || 0;
+
+                const isFirst = rank === 1;
+                const isSecond = rank === 2;
+                const barHeight = isFirst ? 'h-28' : (isSecond ? 'h-20' : 'h-16');
+                const barStyle = isFirst
+                    ? 'bg-gradient-to-t from-yellow-600/80 to-yellow-400 text-zinc-950 border-yellow-300/60'
+                    : (isSecond
+                        ? 'bg-gradient-to-t from-zinc-500/70 to-zinc-300 text-zinc-950 border-zinc-200/60'
+                        : 'bg-gradient-to-t from-amber-800/80 to-amber-600 text-white border-amber-400/50');
+                const ringStyle = isFirst
+                    ? 'border-yellow-400 w-16 h-16'
+                    : (isSecond ? 'border-zinc-300 w-14 h-14' : 'border-amber-600 w-14 h-14');
+                const medal = isFirst ? '🥇' : (isSecond ? '🥈' : '🥉');
+
+                const avatarInner = ath.avatarUrl
+                    ? `<img src="${ath.avatarUrl}" alt="${firstName}" class="w-full h-full object-cover rounded-full">`
+                    : `<span class="font-display font-bold text-base text-yellow-300">${(ath.name || 'AT').substring(0, 2).toUpperCase()}</span>`;
+
+                return `
+                    <div class="flex-1 flex flex-col items-center min-w-0">
+                        <div class="podium-barbell-anim text-xl mb-0.5 select-none" style="animation-delay:${rank * 0.25}s">🏋️</div>
+                        <div class="${ringStyle} rounded-full border-[3px] bg-zinc-800 flex items-center justify-center overflow-hidden shadow-lg mb-1.5">
+                            ${avatarInner}
+                        </div>
+                        <div class="font-bold text-white text-xs sm:text-sm truncate max-w-[96px] text-center">${firstName}</div>
+                        <div class="text-[11px] font-display font-bold text-yellow-400 mb-1.5">${pts} pts</div>
+                        <div class="w-full ${barHeight} ${barStyle} rounded-t-2xl border-t border-x flex flex-col items-center justify-center shadow-inner">
+                            <span class="text-xl leading-none">${medal}</span>
+                            <span class="font-display text-lg font-bold leading-none mt-0.5">${rank}º</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.openMonthlyPodiumModal = function(monthLabel, top3) {
+                const modal = document.getElementById('modal-monthly-podium');
+                const badge = document.getElementById('podium-month-badge');
+                const stage = document.getElementById('podium-stage');
+                if (!modal || !stage) return;
+
+                if (badge) badge.textContent = `🏆 Podio · ${monthLabel}`;
+                // Orden visual: 2º (izquierda), 1º (centro), 3º (derecha)
+                stage.innerHTML =
+                    buildPodiumColumn(top3[1], 2) +
+                    buildPodiumColumn(top3[0], 1) +
+                    buildPodiumColumn(top3[2], 3);
+
+                lastPodiumShareText = `\u{1F3C6} *PODIO OFICIAL — ${monthLabel.toUpperCase()}*\n\n` +
+                    top3.map((it, idx) => `${['\u{1F947}', '\u{1F948}', '\u{1F949}'][idx]} *${it.athlete.name}* — ${it.totalPoints} pts`).join('\n') +
+                    `\n\n¡Enhorabuena a todos! A por el nuevo mes \u{1F4AA}`;
+
+                spawnConfetti();
+                modal.classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
+                if (typeof window.pixelHaptic === 'function') window.pixelHaptic(18);
+                podiumSoundPlayedForOpen = false;
+                const played = window.playPodiumSparkleSound();
+                if (played) {
+                    podiumSoundPlayedForOpen = true;
+                } else {
+                    unlockPodiumSoundOnFirstTap();
+                }
+            };
+
+            window.closeMonthlyPodiumModal = function() {
+                document.getElementById('modal-monthly-podium')?.classList.add('hidden');
+                const layer = document.getElementById('podium-confetti-layer');
+                if (layer) layer.innerHTML = '';
+            };
+
+            window.shareMonthlyPodiumWhatsApp = function() {
+                if (!lastPodiumShareText) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(lastPodiumShareText).catch(() => {});
+                }
+                window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(lastPodiumShareText), '_blank', 'noopener');
+            };
+
+            window.maybeShowMonthlyPodiumPopup = function(stateObj, computeRankingFn) {
+                if (alreadyCheckedThisSession || !stateObj || typeof computeRankingFn !== 'function') return;
+                alreadyCheckedThisSession = true;
+
+                const params = new URLSearchParams(window.location.search);
+                const forcePreview = params.get('podium') === '1';
+
+                const targetMonth = getPreviousMonthYM();
+                const seenMonth = (() => { try { return localStorage.getItem(PODIUM_SEEN_KEY) || ''; } catch (e) { return ''; } })();
+
+                let wodsForMonth = (stateObj.wods || []).filter(w => w.date && w.date.startsWith(targetMonth));
+                let displayMonthYM = targetMonth;
+
+                if (forcePreview && wodsForMonth.length === 0 && (stateObj.wods || []).length > 0) {
+                    const months = [...new Set(stateObj.wods.map(w => (w.date || '').slice(0, 7)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+                    displayMonthYM = months[0];
+                    wodsForMonth = stateObj.wods.filter(w => (w.date || '').startsWith(displayMonthYM));
+                }
+
+                if (!forcePreview && seenMonth === targetMonth) return;
+                if (wodsForMonth.length === 0) return;
+
+                const res = computeRankingFn(wodsForMonth, 'all');
+                const top3 = (res?.leaderboard || []).filter(x => x.totalPoints > 0).slice(0, 3);
+                if (top3.length === 0) return;
+
+                if (!forcePreview) {
+                    try { localStorage.setItem(PODIUM_SEEN_KEY, targetMonth); } catch (e) {}
+                }
+
+                setTimeout(() => {
+                    window.openMonthlyPodiumModal(formatMonthTitleEs(displayMonthYM), top3);
+                }, 600);
             };
         })();
     </script>
