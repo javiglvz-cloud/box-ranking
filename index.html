@@ -642,6 +642,42 @@
             display: none !important;
         }
 
+        /* Excepción: el pop-up de Podio Mensual se mantiene centrado y la capa de confeti fija en toda la pantalla */
+        body.android-pixel #modal-monthly-podium {
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 1rem !important;
+        }
+        body.android-pixel #modal-monthly-podium > #podium-confetti-layer {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-height: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            animation: none !important;
+            pointer-events: none !important;
+            z-index: 0 !important;
+        }
+        body.android-pixel #modal-monthly-podium > #podium-confetti-layer::before {
+            display: none !important;
+        }
+        body.android-pixel #modal-monthly-podium > div:not(#podium-confetti-layer) {
+            width: 100% !important;
+            max-width: 28rem !important;
+            border-radius: 32px !important;
+            padding: 1.5rem !important;
+            z-index: 10 !important;
+        }
+        body.android-pixel #modal-monthly-podium > div:not(#podium-confetti-layer)::before {
+            display: none !important;
+        }
+
         /* =========================================================
            6. PULIDO PIXEL UNIFICADO (Scroll, UI/UX, Skeletons)
            ========================================================= */
@@ -13060,13 +13096,15 @@ ${rxText}
     <div id="modal-monthly-podium" onclick="closeMonthlyPodiumModal()" class="hidden fixed inset-0 z-[90] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-hidden">
         <div id="podium-confetti-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
         <div onclick="event.stopPropagation()" class="relative z-10 bg-[#16161b] border border-yellow-500/40 rounded-[32px] max-w-md w-full p-5 sm:p-6 space-y-5 shadow-2xl">
-            <div class="text-center space-y-1 relative">
-                <button type="button" onclick="playPodiumSparkleSound(event)" title="Reproducir sonido de podio" class="absolute right-0 top-0 w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-yellow-400 flex items-center justify-center transition-all active:scale-95">
-                    <i data-lucide="volume-2" class="w-4 h-4"></i>
-                </button>
-                <span id="podium-month-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 font-bold text-[11px] uppercase tracking-wider">
-                    🏆 Podio Mensual
-                </span>
+            <div class="text-center space-y-1.5 relative">
+                <div class="flex items-center justify-center gap-2">
+                    <span id="podium-month-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-yellow-400/20 border border-yellow-400/40 text-yellow-300 font-bold text-[11px] uppercase tracking-wider whitespace-nowrap">
+                        🏆 Podio Mensual
+                    </span>
+                    <button type="button" onclick="playPodiumSparkleSound(event)" title="Reproducir sonido de podio" class="w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-yellow-400 flex items-center justify-center transition-all active:scale-95 shrink-0">
+                        <i data-lucide="volume-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
                 <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white pt-1">
                     ¡Campeones del Mes!
                 </h3>
