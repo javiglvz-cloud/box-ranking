@@ -931,6 +931,121 @@
             pointer-events: none;
         }
 
+
+        /* =========================================================
+           9. TEMA NAVIDEÑO POR TEMPORADA (1 Dic - 6 Ene)
+           Se desactiva automáticamente el 7 de enero.
+           ========================================================= */
+        @keyframes xmasSnowFall {
+            0% {
+                transform: translate3d(0, -10vh, 0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.9; }
+            90% { opacity: 0.85; }
+            100% {
+                transform: translate3d(var(--snow-drift, 18px), 108vh, 0) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        #xmas-snow-layer {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 45;
+            overflow: hidden;
+        }
+        body:has(#fullscreen-timer-overlay:not(.hidden)) #xmas-snow-layer {
+            display: none !important;
+        }
+        .xmas-flake {
+            position: absolute;
+            top: -20px;
+            color: #ffffff;
+            user-select: none;
+            pointer-events: none;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+            animation-name: xmasSnowFall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        html:not(.dark) .xmas-flake {
+            color: #bae6fd;
+            text-shadow: 0 0 4px rgba(56, 189, 248, 0.45);
+        }
+        body.christmas-theme header {
+            border-bottom: 1px solid rgba(239, 68, 68, 0.28) !important;
+        }
+        body.christmas-theme .xmas-santa-hat-wrap {
+            position: relative;
+        }
+        .xmas-santa-hat {
+            position: absolute;
+            top: -11px;
+            left: -8px;
+            font-size: 20px;
+            line-height: 1;
+            transform: rotate(-18deg);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+            pointer-events: none;
+            z-index: 5;
+        }
+        body.christmas-theme #leader-card-container > div > div:first-child {
+            border-color: rgba(239, 68, 68, 0.45) !important;
+            box-shadow: 0 8px 28px rgba(220, 38, 38, 0.14), 0 0 0 1px rgba(34, 197, 94, 0.18) !important;
+        }
+
+        body.christmas-theme .m3-bottom-nav {
+            border-top-color: rgba(239, 68, 68, 0.25) !important;
+        }
+        /* Guirnalda de luces navideñas bajo la cabecera */
+        @keyframes xmasTwinkle {
+            0%, 100% { opacity: 0.45; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+        #xmas-lights-garland {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+            height: 10px;
+            padding: 0 8px;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .xmas-bulb {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            animation: xmasTwinkle 2s ease-in-out infinite;
+        }
+        .xmas-bulb.red { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+        .xmas-bulb.green { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+        .xmas-bulb.gold { background: #facc15; box-shadow: 0 0 8px #facc15; }
+        .xmas-bulb.blue { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+
+        /* Saludo navideño sutil arriba del Ranking */
+        #xmas-greeting-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(90deg, rgba(220, 38, 38, 0.16), rgba(22, 163, 74, 0.16), rgba(250, 204, 21, 0.16));
+            border: 1px solid rgba(250, 204, 21, 0.28);
+            color: #fef08a;
+        }
+        html:not(.dark) #xmas-greeting-banner {
+            background: linear-gradient(90deg, rgba(220, 38, 38, 0.10), rgba(22, 163, 74, 0.10), rgba(245, 158, 11, 0.12));
+            border-color: rgba(220, 38, 38, 0.25);
+            color: #991b1b;
+        }
     </style>
     <script>
         (function() {
@@ -13398,6 +13513,93 @@ ${rxText}
                     window.openMonthlyPodiumModal(formatMonthTitleEs(displayMonthYM), top3);
                 }, 600);
             };
+        })();
+    </script>
+
+    <script>
+        (function() {
+            function isChristmasSeason() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    if (params.get('xmas') === '1') return true;
+                    if (params.get('xmas') === '0') return false;
+                } catch (e) {}
+                const now = new Date();
+                const m = now.getMonth() + 1; // 1-12
+                const d = now.getDate();
+                // Activo del 1 de diciembre al 6 de enero inclusive. El 7 de enero se desactiva solo.
+                return (m === 12) || (m === 1 && d <= 6);
+            }
+
+            function initChristmasTheme() {
+                if (!isChristmasSeason() || !document.body) return;
+                document.body.classList.add('christmas-theme');
+
+                // 1. Capa de nieve suave (pointer-events: none para no bloquear toques)
+                if (!document.getElementById('xmas-snow-layer')) {
+                    const snowLayer = document.createElement('div');
+                    snowLayer.id = 'xmas-snow-layer';
+                    const glyphs = ['❄', '❅', '•'];
+                    const count = 22;
+                    for (let i = 0; i < count; i++) {
+                        const flake = document.createElement('span');
+                        flake.className = 'xmas-flake';
+                        flake.textContent = glyphs[i % glyphs.length];
+                        const left = Math.random() * 100;
+                        const size = (i % 3 === 2) ? (10 + Math.random() * 5) : (11 + Math.random() * 9);
+                        const dur = 8 + Math.random() * 9;
+                        const delay = -Math.random() * 15;
+                        const drift = (Math.random() * 44 - 22).toFixed(0) + 'px';
+                        flake.style.left = left.toFixed(1) + '%';
+                        flake.style.fontSize = size.toFixed(0) + 'px';
+                        flake.style.animationDuration = dur.toFixed(1) + 's';
+                        flake.style.animationDelay = delay.toFixed(1) + 's';
+                        flake.style.setProperty('--snow-drift', drift);
+                        snowLayer.appendChild(flake);
+                    }
+                    document.body.appendChild(snowLayer);
+                }
+
+                // 2. Gorro de Papá Noel en el logo principal (mancuerna BOX RANKING)
+                const logoIcon = document.querySelector('header .w-9.h-9, header .w-10.h-10');
+                if (logoIcon && !logoIcon.querySelector('.xmas-santa-hat')) {
+                    logoIcon.classList.add('xmas-santa-hat-wrap');
+                    const hat = document.createElement('span');
+                    hat.className = 'xmas-santa-hat';
+                    hat.textContent = '🎅';
+                    logoIcon.appendChild(hat);
+                }
+
+                // 3. Guirnalda de luces navideñas parpadeando bajo la cabecera
+                const headerEl = document.querySelector('header');
+                if (headerEl && !document.getElementById('xmas-lights-garland')) {
+                    const garland = document.createElement('div');
+                    garland.id = 'xmas-lights-garland';
+                    const colors = ['red', 'gold', 'green', 'blue'];
+                    for (let i = 0; i < 16; i++) {
+                        const bulb = document.createElement('span');
+                        bulb.className = 'xmas-bulb ' + colors[i % colors.length];
+                        bulb.style.animationDelay = (i * 0.18).toFixed(2) + 's';
+                        garland.appendChild(bulb);
+                    }
+                    headerEl.appendChild(garland);
+                }
+
+                // 4. Banner navideño sutil en la parte superior del Ranking
+                const rankingSection = document.getElementById('view-ranking');
+                if (rankingSection && !document.getElementById('xmas-greeting-banner')) {
+                    const banner = document.createElement('div');
+                    banner.id = 'xmas-greeting-banner';
+                    banner.innerHTML = '<span>🎄</span><span>¡Felices Fiestas, equipo! A darlo todo en 2027</span><span>🎅</span>';
+                    rankingSection.insertBefore(banner, rankingSection.firstChild);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initChristmasTheme);
+            } else {
+                initChristmasTheme();
+            }
         })();
     </script>
 </body>
