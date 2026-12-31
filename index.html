@@ -1054,6 +1054,7 @@
             const isAndroid = /Android/i.test(ua);
             const params = new URLSearchParams(window.location.search);
             const forceIos = params.get('theme') === 'ios';
+            const forceAndroid = params.get('theme') === 'android';
             if ((isIOS && !isAndroid) || forceIos) {
                 document.documentElement.classList.add('ios-liquid-glass-root');
                 const apply = function() {
@@ -1065,6 +1066,18 @@
                     document.addEventListener('DOMContentLoaded', apply);
                 } else {
                     apply();
+                }
+            } else if (isAndroid || forceAndroid) {
+                document.documentElement.classList.add('android-pixel-root');
+                const applyAndroid = function() {
+                    if (document.body && !document.body.classList.contains('android-pixel')) {
+                        document.body.classList.add('android-pixel');
+                    }
+                };
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', applyAndroid);
+                } else {
+                    applyAndroid();
                 }
             }
         })();
