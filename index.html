@@ -1315,6 +1315,10 @@
                         <input type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden">
                     </label>
                 </div>
+                <button type="button" onclick="previewMonthlyPodiumFromCoach()" class="w-full flex items-center justify-center gap-2 bg-yellow-400/15 hover:bg-yellow-400/25 text-yellow-300 font-bold text-sm py-3 px-4 rounded-xl border border-yellow-400/35 transition-all">
+                    <i data-lucide="trophy" class="w-4 h-4 text-yellow-400"></i>
+                    <span>Previsualizar Podio Mensual</span>
+                </button>
                 <button type="button" onclick="confirmClearAllData()" class="w-full flex items-center justify-center gap-2 bg-red-950/30 hover:bg-red-950/60 text-red-400 font-semibold text-sm py-3 px-4 rounded-xl border border-red-900/50 transition-all">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                     <span>Borrar todos los datos y empezar de cero</span>
@@ -13326,7 +13330,39 @@ ${rxText}
                 window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(lastPodiumShareText), '_blank', 'noopener');
             };
 
+            window.previewMonthlyPodiumFromCoach = function() {
+                if (!window.__lastBoxStateForPodium || !window.__lastComputeRankingFn) {
+                    if (typeof window.openMonthlyPodiumModal === 'function') {
+                        window.openMonthlyPodiumModal('Diciembre 2026', [
+                            { athlete: { name: 'Carlos Mendoza' }, totalPoints: 42 },
+                            { athlete: { name: 'Laura Gómez' }, totalPoints: 38 },
+                            { athlete: { name: 'Javi Torres' }, totalPoints: 31 }
+                        ]);
+                    }
+                    return;
+                }
+                const stateObj = window.__lastBoxStateForPodium;
+                const computeRankingFn = window.__lastComputeRankingFn;
+                const targetMonth = getPreviousMonthYM();
+                let wodsForMonth = (stateObj.wods || []).filter(w => w.date && w.date.startsWith(targetMonth));
+                let displayMonthYM = targetMonth;
+                if (wodsForMonth.length === 0 && (stateObj.wods || []).length > 0) {
+                    const months = [...new Set(stateObj.wods.map(w => (w.date || '').slice(0, 7)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+                    displayMonthYM = months[0];
+                    wodsForMonth = stateObj.wods.filter(w => (w.date || '').startsWith(displayMonthYM));
+                }
+                const res = computeRankingFn(wodsForMonth, 'all');
+                const top3 = (res?.leaderboard || []).filter(x => x.totalPoints > 0).slice(0, 3);
+                if (top3.length === 0) {
+                    showToast && showToast('Aún no hay puntos registrados para mostrar el podio', 'info');
+                    return;
+                }
+                window.openMonthlyPodiumModal(formatMonthTitleEs(displayMonthYM), top3);
+            };
+
             window.maybeShowMonthlyPodiumPopup = function(stateObj, computeRankingFn) {
+                window.__lastBoxStateForPodium = stateObj;
+                window.__lastComputeRankingFn = computeRankingFn;
                 if (alreadyCheckedThisSession || !stateObj || typeof computeRankingFn !== 'function') return;
                 alreadyCheckedThisSession = true;
 
