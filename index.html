@@ -12384,7 +12384,7 @@ if (window.AndroidBridge) {
         // =========================================================
         (function initPixelNativeUX() {
             // --- 1. HÁPTICA ---
-            function haptic(pattern = 30) {
+            function haptic(pattern = 12) {
                 try {
                     if (navigator.vibrate) navigator.vibrate(pattern);
                 } catch (e) {}
@@ -12639,7 +12639,7 @@ if (window.AndroidBridge) {
                     navigator.clipboard.writeText(text).catch(() => {});
                 }
             } catch (e) {}
-            if (typeof window.pixelHaptic === 'function') window.pixelHaptic(30);
+            if (typeof window.pixelHaptic === 'function') window.pixelHaptic(12);
             const url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text);
             window.open(url, '_blank', 'noopener');
         }
@@ -12730,7 +12730,7 @@ ${rxText}
 
             modal.classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
-            if (typeof window.pixelHaptic === 'function') window.pixelHaptic(30);
+            if (typeof window.pixelHaptic === 'function') window.pixelHaptic(12);
         };
 
         window.closePrPercentagesModal = function() {
@@ -12875,7 +12875,7 @@ ${rxText}
 
                 modal.classList.remove('hidden');
                 if (window.lucide) lucide.createIcons();
-                if (typeof window.pixelHaptic === 'function') window.pixelHaptic(30);
+                if (typeof window.pixelHaptic === 'function') window.pixelHaptic(12);
             };
 
             window.closeAthleteQuickProfileModal = function() {
@@ -12976,7 +12976,7 @@ ${rxText}
                         if (!map[dayKey]) map[dayKey] = {};
                         map[dayKey][idx] = !map[dayKey][idx];
                         savePlaniDoneMap(map);
-                        if (typeof window.pixelHaptic === 'function') window.pixelHaptic(30);
+                        if (typeof window.pixelHaptic === 'function') window.pixelHaptic(12);
                         const nowDone = Boolean(map[dayKey][idx]);
                         card.style.opacity = nowDone ? '0.68' : '1';
                         btn.className = 'plani-done-tick-btn m3-pressable inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ' +
@@ -13306,7 +13306,7 @@ ${rxText}
                 spawnConfetti();
                 modal.classList.remove('hidden');
                 if (window.lucide) lucide.createIcons();
-                if (typeof window.pixelHaptic === 'function') window.pixelHaptic([25, 40, 25]);
+                if (typeof window.pixelHaptic === 'function') window.pixelHaptic([12, 30, 12]);
                 podiumSoundPlayedForOpen = false;
                 const played = window.playPodiumSparkleSound();
                 if (played) {
